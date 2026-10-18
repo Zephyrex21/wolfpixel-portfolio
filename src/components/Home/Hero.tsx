@@ -101,7 +101,7 @@ const Hero: React.FC = () => {
             >
               <div>
                 <p className="text-3xl sm:text-5xl font-funnel font-bold leading-none">
-                  <CountUp target={24} suffix="+" duration={2.2} />
+                  <CountUp target={14} suffix="+" duration={2.2} />
                 </p>
                 <p className="mt-1 text-xs tracking-widest text-muted-foreground uppercase">
                   Projects Shipped
@@ -129,7 +129,7 @@ const Hero: React.FC = () => {
                       which aggregates LeetCode + Code360 + GeeksforGeeks —
                       rounded down to a clean 300+ here. This stat links out
                       to that profile. Update when the count changes meaningfully. */}
-                  <CountUp target={300} suffix="+" duration={3.2} />
+                  <CountUp target={450} suffix="+" duration={3.2} />
                 </p>
                 <p className="mt-1 text-xs tracking-widest text-muted-foreground uppercase transition-colors group-hover:text-foreground">
                   DSA Problems
