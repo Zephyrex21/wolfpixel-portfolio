@@ -23,6 +23,12 @@ function getInitialTheme(): Theme {
 
 function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [sortRequested, setSortRequested] = useState(false);
+  useEffect(() => {
+    const requestSort = () => setSortRequested(true);
+    window.addEventListener("open-sort-visualizer", requestSort);
+    return () => window.removeEventListener("open-sort-visualizer", requestSort);
+  }, []);
   const themeVeil = useRef<HTMLDivElement>(null);
 
   // Fun touch for anyone who actually opens devtools — a meaningful
@@ -74,14 +80,18 @@ function App() {
       const anchor = (e.target as HTMLElement)?.closest?.(
         'a[href^="#"]',
       ) as HTMLAnchorElement | null;
-      if (!anchor) return;
+      if (!anchor || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       if (anchor.classList.contains("skip-link")) return;
       const hash = anchor.getAttribute("href");
       if (!hash || hash === "#") return;
-      const el = document.querySelector(hash);
+      const el = document.getElementById(hash.slice(1));
       if (!el) return;
       e.preventDefault();
-      scrollToTarget(el as HTMLElement, -90);
+      scrollToTarget(el, -90);
+      if (e.detail === 0) {
+        if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+        el.focus({ preventScroll: true });
+      }
     };
 
     document.addEventListener("click", handleAnchorClick);
@@ -101,9 +111,7 @@ function App() {
       <div ref={themeVeil} className="theme-veil" aria-hidden="true" />
       <ScrollProgress />
       <CommandPalette theme={theme} onToggleTheme={toggleTheme} />
-      <Suspense fallback={null}>
-        <SortVisualizer />
-      </Suspense>
+      {sortRequested && <Suspense fallback={null}><SortVisualizer /></Suspense>}
       <AppRoutes theme={theme} onToggleTheme={toggleTheme} />
       <BackToTop />
     </MotionConfig>

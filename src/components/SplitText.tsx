@@ -1,5 +1,5 @@
 import React from "react";
-import { motion, Variants, HTMLMotionProps } from "framer-motion";
+import { motion, Variants, HTMLMotionProps, useReducedMotion } from "framer-motion";
 
 const splitContainerVariants: Variants = {
   hidden: {},
@@ -43,6 +43,7 @@ const SplitText: React.FC<SplitTextProps> = ({
   ...rest
 }) => {
   const words = children.split(" ");
+  const reduced = useReducedMotion();
   const MotionTag = motion[as] as React.ElementType;
 
   return (
@@ -51,8 +52,10 @@ const SplitText: React.FC<SplitTextProps> = ({
       variants={splitContainerVariants}
       {...rest}
     >
-      {words.map((word, i) => (
+      {!reduced && <span className="sr-only">{children}</span>}
+      {reduced ? children : words.map((word, i) => (
         <span
+          aria-hidden="true"
           key={`${word}-${i}`}
           className="inline-block overflow-hidden pt-[0.15em] pb-[0.08em] -mt-[0.15em] align-bottom"
         >

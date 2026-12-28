@@ -18,13 +18,14 @@ export default function Navbar({ theme, onToggleTheme }: { theme: Theme; onToggl
     let frame = 0;
     function update() {
       frame = 0;
-      setScrolled(window.scrollY > 18);
+      setScrolled(previous => previous ? window.scrollY > 12 : window.scrollY > 26);
       let current = "home";
       for (const id of sectionIds) {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= Math.min(160, window.innerHeight * .3)) current = id;
       }
       setActive(current);
+      if (sectionIds.every(id => document.getElementById(id))) observer.disconnect();
     }
     function queue() { if (!frame) frame = requestAnimationFrame(update); }
     const observer = new MutationObserver(queue);
@@ -57,7 +58,7 @@ export default function Navbar({ theme, onToggleTheme }: { theme: Theme; onToggl
         <nav className="portfolio-desktop-nav" aria-label="Main navigation">
           {links.map(label => {
             const id = label.toLowerCase();
-            return <a href={`#${id}`} key={id} aria-current={active === id ? "location" : undefined}>{label}</a>;
+            return <a href={`#${id}`} key={id} aria-current={active === id ? "location" : undefined}>{active === id && <motion.span className="nav-active-indicator" layoutId={reduced ? undefined : "nav-active-indicator"} transition={{ type: "spring", stiffness: 390, damping: 34 }} aria-hidden="true" />}<span className="nav-link-label">{label}</span></a>;
           })}
         </nav>
         <div className="portfolio-nav-actions">
@@ -68,13 +69,13 @@ export default function Navbar({ theme, onToggleTheme }: { theme: Theme; onToggl
               {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
             </span>
           </button>
-          <button ref={menuButton} type="button" className="portfolio-nav-icon portfolio-mobile-toggle" aria-expanded={menuOpen} aria-controls="portfolio-mobile-menu" aria-label={menuOpen ? "Close navigation" : "Open navigation"} onClick={() => setMenuOpen(x => !x)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
+          <button ref={menuButton} type="button" className="portfolio-nav-icon portfolio-mobile-toggle" aria-expanded={menuOpen} aria-controls={menuOpen ? "portfolio-mobile-menu" : undefined} aria-label={menuOpen ? "Close navigation" : "Open navigation"} onClick={() => setMenuOpen(x => !x)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
         </div>
       </div>
       <AnimatePresence initial={false}>
         {menuOpen && (
           <motion.nav id="portfolio-mobile-menu" aria-label="Mobile navigation" className="portfolio-mobile-menu" initial={reduced ? false : { opacity:0, y:-8 }} animate={{ opacity:1,y:0 }} exit={reduced ? undefined : { opacity:0,y:-8 }} transition={{ duration:.18 }}>
-            {links.map(label => <a key={label} href={`#${label.toLowerCase()}`} aria-current={active === label.toLowerCase() ? "location" : undefined} onClick={() => setMenuOpen(false)}>{label}<ArrowUpRight size={18} /></a>)}
+            {links.map((label, i) => <motion.a key={label} href={`#${label.toLowerCase()}`} aria-current={active === label.toLowerCase() ? "location" : undefined} onClick={() => setMenuOpen(false)} initial={reduced ? false : { opacity: .4, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .25, delay: reduced ? 0 : i * .035 }}>{label}<ArrowUpRight size={18} /></motion.a>)}
             <a href={profile.github} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)}>GitHub <Github size={19} /></a>
           </motion.nav>
         )}

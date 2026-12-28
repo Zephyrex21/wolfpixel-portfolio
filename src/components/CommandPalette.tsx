@@ -238,12 +238,11 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   useEffect(() => {
     if (open) {
-      requestAnimationFrame(() => inputRef.current?.focus());
+      const frame = requestAnimationFrame(() => inputRef.current?.focus());
       acquireScrollLock();
-    } else {
-      releaseScrollLock();
-      setQuery("");
+      return () => { cancelAnimationFrame(frame); releaseScrollLock(); };
     }
+    setQuery("");
   }, [open]);
 
   useEffect(() => {

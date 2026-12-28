@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Brain, ChartNoAxesCombined, Code2, Globe, Server, Package } from "lucide-react";
 
 const areas = [
@@ -11,18 +12,20 @@ const areas = [
 ];
 
 function Services() {
+  const reduced = useReducedMotion();
+  const reveal = { initial: reduced ? false as const : { y: 24, opacity: .5 }, whileInView: { y: 0, opacity: 1 }, viewport: { once: true, amount: .12 }, transition: { duration: .6, ease: [.22, 1, .36, 1] as [number, number, number, number] } };
   return (
     <section id="services" className="portfolio-shell capabilities-section scroll-mt-24">
-      <header className="portfolio-section-heading">
+      <motion.header className="portfolio-section-heading" {...reveal}>
         <h2 className="font-funnel">What I <span>build.</span></h2>
         <p>Engineering areas I explore through real projects.</p>
-      </header>
+      </motion.header>
       <div className="capabilities-grid">
-        {areas.map(({ icon: Icon, title, detail }) => (
-          <article key={title} className="capability-card">
+        {areas.map(({ icon: Icon, title, detail }, i) => (
+          <motion.article key={title} className="capability-card" {...reveal} transition={{ ...reveal.transition, delay: reduced ? 0 : (i % 3) * .07 }}>
             <div className="capability-icon"><Icon size={24} strokeWidth={1.7} aria-hidden="true" /></div>
             <h3 className="font-funnel">{title}</h3><p>{detail}</p>
-          </article>
+          </motion.article>
         ))}
       </div>
     </section>

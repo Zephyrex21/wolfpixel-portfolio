@@ -79,10 +79,10 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
 
   return (
     <section id="projects" className="portfolio-shell work-section scroll-mt-24">
-      <header className="portfolio-section-heading">
+      <motion.header className="portfolio-section-heading" initial={reduced ? false : { y: 24, opacity: .5 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }} transition={{ duration: .65, ease: [.22, 1, .36, 1] }}>
         <h2 className="font-funnel">Selected <span>projects.</span></h2>
         <p>Explore live products, engineering decisions and the evidence behind the results.</p>
-      </header>
+      </motion.header>
 
       <div className="work-filter">
         <div className="work-filter-options" role="group" aria-label="Filter projects by role">
@@ -91,11 +91,11 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
         <p role="status" aria-live="polite">{visibleProjects.length} of {projects.length} selected projects</p>
       </div>
       <div className="work-grid">
-        {visibleProjects.map((project) => (
+        {visibleProjects.map((project, index) => (
           <motion.article key={project.codeLink} className="work-card"
-            initial={reduced ? false : { y: 10, opacity: .82 }}
+            initial={reduced ? false : { y: 32, opacity: .45 }}
             whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true, amount: .1 }}
-            transition={{ duration: .35, ease: "easeOut" }}>
+            transition={{ duration: .65, delay: reduced ? 0 : (index % 2) * .09, ease: [.22, 1, .36, 1] }}>
             <ProjectPreview project={project} theme={theme} onPreview={setPreview} />
             <div className="work-card-content">
               <div className="work-card-title">

@@ -8,7 +8,7 @@ interface CountUpProps {
 }
 
 /**
- * Counts up from 0 to `target` once the element scrolls into view.
+ * Counts up from a nearby value to `target` once the element scrolls into view.
  * Uses a plain rAF loop with an ease-out cubic curve rather than a
  * spring, since a monotonically-increasing counter reads better
  * without overshoot/bounce.
@@ -21,11 +21,11 @@ const CountUp: React.FC<CountUpProps> = ({
   const ref = useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true, amount: 0.6 });
   const reduced = useReducedMotion();
-  const [display, setDisplay] = useState(target);
+  const [display, setDisplay] = useState(() => Math.floor(target * .65));
 
   // Start a new interpolation when live data changes rather than freezing
   // on the initial fallback value. Keep the latest displayed value in a ref.
-  const displayedRef = useRef(target);
+  const displayedRef = useRef(Math.floor(target * .65));
 
   useEffect(() => {
     if (!isInView || reduced) return;
@@ -53,10 +53,7 @@ const CountUp: React.FC<CountUpProps> = ({
   }, [isInView, duration, target, reduced]);
 
   return (
-    <span ref={ref}>
-      {reduced ? target : display}
-      {suffix}
-    </span>
+    <span ref={ref}><span className="sr-only">{target}{suffix}</span><span aria-hidden="true">{reduced ? target : display}{suffix}</span></span>
   );
 };
 

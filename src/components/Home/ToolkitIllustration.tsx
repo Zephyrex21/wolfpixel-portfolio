@@ -1,16 +1,7 @@
-import React, { useId } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import React, { useId, useRef } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 
-/**
- * A small animated terminal illustration. Second pass on this one — the
- * first version typed in abstract gray bars instead of real text, which
- * read as a generic "here's a terminal" placeholder rather than
- * something that's actually theirs. This version types real commands
- * and references real numbers from the rest of the site (24 projects
- * shipped, 208 passing tests on the AI Data Analyst Agent) — small
- * detail, but it's the difference between a stock illustration and one
- * that's specifically about this person's work.
- */
+// Illustrative terminal sequence, not live project or test metrics.
 
 interface Line {
   prompt: "$" | "✓";
@@ -21,9 +12,9 @@ interface Line {
 
 const LINES: Line[] = [
   { prompt: "$", text: "npm run build", clipWidth: 118, delay: 0 },
-  { prompt: "✓", text: "24 projects shipped", clipWidth: 168, delay: 0.9 },
+  { prompt: "✓", text: "build completed", clipWidth: 168, delay: 0.9 },
   { prompt: "$", text: "git push origin main", clipWidth: 178, delay: 1.8 },
-  { prompt: "✓", text: "208 tests passing", clipWidth: 152, delay: 2.7 },
+  { prompt: "✓", text: "checks passed", clipWidth: 152, delay: 2.7 },
 ];
 
 const ROW_START_Y = 68;
@@ -32,6 +23,8 @@ const ROW_GAP = 34;
 const ToolkitIllustration: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const uid = useId();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true });
 
   const TerminalChrome = () => (
     <>
@@ -61,7 +54,7 @@ const ToolkitIllustration: React.FC = () => {
 
   if (prefersReducedMotion) {
     return (
-      <div className="relative w-full h-full flex items-center justify-center select-none">
+      <div ref={ref} className="relative w-full h-full flex items-center justify-center select-none">
         <svg
           viewBox="0 0 320 220"
           className="relative w-full max-w-[320px] h-auto"
@@ -99,21 +92,21 @@ const ToolkitIllustration: React.FC = () => {
   }
 
   return (
-    <div className="relative w-full h-full flex items-center justify-center select-none">
+    <div ref={ref} className="relative w-full h-full flex items-center justify-center select-none">
       {/* Drifting background shapes */}
       <motion.div
         animate={{ y: [0, -14, 0], rotate: [0, 6, 0] }}
-        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+        transition={{ duration: 9, repeat: 0, ease: "easeInOut" }}
         className="absolute -top-2 right-6 w-16 h-16 rounded-2xl border border-background/15"
       />
       <motion.div
         animate={{ y: [0, 12, 0] }}
-        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+        transition={{ duration: 7, repeat: 0, ease: "easeInOut", delay: 0.5 }}
         className="absolute bottom-4 left-2 w-10 h-10 rounded-full border border-background/15"
       />
       <motion.div
         animate={{ y: [0, -8, 0], rotate: [0, -8, 0] }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
+        transition={{ duration: 8, repeat: 0, ease: "easeInOut", delay: 1.2 }}
         className="absolute top-1/2 -left-3 w-6 h-6 border border-background/15"
         style={{ transform: "rotate(45deg)" }}
       />
@@ -153,12 +146,9 @@ const ToolkitIllustration: React.FC = () => {
                   y="-10"
                   height="18"
                   initial={{ width: 0 }}
-                  animate={{ width: [0, line.clipWidth, line.clipWidth, 0] }}
+                  animate={{ width: inView ? line.clipWidth : 0 }}
                   transition={{
-                    duration: 3.6,
-                    times: [0, 0.3, 0.85, 1],
-                    repeat: Infinity,
-                    repeatDelay: 2.4,
+                    duration: .85,
                     delay: line.delay,
                     ease: "easeInOut",
                   }}
@@ -186,8 +176,8 @@ const ToolkitIllustration: React.FC = () => {
           width="1.5"
           height="15"
           fill="currentColor"
-          animate={{ opacity: [1, 1, 0, 0] }}
-          transition={{ duration: 1, repeat: Infinity, times: [0, 0.5, 0.51, 1] }}
+          animate={{ opacity: inView ? [1, 1, 0, 0] : 0 }}
+          transition={{ duration: 1, repeat: 3, times: [0, 0.5, 0.51, 1] }}
         />
       </svg>
     </div>

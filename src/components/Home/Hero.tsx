@@ -23,21 +23,19 @@ const Hero: React.FC = () => {
     <section id="home" className="portfolio-shell hero-section scroll-mt-24">
       <div className="hero-grid">
         <motion.div
-          initial={reduced ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: .45, ease: "easeOut" }}
+          initial={false}
           className="hero-copy min-w-0"
         >
-          <p className="hero-overline"><span className="hero-availability-dot" aria-hidden="true" /> Open to Summer 2027 internships</p>
-          <h1 className="hero-name font-funnel">Saurabh Raj<br />Shekhar<span className="hero-period">.</span></h1>
-          <div className="hero-role"><TypewriterRoles /></div>
-          <p className="hero-description">Computer Science and Data Science undergraduate at NSUT Delhi. Building applied AI systems, data-driven tools and full-stack products with a focus on reliability and usable experiences.</p>
+          <p className="hero-overline hero-enter" style={{ animationDelay: ".06s" }}><span className="hero-availability-dot" aria-hidden="true" /> Open to Summer 2027 internships</p>
+          <h1 className="hero-name font-funnel" aria-label="Saurabh Raj Shekhar"><span className="hero-name-line" aria-hidden="true"><span>Saurabh Raj</span></span><span className="hero-name-line" aria-hidden="true"><span>Shekhar<span className="hero-period">.</span></span></span></h1>
+          <div className="hero-role hero-enter" style={{ animationDelay: ".22s" }}><TypewriterRoles /></div>
+          <p className="hero-description hero-enter" style={{ animationDelay: ".29s" }}>Computer Science and Data Science undergraduate at NSUT Delhi. Building applied AI systems, data-driven tools and full-stack products with a focus on reliability and usable experiences.</p>
 
-          <div className="hero-actions">
+          <div className="hero-actions hero-enter" style={{ animationDelay: ".37s" }}>
             <a href="#projects" className="portfolio-button portfolio-button-primary">Explore projects <ArrowDownRight size={17} aria-hidden="true" /></a>
             <a href={CVPDF} download="Saurabh_Raj_Shekhar_Resume.pdf" className="portfolio-button portfolio-button-secondary">Download CV <Download size={16} aria-hidden="true" /></a>
           </div>
-          <div className="hero-socials">
+          <div className="hero-socials hero-enter" style={{ animationDelay: ".43s" }}>
             {socials.map(({ href, icon: Icon, label }) => (
               <a key={label} href={href} target={label === "Email" ? undefined : "_blank"} rel={label === "Email" ? undefined : "noopener noreferrer"} aria-label={label} title={label} className="hero-social-link"><Icon size={18} aria-hidden="true" /></a>
             ))}
@@ -45,7 +43,7 @@ const Hero: React.FC = () => {
           </div>
         </motion.div>
 
-        <motion.div className="hero-portrait" initial={reduced ? false : { opacity: 0, scale: .985 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .55, ease: "easeOut" }}>
+        <motion.div className="hero-portrait" initial={reduced ? false : { opacity: .45, scale: .96, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: .8, ease: [.22, 1, .36, 1] }}>
           <div className="portrait-halo" aria-hidden="true" />
           <img src={YourImg} alt="Saurabh Raj Shekhar" width={1254} height={1254} fetchPriority="high" loading="eager" className="hero-photo" />
           <div className="portrait-caption">
@@ -54,7 +52,7 @@ const Hero: React.FC = () => {
         </motion.div>
       </div>
 
-      <div className="hero-stats" aria-label="Portfolio statistics">
+      <div className="hero-stats hero-enter" style={{ animationDelay: ".48s" }} aria-label="Portfolio statistics">
         <div className="hero-stat">
           <strong><CountUp target={showcasedProjectCount} duration={.85} /></strong>
           <span>Projects showcased</span>

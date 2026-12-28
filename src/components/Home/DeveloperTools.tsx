@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, memo } from "react";
-import { motion, useInView, Variants } from "framer-motion";
+import { motion, useInView, useReducedMotion, Variants } from "framer-motion";
 import { Terminal, Github, Copy, Check } from "lucide-react";
 import { toolItem } from "../../utils/constants";
 import ToolkitIllustration from "./ToolkitIllustration";
@@ -61,12 +61,13 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
   const rectCache = useRef<DOMRect | null>(null);
   const isInView = useInView(rowRef, { once: true, amount: 0.6 });
 
+  const reduced = useReducedMotion();
   const [typed, setTyped] = useState("");
   const [copied, setCopied] = useState(false);
 
   // One-time typewriter effect when the row scrolls into view.
   useEffect(() => {
-    if (!isInView) return;
+    if (!isInView || reduced) return;
     let i = 0;
     const text = tool.name;
     const id = setInterval(() => {
@@ -75,11 +76,11 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
       if (i >= text.length) clearInterval(id);
     }, 32);
     return () => clearInterval(id);
-  }, [isInView, tool.name]);
+  }, [isInView, tool.name, reduced]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = rowRef.current;
-    if (!el) return;
+    if (!el || reduced) return;
     const rect = rectCache.current ?? el.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -115,7 +116,7 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
     }
   };
 
-  const isTyping = typed.length < tool.name.length;
+  const isTyping = !reduced && isInView && typed.length < tool.name.length;
 
   return (
     <motion.div
@@ -147,9 +148,10 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
       <div className="relative">
         <div className="flex items-center gap-3">
           <Terminal size={14} className="shrink-0" />
-          <span className="font-mono text-sm break-all">
-            {typed}
-            {isTyping && <span className="typewriter-cursor h-4 align-middle" />}
+          <span className="font-mono text-sm break-all relative">
+            <span className="sr-only">{tool.name}</span>
+            <span aria-hidden="true">{reduced || !isInView ? tool.name : typed}</span>
+            {isTyping && <span aria-hidden="true" className="typewriter-cursor h-4 align-middle" />}
           </span>
 
           <button

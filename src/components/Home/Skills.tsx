@@ -1,12 +1,12 @@
-import React, { useEffect, useRef, memo } from "react";
+import React, { useRef, useState, memo } from "react";
 import {
   motion,
   Variants,
   useMotionValue,
+  useInView,
+  useReducedMotion,
   useTransform,
 } from "framer-motion";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
 import {
   Code,
   Braces,
@@ -148,10 +148,12 @@ const TechPill: React.FC<{ tech: TechStackItem }> = ({ tech }) => {
   const ref = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
+  const reduced = useReducedMotion();
   const rotateX = useTransform(y, [-24, 24], [TILT_RANGE, -TILT_RANGE]);
   const rotateY = useTransform(x, [-24, 24], [-TILT_RANGE, TILT_RANGE]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (reduced) return;
     const rect = ref.current?.getBoundingClientRect();
     if (!rect) return;
     x.set(e.clientX - rect.left - rect.width / 2);
@@ -194,42 +196,16 @@ const TechPill: React.FC<{ tech: TechStackItem }> = ({ tech }) => {
 // known to run smoothly on this exact page.
 const TechTicker: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const rowRef = useRef<HTMLDivElement>(null);
-  const tweenRef = useRef<gsap.core.Tween | null>(null);
+  const inView = useInView(containerRef);
+  const reduced = useReducedMotion();
+  const [paused, setPaused] = useState(false);
   const row = [...allTools, ...allTools, ...allTools];
 
-  useGSAP(
-    () => {
-      tweenRef.current = gsap.to(rowRef.current, {
-        xPercent: -100 / 3,
-        ease: "none",
-        repeat: -1,
-        duration: 55,
-      });
-    },
-    { scope: containerRef },
-  );
-
-  useEffect(() => {
-    const node = containerRef.current;
-    if (!node) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) tweenRef.current?.play();
-        else tweenRef.current?.pause();
-      },
-      { threshold: 0 },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <div
-      ref={containerRef}
-      className="relative overflow-hidden w-full [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
-    >
-      <div ref={rowRef} className="flex gap-3 w-max" style={{ willChange: "transform" }}>
+    <div ref={containerRef} className="relative w-full">
+      {!reduced && <button className="ticker-pause" type="button" onClick={() => setPaused(p => !p)} aria-label={paused ? "Resume technology ticker" : "Pause technology ticker"}>{paused ? "Resume motion" : "Pause motion"}</button>}
+      <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]" aria-hidden="true">
+      <div className="tech-ticker-row flex gap-3 w-max" style={{ animationPlayState: inView && !paused && !reduced ? "running" : "paused" }}>
         {row.map((tech, i) => (
           <div
             key={`${tech.name}-${i}`}
@@ -246,6 +222,7 @@ const TechTicker: React.FC = () => {
             </span>
           </div>
         ))}
+      </div>
       </div>
     </div>
   );

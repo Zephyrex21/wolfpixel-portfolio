@@ -158,7 +158,7 @@ const ALGO_LABEL: Record<Algorithm, string> = {
 /* ===================== Component ===================== */
 
 const SortVisualizer: React.FC = () => {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [algorithm, setAlgorithm] = useState<Algorithm>("bubble");
   const [array, setArray] = useState<number[]>(randomArray);
   const [steps, setSteps] = useState<SortStep[] | null>(null);
@@ -224,7 +224,7 @@ const SortVisualizer: React.FC = () => {
   useEffect(() => {
     const openHandler = () => setOpen(true);
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") { setOpen(false); setPlaying(false); }
     };
     window.addEventListener("open-sort-visualizer", openHandler);
     window.addEventListener("keydown", handleKeyDown);
@@ -235,8 +235,9 @@ const SortVisualizer: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (open) acquireScrollLock();
-    else releaseScrollLock();
+    if (!open) return;
+    acquireScrollLock();
+    return releaseScrollLock;
   }, [open]);
 
   const displayArray = steps ? steps[stepIndex].array : array;
