@@ -26,14 +26,14 @@ The Vite dev server does not execute the Vercel contact function; use Vercel loc
 - `src/data/projects.ts`: selected and additional projects; the hero's showcase count derives from these lists.
 - `src/components/Home/About.tsx`: education, certifications and journey.
 - `src/components/Home/DeveloperTools.tsx`: developer tools, including SYNTRA.
-- `public/screenshots/`: theme-specific project previews. New projects without screenshots use an intentional gradient fallback.
+- `public/screenshots/`: theme-specific project previews. ECHO and Relay use screenshots from their repositories; projects lacking an image show a labeled conceptual overview.
 - `public/assets/resume.pdf`: downloadable CV; replace only with the current approved public version.
 - `index.html`, `public/robots.txt`, `public/sitemap.xml`: canonical metadata. Keep these aligned with the production domain.
 - `public/og-image.png`: social preview asset; refresh when branding or profile data changes.
 
 ## Features
 
-Persistent light/dark theme, expandable project rows, screenshot previews, command palette (Ctrl/Cmd+K), live GitHub public repository statistics, sorting visualizer, and a contact form with direct email fallback.
+Persistent light/dark theme, responsive project cards, keyboard-accessible screenshot lightbox, command palette (Ctrl/Cmd+K), live GitHub public repository statistics, sorting visualizer, and a contact form with direct email fallback.
 
 ## Contact API
 

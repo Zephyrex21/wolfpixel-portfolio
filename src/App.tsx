@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useState, useCallback, useRef, lazy, Suspense } from "react";
 import AppRoutes from "./routes/AppRoutes";
-import PageLoader from "./components/Loaders/PageLoader";
-import { AnimatePresence } from "framer-motion";
+import { MotionConfig } from "framer-motion";
 import { Theme } from "./utils/constants";
 import { initSmoothScroll, destroySmoothScroll, scrollToTarget } from "./utils/smoothScroll";
 import { printConsoleEasterEgg } from "./utils/consoleEasterEgg";
@@ -23,7 +22,6 @@ function getInitialTheme(): Theme {
 }
 
 function App() {
-  const [loading, setLoading] = useState(true);
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const themeRef = useRef(theme);
   themeRef.current = theme;
@@ -32,21 +30,6 @@ function App() {
   // chunk of this site's real audience.
   useEffect(() => {
     printConsoleEasterEgg();
-  }, []);
-
-  // Handle full page load (images/fonts) before revealing the site
-  useEffect(() => {
-    const handleLoad = () => setLoading(false);
-
-    if (document.readyState === "complete") {
-      handleLoad();
-    } else {
-      window.addEventListener("load", handleLoad);
-    }
-
-    return () => {
-      window.removeEventListener("load", handleLoad);
-    };
   }, []);
 
   // Keep <html data-theme> and localStorage in sync.
@@ -66,6 +49,7 @@ function App() {
         'a[href^="#"]',
       ) as HTMLAnchorElement | null;
       if (!anchor) return;
+      if (anchor.classList.contains("skip-link")) return;
       const hash = anchor.getAttribute("href");
       if (!hash || hash === "#") return;
       const el = document.querySelector(hash);
@@ -135,15 +119,8 @@ function App() {
     }, 350);
   }, []);
 
-  if (loading)
-    return (
-      <AnimatePresence>
-        <PageLoader />
-      </AnimatePresence>
-    );
-
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <ScrollProgress />
       <CommandPalette theme={theme} onToggleTheme={toggleTheme} />
       <Suspense fallback={null}>
@@ -151,7 +128,7 @@ function App() {
       </Suspense>
       <AppRoutes theme={theme} onToggleTheme={toggleTheme} />
       <BackToTop />
-    </>
+    </MotionConfig>
   );
 }
 

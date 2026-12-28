@@ -263,7 +263,7 @@ const Skills: React.FC = () => {
           viewport={{ once: true, amount: 0.25 }}
           variants={sectionVariants}
         >
-          <h2 className="text-[clamp(3.3rem,8vw,6rem)] font-black leading-[1] tracking-tight">
+          <h2 className="text-[clamp(2.6rem,6vw,5rem)] font-black leading-[1] tracking-tight">
             <SplitText as="span" className="block">Skills &</SplitText>
             <SplitText as="span" className="mt-2 block font-light text-muted-foreground">
               Technologies

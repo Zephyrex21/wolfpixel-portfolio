@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, memo } from "react";
-import { motion, useInView, useReducedMotion, Variants } from "framer-motion";
+import { motion, useInView, Variants } from "framer-motion";
 import { Terminal, Github, Copy, Check } from "lucide-react";
 import { toolItem } from "../../utils/constants";
 import ToolkitIllustration from "./ToolkitIllustration";
@@ -203,7 +203,6 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
 /* ===================== Component ===================== */
 
 const DeveloperTools: React.FC = () => {
-  const prefersReducedMotion = useReducedMotion();
   return (
     <section id="tools" className="scroll-mt-14 py-8 lg:py-16">
       <motion.div
@@ -215,7 +214,7 @@ const DeveloperTools: React.FC = () => {
       >
         {/* Header */}
         <motion.div variants={fadeUp} className="mb-10 lg:mb-15 px-4 sm:px-6">
-          <h2 className="text-[clamp(3.2rem,7vw,5.5rem)] font-black leading-[1.1] tracking-tight">
+          <h2 className="text-[clamp(2.6rem,6vw,5rem)] font-black leading-[1.1] tracking-tight">
             <SplitText as="span" className="block">Developer</SplitText>
             <SplitText as="span" className="block font-light text-muted-foreground">
               Tools & Open Source
@@ -232,12 +231,6 @@ const DeveloperTools: React.FC = () => {
         <motion.div variants={stagger} className="px-2 sm:px-6">
           <motion.div variants={fadeUp}>
             <motion.div
-              animate={prefersReducedMotion ? undefined : { y: [0, -10, 0] }}
-              transition={{
-                duration: 5,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
               className="bg-foreground rounded-2xl text-background shadow-xl"
             >
               <div

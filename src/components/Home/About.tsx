@@ -100,7 +100,7 @@ const About = () => {
         className="max-w-6xl mx-auto px-4 sm:px-6"
       >
         {/* TITLE */}
-        <h2 className="font-funnel font-extrabold text-[clamp(3.5rem,9vw,7rem)] leading-[1.02] tracking-tight max-w-4xl">
+        <h2 className="font-funnel font-extrabold text-[clamp(2.6rem,6vw,5rem)] leading-[1.02] tracking-tight max-w-4xl">
           <SplitText as="span">About Me</SplitText>
         </h2>
 

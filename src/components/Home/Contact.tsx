@@ -65,7 +65,7 @@ const Contact: React.FC = () => {
             whileInView="show"
             viewport={{ once: true, amount: 0.35 }}
           >
-            <h2 className="font-funnel max-w-xl text-[clamp(3.5rem,8vw,6rem)]
+            <h2 className="font-funnel max-w-xl text-[clamp(2.6rem,6vw,5rem)]
                        font-black leading-[1] tracking-tight">
               <SplitText as="span" className="block">Let's build</SplitText>
               <SplitText as="span" className="block">something</SplitText>

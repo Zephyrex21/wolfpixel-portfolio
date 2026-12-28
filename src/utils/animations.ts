@@ -12,8 +12,8 @@ export const EASE_PREMIUM: [number, number, number, number] = [
 
 // Slower, more deliberate standard duration
 export const DURATION_FAST = 0.6;
-export const DURATION_MEDIUM = 0.9;
-export const DURATION_SLOW = 1.2;
+export const DURATION_MEDIUM = 0.5;
+export const DURATION_SLOW = 0.7;
 export const DURATION_VERY_SLOW = 1.5;
 
 export const TRANSITION_DEFAULT = {
@@ -33,8 +33,8 @@ export const staggerContainer: Variants = {
   hidden: {},
   show: {
     transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.2,
+      staggerChildren: 0.055,
+      delayChildren: 0.05,
     },
   },
 };
@@ -46,8 +46,8 @@ export const staggerContainerSlow: Variants = {
   hidden: {},
   show: {
     transition: {
-      staggerChildren: 0.15,
-      delayChildren: 0.4,
+      staggerChildren: 0.08,
+      delayChildren: 0.08,
     },
   },
 };
@@ -60,12 +60,12 @@ export const fadeUp: Variants = {
   hidden: {
     opacity: 0,
     y: 20, // Reduced from typical 40-50px for subtlety
-    filter: "blur(4px)",
+
   },
   show: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
+
     transition: {
       duration: DURATION_MEDIUM,
       ease: EASE_PREMIUM,
@@ -80,12 +80,12 @@ export const fadeUpSlow: Variants = {
   hidden: {
     opacity: 0,
     y: 30,
-    filter: "blur(8px)",
+
   },
   show: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
+
     transition: {
       duration: DURATION_SLOW,
       ease: EASE_PREMIUM,
@@ -100,12 +100,12 @@ export const scaleReveal: Variants = {
   hidden: {
     opacity: 0,
     scale: 0.96, // Very subtle scale from 0.96
-    filter: "blur(4px)",
+
   },
   show: {
     opacity: 1,
     scale: 1,
-    filter: "blur(0px)",
+
     transition: {
       duration: DURATION_SLOW,
       ease: EASE_PREMIUM,

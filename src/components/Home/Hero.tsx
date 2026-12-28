@@ -1,245 +1,74 @@
 import React, { memo } from "react";
-import { motion } from "framer-motion";
-import { Github, Linkedin, Mail, Code2 } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowDownRight, ArrowUpRight, Download, Github, Linkedin, Mail, Code2 } from "lucide-react";
 import YourImg from "/assets/photo-cutout.webp";
 import CVPDF from "/assets/resume.pdf";
-import { SocialLink } from "../../utils/constants";
-import { scrollToTarget } from "../../utils/smoothScroll";
 import CountUp from "../CountUp";
 import { profile } from "../../data/profile";
 import { showcasedProjectCount } from "../../data/projects";
 import TypewriterRoles from "./TypewriterRoles";
-import SplitText from "../SplitText";
 import { useGithubStats } from "../../utils/useGithubStats";
-import {
-  staggerContainerSlow,
-  fadeUp,
-  scaleReveal,
-  hoverScale,
-} from "../../utils/animations";
 
-/* ===================== COMPONENT ===================== */
+const socials = [
+  { href: profile.github, icon: Github, label: "GitHub" },
+  { href: profile.linkedin, icon: Linkedin, label: "LinkedIn" },
+  { href: profile.codolio, icon: Code2, label: "Codolio" },
+  { href: `mailto:${profile.email}`, icon: Mail, label: "Email" },
+];
 
 const Hero: React.FC = () => {
-  const { repoCount } = useGithubStats();
-
-  const socials: SocialLink[] = [
-    { href: "https://github.com/Zephyrex21", icon: <Github />, label: "GitHub" },
-    {
-      href: "https://www.linkedin.com/in/saurabh-raj-shekhar/",
-      icon: <Linkedin />,
-      label: "LinkedIn",
-    },
-    {
-      href: "https://leetcode.com/u/Zephyrex_21/",
-      icon: <Code2 />,
-      label: "LeetCode",
-    },
-    { href: "mailto:shekharsaurabhraj@gmail.com", icon: <Mail />, label: "Email" },
-  ];
-
+  const { repoCount, isLive } = useGithubStats();
+  const reduced = useReducedMotion();
   return (
-    <section id="home" className="relative mb-10 sm:mb-0 sm:h-[94vh] overflow-hidden">
-      <div className="xl:max-w-7xl mx-auto px-4 sm:px-6 w-full h-full">
-        <div className="flex gap-20 h-full lg:items-center">
-          {/* LEFT — TEXT */}
-          <motion.div
-            variants={staggerContainerSlow}
-            initial="hidden"
-            animate="show"
-            className="w-full max-w-2xl z-10 relative"
-          >
-            <motion.p
-              variants={fadeUp}
-              className="font-jost text-xs ml:text-sm tracking-widest text-muted-foreground mb-4"
-            >
-              HELLO, I AM
-            </motion.p>
+    <section id="home" className="portfolio-shell hero-section scroll-mt-24">
+      <div className="hero-grid">
+        <motion.div
+          initial={reduced ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: .45, ease: "easeOut" }}
+          className="hero-copy min-w-0"
+        >
+          <p className="hero-overline"><span className="hero-availability-dot" aria-hidden="true" /> Open to Summer 2027 internships</p>
+          <h1 className="hero-name font-funnel">Saurabh Raj<br />Shekhar<span className="hero-period">.</span></h1>
+          <div className="hero-role"><TypewriterRoles /></div>
+          <p className="hero-description">Computer Science and Data Science undergraduate at NSUT Delhi. Building applied AI systems, data-driven tools and full-stack products with a focus on reliability and usable experiences.</p>
 
-            <h1
-              className="
-                text-[clamp(3rem,9vw,7rem)]
-                font-funnel
-                font-extrabold
-                leading-[1.08]
-                tracking-tight
-                mb-6 md:mb-8
-              "
-            >
-              <SplitText as="span" className="block">Saurabh Raj</SplitText>
-              <SplitText as="span" className="block">Shekhar</SplitText>
-            </h1>
+          <div className="hero-actions">
+            <a href="#projects" className="portfolio-button portfolio-button-primary">Explore projects <ArrowDownRight size={17} aria-hidden="true" /></a>
+            <a href={CVPDF} download="Saurabh_Raj_Shekhar_Resume.pdf" className="portfolio-button portfolio-button-secondary">Download CV <Download size={16} aria-hidden="true" /></a>
+          </div>
+          <div className="hero-socials">
+            {socials.map(({ href, icon: Icon, label }) => (
+              <a key={label} href={href} target={label === "Email" ? undefined : "_blank"} rel={label === "Email" ? undefined : "noopener noreferrer"} aria-label={label} title={label} className="hero-social-link"><Icon size={18} aria-hidden="true" /></a>
+            ))}
+            <a href={profile.echo} target="_blank" rel="noopener noreferrer" className="hero-echo-link">Meet ECHO <ArrowUpRight size={15} aria-hidden="true" /></a>
+          </div>
+        </motion.div>
 
-            <motion.p
-              variants={fadeUp}
-              className="sm:max-w-sm lg:max-w-xl font-jost text-lg ml:text-xl sm:text-lg md:text-xl tracking-widest text-muted-foreground mb-4 md:mb-6 uppercase min-h-[1.6em] sm:min-h-[1.4em]"
-            >
-              <TypewriterRoles />
-            </motion.p>
+        <motion.div className="hero-portrait" initial={reduced ? false : { opacity: 0, scale: .985 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .55, ease: "easeOut" }}>
+          <div className="portrait-halo" aria-hidden="true" />
+          <img src={YourImg} alt="Saurabh Raj Shekhar" width={1254} height={1254} fetchPriority="high" loading="eager" className="hero-photo" />
+          <div className="portrait-caption">
+            <span>NSUT · B.Tech CSDS</span><span>2024–2028</span>
+          </div>
+        </motion.div>
+      </div>
 
-            <motion.p
-              variants={fadeUp}
-              className="sm:max-w-sm md:max-w-md lg:max-w-xl text-base ml:text-lg xsm:text-xl sm:text-lg lg:text-xl text-muted-foreground leading-relaxed mb-4 md:mb-8"
-            >
-              Computer Science and Data Science undergraduate at NSUT Delhi. I build applied AI systems, data-driven tools and full-stack products — with an emphasis on evidence, reliability and usable experiences.
-            </motion.p>
-
-            <motion.div
-              variants={fadeUp}
-              className="
-    mt-6
-    mb-5
-    sm:mb-6
-    gap-10
-    flex
-    justify-center
-    sm:justify-start
-    text-foreground
-    text-center
-  "
-            >
-              <div>
-                <p className="text-3xl sm:text-5xl font-funnel font-bold leading-none">
-                  <CountUp target={showcasedProjectCount} duration={2.2} />
-                </p>
-                <p className="mt-1 text-xs tracking-widest text-muted-foreground uppercase">
-                  Projects Showcased
-                </p>
-              </div>
-
-              <div>
-                <p className="text-3xl sm:text-5xl font-funnel font-bold leading-none">
-                  <CountUp target={repoCount} suffix="+" duration={2.6} />
-                </p>
-                <p className="mt-1 text-xs tracking-widest text-muted-foreground uppercase">
-                  GitHub Repos
-                </p>
-              </div>
-
-              <a
-                href={profile.codolio}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="View DSA problem-solving stats on Codolio"
-                className="group cursor-pointer"
-              >
-                <p className="text-3xl sm:text-5xl font-funnel font-bold leading-none transition-opacity group-hover:opacity-70">
-                  <CountUp target={profile.dsaSolved} suffix="+" duration={3.2} />
-                </p>
-                <p className="mt-1 text-xs tracking-widest text-muted-foreground uppercase transition-colors group-hover:text-foreground">
-                  DSA Problems
-                </p>
-              </a>
-            </motion.div>
-
-            <motion.div
-              variants={fadeUp}
-              className="flex flex-col sm:flex-row gap-4 sm:gap-6"
-            >
-              <motion.button
-                whileHover={hoverScale}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => scrollToTarget("#contact")}
-                className="px-10 py-4 bg-foreground text-background rounded-full hover:opacity-85 transition cursor-pointer btn-glow"
-              >
-                Let's connect
-              </motion.button>
-
-              <motion.a
-                whileHover={hoverScale}
-                whileTap={{ scale: 0.98 }}
-                href={CVPDF}
-                download
-                className="px-10 py-4 border border-border rounded-full hover:bg-foreground/5 transition text-center"
-              >
-                Download CV
-              </motion.a>
-            </motion.div>
-
-            <motion.div
-              variants={fadeUp}
-              className="flex justify-center sm:justify-start items-center gap-6 sm:gap-4 md:gap-5 lg:gap-8 xl:gap-10 mt-8"
-            >
-              {socials.map(({ href, icon, label }, i) => (
-                <a
-                  key={i}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="text-muted-foreground hover:text-foreground transition"
-                >
-                  {icon}
-                </a>
-              ))}
-            </motion.div>
-          </motion.div>
-
-          {/* FLOATING HERO IMAGE */}
-          <motion.div
-            variants={scaleReveal}
-            initial="hidden"
-            animate="show"
-            className="
-              hidden
-              sm:block
-              absolute
-              sm:-right-[20%]
-              md:-right-[15%]
-              lg:-right-[5%]
-              xl:right-0
-              top-0
-              h-full
-              z-0
-            "
-          >
-            <div className="relative h-full flex items-end justify-center overflow-hidden">
-              {/* Ambient glow — reads as a soft dark blob in light mode,
-                  a soft light blob in dark mode; grounds the cutout so it
-                  doesn't float as a flat sticker on the page background. */}
-              <div
-                className="
-                  pointer-events-none
-                  absolute
-                  left-1/2 bottom-[6%]
-                  -translate-x-1/2
-                  w-[85%] h-[70%]
-                  rounded-full
-                  bg-foreground/[0.07]
-                  blur-3xl
-                  z-0
-                "
-              />
-
-              <img
-                src={YourImg}
-                alt="Saurabh Raj Shekhar"
-                loading="eager"
-                fetchPriority="high"
-                className="
-                  relative
-                  z-10
-                  h-[88%]
-                  w-auto
-                  object-contain
-                  drop-shadow-[0_25px_45px_rgba(0,0,0,0.25)]
-                  transition-transform
-                  duration-700
-                  hover:scale-[1.02]
-                "
-                style={{
-                  maskImage:
-                    "linear-gradient(to bottom, black 90%, transparent 100%)",
-                  WebkitMaskImage:
-                    "linear-gradient(to bottom, black 90%, transparent 100%)",
-                }}
-              />
-            </div>
-          </motion.div>
+      <div className="hero-stats" aria-label="Portfolio statistics">
+        <div className="hero-stat">
+          <strong><CountUp target={showcasedProjectCount} duration={.85} /></strong>
+          <span>Projects showcased</span>
         </div>
+        <a className="hero-stat" href={profile.github} target="_blank" rel="noopener noreferrer">
+          <strong><CountUp target={repoCount} suffix={isLive ? "" : "+"} duration={1} /></strong>
+          <span>Public GitHub repos <ArrowUpRight size={12} aria-hidden="true" /></span>
+        </a>
+        <a className="hero-stat" href={profile.codolio} target="_blank" rel="noopener noreferrer">
+          <strong><CountUp target={profile.dsaSolved} suffix="+" duration={1.1} /></strong>
+          <span>DSA problems <ArrowUpRight size={12} aria-hidden="true" /></span>
+        </a>
       </div>
     </section>
   );
 };
-
 export default memo(Hero);

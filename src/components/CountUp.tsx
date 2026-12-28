@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useInView } from "framer-motion";
+import { useInView, useReducedMotion } from "framer-motion";
 
 interface CountUpProps {
   target: number;
@@ -20,14 +20,15 @@ const CountUp: React.FC<CountUpProps> = ({
 }) => {
   const ref = useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true, amount: 0.6 });
-  const [display, setDisplay] = useState(0);
+  const reduced = useReducedMotion();
+  const [display, setDisplay] = useState(target);
 
   // Start a new interpolation when live data changes rather than freezing
   // on the initial fallback value. Keep the latest displayed value in a ref.
-  const displayedRef = useRef(0);
+  const displayedRef = useRef(target);
 
   useEffect(() => {
-    if (!isInView) return;
+    if (!isInView || reduced) return;
 
     let start: number | null = null;
     let raf: number;
@@ -49,11 +50,11 @@ const CountUp: React.FC<CountUpProps> = ({
 
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [isInView, duration, target]);
+  }, [isInView, duration, target, reduced]);
 
   return (
     <span ref={ref}>
-      {display}
+      {reduced ? target : display}
       {suffix}
     </span>
   );

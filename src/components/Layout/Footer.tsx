@@ -27,7 +27,7 @@ const Footer: React.FC = () => {
         <h2
           className="
             font-funnel font-extrabold
-            text-[clamp(3.5rem,8vw,6rem)]
+            text-[clamp(2.6rem,6vw,5rem)]
             leading-[1.05]
             tracking-tight
             max-w-4xl

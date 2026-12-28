@@ -12,9 +12,10 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }) => {
   return (
     <div className="flex flex-col min-h-screen">
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <Navbar theme={theme} onToggleTheme={onToggleTheme} />
 
-      <main className="pt-[96px] sm:pt-[110px] md:pt-[100px] lg:pt-[76px]">
+      <main id="main-content" tabIndex={-1} className="portfolio-main">
         {children}
       </main>
 
