@@ -1,0 +1,7 @@
+PORTFOLIO DEMONSTRATION — FICTIONAL DATA ONLY
+
+Wrenfield example pricing
+Ledger Basic costs $29 per month and supports up to 5 seats and 1,000 monthly transactions.
+Ledger Pro costs $89 per month and supports unlimited seats and transactions.
+
+This small synthetic document is provided to demonstrate retrieval and citation checking. It is not a real commercial offer.

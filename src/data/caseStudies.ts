@@ -19,8 +19,8 @@ const repo = "https://github.com/Zephyrex21/";
 export const caseStudies: Record<string, CaseStudy> = {
   "ai-data-analyst-agent": {
     tracks: ["AI / ML", "Data science"],
-    evidence: "116/116 local planner checks",
-    qualifier: "Published offline benchmark; 5/8 live AI cases correct on a separate single-request retest.",
+    evidence: "116/116 local analytical checks",
+    qualifier: "397 automated tests passed; 5/8 correct on the separate live AI retest.",
     problem: "Language models can confidently report incorrect spreadsheet calculations or misunderstand the schema.",
     solution: "Compile a supported, schema-bound analytical plan into actual SQL, execute with DuckDB-WASM, and compare results against an independent JavaScript calculation. Route other tasks to validated SQL or Python, with explicit limitations.",
     architecture: ["Question + schema", "Plan / validation", "DuckDB or Python", "Verification + result"],
@@ -32,8 +32,8 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
   "agentic-rag-assistant": {
     tracks: ["AI / ML", "Data science", "Software engineering"],
-    evidence: "390 automated checks passed",
-    qualifier: "Published Dec 27 CI: 227 backend + 163 frontend checks.",
+    evidence: "544 automated tests passed",
+    qualifier: "Dec 27 CI: 381 backend + 163 frontend tests; six additional browser scenarios.",
     problem: "Vector similarity alone can miss relevant passages, and answers without precise citations are difficult to trust.",
     solution: "Use bounded adaptive tool calls with hybrid vector and lexical retrieval, reciprocal rank fusion, reranking, citation mapping and background verification. Expose retrieved evidence, timings and tool calls in the UI.",
     architecture: ["Question + scope", "Hybrid retrieval", "Rank + synthesize", "Citations + verify"],
@@ -45,8 +45,8 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
   "echo-ai-portfolio": {
     tracks: ["AI / ML", "Software engineering"],
-    evidence: "24 documented projects",
-    qualifier: "Published catalog and linked evidence in ECHO's repository.",
+    evidence: "108 API and evidence tests passed",
+    qualifier: "Dec 26 CI; 24 reviewed project records and browser checks.",
     problem: "A résumé alone makes it difficult for recruiters to connect job requirements to technical evidence.",
     solution: "Rank reviewed portfolio records using entity and concept matching, optionally generate an evidence-linked answer, and validate record IDs and numerical claims before streaming. Offer role mapping and guided recruiter paths.",
     architecture: ["Recruiter question", "Evidence retrieval", "Grounded response", "Source links"],
@@ -58,8 +58,8 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
   "chatsite-ai": {
     tracks: ["AI / ML", "Software engineering"],
-    evidence: "Security + browser regression tests",
-    qualifier: "Documented SSRF defenses, mocked integration tests and Playwright flows.",
+    evidence: "374 unit and integration tests passed",
+    qualifier: "Dec 18 CI: 17 browser scenarios passed; one skipped.",
     problem: "Website question answering needs relevant source context without giving arbitrary URLs unchecked network access.",
     solution: "Validate URLs and redirects, scrape public content, select relevant passages, stream cited answers and persist authorized chat history. Add caching, rate limits and explicit regression tests for security and sign-in.",
     architecture: ["Public URL", "Validated scrape", "Passage retrieval", "Cited chat"],
@@ -68,8 +68,8 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
   "cryptex-file-sharing": {
     tracks: ["Software engineering"],
-    evidence: "AES-256-GCM browser encryption",
-    qualifier: "New uploads; separate read and management capabilities.",
+    evidence: "592 unit and regression tests passed",
+    qualifier: "Dec 22 CI: 151 E2E checks and three browser engines also passed.",
     problem: "Accountless sharing needs a clear boundary between recipients, creators and storage operators.",
     solution: "Encrypt new file content and metadata before upload, put the decryption key in the link fragment, store ciphertext separately from metadata and use independently scoped management credentials.",
     architecture: ["Browser encryption", "Ciphertext upload", "Token-gated storage", "Local decryption"],
@@ -81,15 +81,15 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
   "relay-download-manager": {
     tracks: ["Software engineering"],
-    evidence: "9.1.0 stable release",
-    qualifier: "Published Windows x64/x86 release with migration and handoff checks.",
+    evidence: "9.2.0 Hyperion stable release",
+    qualifier: "Published Dec 28; Windows x64/x86 and Companion 2.0.",
     problem: "Large downloads need recoverable transfers and browser integration without abandoning a user's fallback download.",
     solution: "Use parallel range transfers where supported, persist queues and resume state, and link the desktop to an opt-in Chromium Companion via native messaging with a recoverable browser fallback.",
     architecture: ["Download request", "Queue + engine", "Recoverable blocks", "Verified output"],
     tradeOff: "Speed depends on the server and range support. Windows installers are unsigned; published checksums and installation guidance should be followed.",
     links: [
-      { label: "Release validation & upgrade guide", href: repo + "relay-download-manager/blob/main/docs/9.1.0.md" },
-      { label: "Windows CI validation", href: repo + "relay-download-manager/actions/runs/52065451225" },
+      { label: "Release validation & upgrade guide", href: repo + "relay-download-manager/blob/main/docs/9.2.0.md" },
+      { label: "Windows CI validation", href: repo + "relay-download-manager/actions/runs/52234939842" },
     ],
   },
 };

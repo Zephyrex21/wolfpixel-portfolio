@@ -69,3 +69,7 @@ The contact form supports an email-draft fallback and validates input server-sid
 ### Performance and accessibility
 
 The production site self-hosts the Latin variable fonts with their OFL licenses, preloads the two primary fonts, and uses smaller responsive WebP derivatives for previews while preserving full-size screenshots for the lightbox. Scroll reveals retain transform-based motion without dimming text. The contact endpoint accepts the legacy misspelled sender variable only as a migration fallback; use the canonical name for new deployments.
+
+### Project evidence and guided demonstrations
+
+Project cards open accessible, shareable detail dialogs rather than expanding inline. Featured dialogs separate overview, measured evidence and guided demonstrations. The [project evidence review](docs/project-evidence.md) records source runs, benchmark scope, release snapshots and the update policy. Synthetic demo inputs live in `public/demo/`; they are not real user records.

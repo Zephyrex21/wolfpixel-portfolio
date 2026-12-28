@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { flagshipProjects, moreProjects, showcasedProjectCount } from "../src/data/projects.ts";
 import { projectTracks, projectEvidence } from "../src/data/caseStudies.ts";
+import { validationFor, projectValidation } from "../src/data/projectValidation.ts";
 import { projectAnchor, projectShareUrl, readProjectTrack, updateTrackUrl } from "../src/utils/projectLinks.ts";
 import contact from "../api/contact.ts";
 
@@ -46,6 +47,27 @@ test("responsive previews preserve original screenshots and have smaller derivat
   }
   assert.ok(readFileSync("public/assets/photo-cutout-640.webp").length < readFileSync("public/assets/photo-cutout.webp").length);
   for (const font of ["funnel-sans", "jost", "jetbrains-mono"]) assert.ok(existsSync("public/fonts/" + font + "-latin.woff2"));
+});
+test("each flagship has scoped source-linked evidence and a guided demo", () => {
+  assert.equal(Object.keys(projectValidation).length, flagshipProjects.length);
+  for (const project of flagshipProjects) {
+    const validation = validationFor(project.codeLink);
+    assert.ok(validation && validation.metrics.length >= 2);
+    assert.ok(validation.limitation.length > 20);
+    assert.ok(validation.demo.steps.length >= 3 && validation.demo.expected);
+    for (const metric of validation.metrics) {
+      assert.ok(metric.value && metric.label && metric.scope);
+      const url = new URL(metric.href);
+      assert.ok(["github.com", "api.github.com"].includes(url.hostname));
+      assert.ok(url.pathname.includes(new URL(project.codeLink).pathname));
+    }
+    if (validation.demo.asset) assert.ok(existsSync("dist" + validation.demo.asset.href));
+  }
+});
+test("the synthetic demonstration has a reproducible answer", () => {
+  const lines = readFileSync("public/demo/sales.csv", "utf8").trim().split("\n");
+  assert.equal(lines.slice(1).reduce((sum, row) => sum + Number(row.split(",")[1]), 0), 360);
+  assert.match(readFileSync("public/demo/reference.txt", "utf8"), /Ledger Pro costs \$89 per month and supports unlimited seats and transactions/);
 });
 for (const track of projectTracks) test("shareable role: " + track, () => {
   const url = new URL(projectShareUrl(origin, track));
