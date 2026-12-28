@@ -24,16 +24,17 @@ The Vite dev server does not execute the Vercel contact function; use Vercel loc
 
 - `src/data/profile.ts`: public profile details, DSA count and key links.
 - `src/data/projects.ts`: selected and additional projects; the hero's showcase count derives from these lists.
+- `src/data/caseStudies.ts`: role-based project organization, scoped evidence, architecture, limitations and source links; review against the underlying docs before updating metrics.
 - `src/components/Home/About.tsx`: education, certifications and journey.
 - `src/components/Home/DeveloperTools.tsx`: developer tools, including SYNTRA.
-- `public/screenshots/`: theme-specific project previews. ECHO and Relay use screenshots from their repositories; projects lacking an image show a labeled conceptual overview.
+- `public/screenshots/`: theme-specific project previews. Analyst, Agentic Knowledge Engine and ChatSite use current desktop screenshots captured from their public deployments on 28 December 2026, in both themes. ECHO and Relay use screenshots from their repositories. Versioned filenames avoid serving stale images.
 - `public/assets/resume.pdf`: downloadable CV; replace only with the current approved public version.
 - `index.html`, `public/robots.txt`, `public/sitemap.xml`: canonical metadata. Keep these aligned with the production domain.
 - `public/og-image.png`: social preview asset; refresh when branding or profile data changes.
 
 ## Features
 
-Persistent light/dark theme, responsive project cards, keyboard-accessible screenshot lightbox, command palette (Ctrl/Cmd+K), live GitHub public repository statistics, sorting visualizer, and a contact form with direct email fallback.
+Persistent light/dark theme, responsive project cards, role filters, expandable evidence-led engineering case studies, keyboard-accessible screenshot lightbox, command palette (Ctrl/Cmd+K), live GitHub public repository statistics, sorting visualizer, and a contact form with direct email fallback.
 
 ## Contact API
 

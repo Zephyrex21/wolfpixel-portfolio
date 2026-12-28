@@ -1,0 +1,99 @@
+export const projectTracks = ["All projects", "AI / ML", "Data science", "Software engineering"] as const;
+export type ProjectTrack = typeof projectTracks[number];
+type Focus = Exclude<ProjectTrack, "All projects">;
+
+export interface CaseStudy {
+  tracks: Focus[];
+  evidence: string;
+  qualifier: string;
+  problem: string;
+  solution: string;
+  architecture: string[];
+  tradeOff: string;
+  links: { label: string; href: string }[];
+}
+
+// Reviewed against the linked repository documentation on 28 Dec 2026.
+// Results are scoped to the published evaluation; they are not portfolio tests.
+const repo = "https://github.com/Zephyrex21/";
+export const caseStudies: Record<string, CaseStudy> = {
+  "ai-data-analyst-agent": {
+    tracks: ["AI / ML", "Data science"],
+    evidence: "116/116 local planner checks",
+    qualifier: "Published offline benchmark; 5/8 live AI cases correct on a separate single-request retest.",
+    problem: "Language models can confidently report incorrect spreadsheet calculations or misunderstand the schema.",
+    solution: "Compile a supported, schema-bound analytical plan into actual SQL, execute with DuckDB-WASM, and compare results against an independent JavaScript calculation. Route other tasks to validated SQL or Python, with explicit limitations.",
+    architecture: ["Question + schema", "Plan / validation", "DuckDB or Python", "Verification + result"],
+    tradeOff: "The deterministic planner covers a bounded grammar, not all natural language. Three failures in the eight-case live retest were HTTP 502s; offline correctness is not general AI accuracy.",
+    links: [
+      { label: "Benchmark methodology & results", href: repo + "ai-data-analyst-agent/blob/main/docs/benchmark.md" },
+      { label: "Recruiter guide", href: repo + "ai-data-analyst-agent/blob/main/docs/recruiter-guide.md" },
+    ],
+  },
+  "agentic-rag-assistant": {
+    tracks: ["AI / ML", "Data science", "Software engineering"],
+    evidence: "390 automated checks passed",
+    qualifier: "Published Dec 27 CI: 227 backend + 163 frontend checks.",
+    problem: "Vector similarity alone can miss relevant passages, and answers without precise citations are difficult to trust.",
+    solution: "Use bounded adaptive tool calls with hybrid vector and lexical retrieval, reciprocal rank fusion, reranking, citation mapping and background verification. Expose retrieved evidence, timings and tool calls in the UI.",
+    architecture: ["Question + scope", "Hybrid retrieval", "Rank + synthesize", "Citations + verify"],
+    tradeOff: "Offline lexical coverage was 32/34 answerable cases; it is not a measured production RAG accuracy rate. Live provider availability and retrieval quality remain dependencies.",
+    links: [
+      { label: "Engineering case study", href: repo + "agentic-rag-assistant/blob/main/docs/engineering-case-study.md" },
+      { label: "Release evidence", href: repo + "agentic-rag-assistant/blob/main/docs/release-evidence.md" },
+    ],
+  },
+  "echo-ai-portfolio": {
+    tracks: ["AI / ML", "Software engineering"],
+    evidence: "24 documented projects",
+    qualifier: "Published catalog and linked evidence in ECHO's repository.",
+    problem: "A résumé alone makes it difficult for recruiters to connect job requirements to technical evidence.",
+    solution: "Rank reviewed portfolio records using entity and concept matching, optionally generate an evidence-linked answer, and validate record IDs and numerical claims before streaming. Offer role mapping and guided recruiter paths.",
+    architecture: ["Recruiter question", "Evidence retrieval", "Grounded response", "Source links"],
+    tradeOff: "The vocabulary is curated; model claims and unseen skills are not guaranteed. Unsupported claims require human review, and provider errors fall back to curated text.",
+    links: [
+      { label: "Evidence architecture & limits", href: repo + "echo-ai-portfolio/blob/main/README.md" },
+      { label: "Verification workflow", href: repo + "echo-ai-portfolio/actions/workflows/verify.yml" },
+    ],
+  },
+  "chatsite-ai": {
+    tracks: ["AI / ML", "Software engineering"],
+    evidence: "Security + browser regression tests",
+    qualifier: "Documented SSRF defenses, mocked integration tests and Playwright flows.",
+    problem: "Website question answering needs relevant source context without giving arbitrary URLs unchecked network access.",
+    solution: "Validate URLs and redirects, scrape public content, select relevant passages, stream cited answers and persist authorized chat history. Add caching, rate limits and explicit regression tests for security and sign-in.",
+    architecture: ["Public URL", "Validated scrape", "Passage retrieval", "Cited chat"],
+    tradeOff: "Mocked provider tests do not demonstrate live scraping or answer quality. Full live end-to-end tests require configured external APIs.",
+    links: [{ label: "Case study & testing trade-offs", href: repo + "chatsite-ai/blob/main/docs/case-study.md" }],
+  },
+  "cryptex-file-sharing": {
+    tracks: ["Software engineering"],
+    evidence: "AES-256-GCM browser encryption",
+    qualifier: "New uploads; separate read and management capabilities.",
+    problem: "Accountless sharing needs a clear boundary between recipients, creators and storage operators.",
+    solution: "Encrypt new file content and metadata before upload, put the decryption key in the link fragment, store ciphertext separately from metadata and use independently scoped management credentials.",
+    architecture: ["Browser encryption", "Ciphertext upload", "Token-gated storage", "Local decryption"],
+    tradeOff: "Legacy files and operational metadata are not all encrypted. A lost encryption key is unrecoverable, and the browser must trust the JavaScript deployment.",
+    links: [
+      { label: "Security model", href: repo + "cryptex-file-sharing/blob/main/SECURITY.md" },
+      { label: "Operational limitations", href: repo + "cryptex-file-sharing" },
+    ],
+  },
+  "relay-download-manager": {
+    tracks: ["Software engineering"],
+    evidence: "9.1.0 stable release",
+    qualifier: "Published Windows x64/x86 release with migration and handoff checks.",
+    problem: "Large downloads need recoverable transfers and browser integration without abandoning a user's fallback download.",
+    solution: "Use parallel range transfers where supported, persist queues and resume state, and link the desktop to an opt-in Chromium Companion via native messaging with a recoverable browser fallback.",
+    architecture: ["Download request", "Queue + engine", "Recoverable blocks", "Verified output"],
+    tradeOff: "Speed depends on the server and range support. Windows installers are unsigned; published checksums and installation guidance should be followed.",
+    links: [
+      { label: "Release validation & upgrade guide", href: repo + "relay-download-manager/blob/main/docs/9.1.0.md" },
+      { label: "Windows CI validation", href: repo + "relay-download-manager/actions/runs/52065451225" },
+    ],
+  },
+};
+
+export function projectEvidence(codeLink: string): CaseStudy | undefined {
+  return caseStudies[codeLink.split("/").filter(Boolean).pop() ?? ""];
+}

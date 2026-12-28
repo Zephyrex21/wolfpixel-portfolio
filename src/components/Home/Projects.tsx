@@ -1,7 +1,8 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Github, Maximize2, X, Globe2, MessageSquareText } from "lucide-react";
+import { ArrowUpRight, Github, Maximize2, X, Globe2, MessageSquareText, ChevronDown, ArrowDown, FileText } from "lucide-react";
 import type { projectItem, Theme } from "../../utils/constants";
+import { projectTracks, projectEvidence, type ProjectTrack, type CaseStudy } from "../../data/caseStudies";
 
 // Warm the matching alternative only after the visible lazy image loads.
 const warmedPreviews = new Set<string>();
@@ -38,8 +39,35 @@ function ProjectPreview({ project, theme, onPreview }: { project: projectItem; t
   );
 }
 
+function EngineeringCase({ evidence }: { evidence: CaseStudy }) {
+  return (
+    <div className="work-evidence">
+      <div className="work-evidence-summary">
+        <FileText size={18} aria-hidden="true" />
+        <div><strong>{evidence.evidence}</strong><p>{evidence.qualifier}</p></div>
+      </div>
+      <details className="work-case">
+        <summary>Engineering case study <ChevronDown size={17} aria-hidden="true" /></summary>
+        <div className="work-case-body">
+          <div><h4>Problem</h4><p>{evidence.problem}</p></div>
+          <div><h4>Engineering approach</h4><p>{evidence.solution}</p></div>
+          <ol className="case-pipeline" aria-label="Simplified architecture">
+            {evidence.architecture.map((step, i) => <li key={step}>{step}{i < evidence.architecture.length - 1 && <ArrowDown size={13} aria-hidden="true" />}</li>)}
+          </ol>
+          <div><h4>Trade-offs & limitations</h4><p>{evidence.tradeOff}</p></div>
+          <ul className="case-evidence-links" aria-label="Supporting documentation">
+            {evidence.links.map(link => <li key={link.href}><a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}<ArrowUpRight size={13} aria-hidden="true" /></a></li>)}
+          </ul>
+        </div>
+      </details>
+    </div>
+  );
+}
+
 function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }) {
   const reduced = useReducedMotion();
+  const [track, setTrack] = useState<ProjectTrack>("All projects");
+  const visibleProjects = projects.filter(project => track === "All projects" || projectEvidence(project.codeLink)?.tracks.includes(track));
   const [preview, setPreview] = useState<Preview | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -53,11 +81,17 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
     <section id="projects" className="portfolio-shell work-section scroll-mt-24">
       <header className="portfolio-section-heading">
         <h2 className="font-funnel">Selected <span>projects.</span></h2>
-        <p>Explore the products, systems and engineering work behind my AI and software portfolio.</p>
+        <p>Explore live products, engineering decisions and the evidence behind the results.</p>
       </header>
 
+      <div className="work-filter">
+        <div className="work-filter-options" role="group" aria-label="Filter projects by role">
+          {projectTracks.map(option => <button key={option} type="button" aria-pressed={track === option} onClick={() => setTrack(option)}>{option}</button>)}
+        </div>
+        <p role="status" aria-live="polite">{visibleProjects.length} of {projects.length} selected projects</p>
+      </div>
       <div className="work-grid">
-        {projects.map((project) => (
+        {visibleProjects.map((project) => (
           <motion.article key={project.codeLink} className="work-card"
             initial={reduced ? false : { y: 10, opacity: .82 }}
             whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true, amount: .1 }}
@@ -69,6 +103,7 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
                 <span className="work-status"><span aria-hidden="true" />{project.status === "completed" ? "Shipped" : "In development"}</span>
               </div>
               <p className="work-description">{project.description}</p>
+              {projectEvidence(project.codeLink) && <EngineeringCase evidence={projectEvidence(project.codeLink)!} />}
               <ul className="work-tech" aria-label="Technologies">
                 {project.tech.map(t => <li key={t}>{t}</li>)}
               </ul>

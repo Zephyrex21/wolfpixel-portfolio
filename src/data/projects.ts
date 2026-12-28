@@ -15,8 +15,8 @@ export const flagshipProjects: projectItem[] = [
     "link": "https://ai-data-analyst-agent-one.vercel.app",
     "codeLink": "https://github.com/Zephyrex21/ai-data-analyst-agent",
     "image": {
-      "dark": "/screenshots/ai-data-analyst-dark.webp",
-      "light": "/screenshots/ai-data-analyst-light.webp"
+      "dark": "/screenshots/ai-data-analyst-current-dark.webp",
+      "light": "/screenshots/ai-data-analyst-current-light.webp"
     },
     "gradientFrom": "#272727",
     "gradientTo": "#111111",
@@ -24,7 +24,7 @@ export const flagshipProjects: projectItem[] = [
     "projectType": "personal"
   },
   {
-    "title": "Agentic RAG Assistant",
+    "title": "Agentic Knowledge Engine",
     "description": "Hybrid retrieval, LLM reranking and source-grounded answers with verifiable citations, connecting a React interface to a retrieval pipeline.",
     "tech": [
       "Node.js",
@@ -37,8 +37,8 @@ export const flagshipProjects: projectItem[] = [
     "link": "https://agentic-rag-assistant-seven.vercel.app",
     "codeLink": "https://github.com/Zephyrex21/agentic-rag-assistant",
     "image": {
-      "dark": "/screenshots/rag-assistant-dark.webp",
-      "light": "/screenshots/rag-assistant-light.webp"
+      "dark": "/screenshots/rag-assistant-current-dark.webp",
+      "light": "/screenshots/rag-assistant-current-light.webp"
     },
     "gradientFrom": "#272727",
     "gradientTo": "#111111",
@@ -75,6 +75,7 @@ export const flagshipProjects: projectItem[] = [
     ],
     "link": "https://chatsite-ai-indol.vercel.app",
     "codeLink": "https://github.com/Zephyrex21/chatsite-ai",
+    "image": { "dark": "/screenshots/chatsite-current-dark.webp", "light": "/screenshots/chatsite-current-light.webp" },
     "gradientFrom": "#272727",
     "gradientTo": "#111111",
     "status": "completed",
@@ -115,7 +116,7 @@ export const flagshipProjects: projectItem[] = [
     "image": { "dark": "/screenshots/relay-active.png", "light": "/screenshots/relay-active.png" },
     "gradientFrom": "#272727",
     "gradientTo": "#111111",
-    "status": "in-progress",
+    "status": "completed",
     "projectType": "personal"
   }
 ];
