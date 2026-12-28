@@ -329,6 +329,8 @@ a.hero-stat:hover > span { color:var(--t-fg); }
 section[id] { scroll-margin-top:100px; }
 @media (max-width:480px) { #contact a, footer a { overflow-wrap:anywhere; } }
 
+/* Keep neighboring cards compact when a case study expands. */
+.work-grid:has(.work-case[open]) { align-items:start; }
 /* Phase 3 — recruiter-friendly, evidence-first project reading paths. */
 .work-filter { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 18px; flex-wrap:wrap; }
 .work-filter-options { display:flex; flex-wrap:wrap; gap:6px; }

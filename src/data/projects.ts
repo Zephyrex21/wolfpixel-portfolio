@@ -30,7 +30,8 @@ export const flagshipProjects: projectItem[] = [
       "Node.js",
       "Express",
       "React",
-      "Gemini",
+      "Groq",
+      "Jina AI",
       "Pinecone",
       "Supabase"
     ],
@@ -56,7 +57,7 @@ export const flagshipProjects: projectItem[] = [
     ],
     "link": "https://echo-ai-portfolio.vercel.app",
     "codeLink": "https://github.com/Zephyrex21/echo-ai-portfolio",
-    "image": { "dark": "/screenshots/echo-home.png", "light": "/screenshots/echo-home.png" },
+    "image": { "dark": "/screenshots/echo-current-dark.webp", "light": "/screenshots/echo-current-light.webp" },
     "gradientFrom": "#272727",
     "gradientTo": "#111111",
     "status": "completed",
