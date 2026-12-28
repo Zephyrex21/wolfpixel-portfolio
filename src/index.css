@@ -150,6 +150,8 @@ body::after {
   opacity: 0.05;
   mix-blend-mode: soft-light;
 }
+/* Avoid compositing a full-screen blend layer on smaller touch devices. */
+@media (max-width: 767px) { body::after { display: none; } }
 
 ::-webkit-scrollbar {
   width: 10px;

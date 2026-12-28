@@ -122,18 +122,18 @@ const Contact: React.FC = () => {
                   whileTap={{ scale: 0.98 }}
                   className="group relative flex items-center justify-between
                            w-full rounded-2xl border border-border/50 px-6 py-5
-                           bg-transparent text-background transition-all duration-300
-                           hover:bg-background hover:text-foreground hover:border-transparent cursor-pointer"
+                           bg-transparent text-background transition-colors duration-300
+                           hover:bg-background/10 hover:border-background/40 cursor-pointer"
                 >
                   <div className="flex items-center gap-5">
-                    <span className="p-2 rounded-full border border-border/20 group-hover:border-foreground/20 transition-colors">
+                    <span className="p-2 rounded-full border border-border/20 group-hover:border-background/40 transition-colors">
                       {link.icon}
                     </span>
                     <div>
                       <h3 className="text-lg font-bold leading-tight">
                         {link.platform}
                       </h3>
-                      <p className="text-sm opacity-60 font-light group-hover:opacity-80">
+                      <p className="text-sm opacity-80 font-light group-hover:opacity-100">
                         {link.handle}
                       </p>
                     </div>
@@ -144,7 +144,7 @@ const Contact: React.FC = () => {
                       <span
                         className="hidden sm:flex px-3 py-1 text-[10px] uppercase tracking-wider
                                      font-bold rounded-full bg-background text-foreground
-                                     group-hover:bg-foreground group-hover:text-background transition-colors"
+                                     transition-colors"
                       >
                         {link.action}
                       </span>

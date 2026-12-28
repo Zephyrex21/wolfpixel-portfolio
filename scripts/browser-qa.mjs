@@ -73,10 +73,13 @@ try {
     for (const section of await page.locator("main section").all()) await section.scrollIntoViewIfNeeded();
     assert.ok(await noOverflow(), "Page overflow after reveals at " + viewport.width);
     assert.deepEqual(errors, []);
+    // Explicitly exercise the hover state, including intermediate color transitions.
+    await page.locator("#contact a.group").nth(1).hover();
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     reports.push({ viewport, theme: "dark", violations: axe.violations.map(({ id, impact, description, nodes }) => ({ id, impact, description, nodes: nodes.map(node => node.target) })) });
     await page.screenshot({ path: "qa-results/" + viewport.width + "-dark.png", fullPage: true, animations: "disabled" });
     await page.getByRole("button", { name: "Switch to light mode" }).click();
+    await page.locator("#contact a.group").nth(1).hover();
     const lightAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     reports.push({ viewport, theme: "light", violations: lightAxe.violations.map(({ id, impact, description, nodes }) => ({ id, impact, description, nodes: nodes.map(node => node.target) })) });
     await page.screenshot({ path: "qa-results/" + viewport.width + "-light.png", fullPage: true, animations: "disabled" });
