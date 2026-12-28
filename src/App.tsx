@@ -46,6 +46,7 @@ function App() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (changed) root.classList.add("theme-switching");
     root.setAttribute("data-theme", theme);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#0d0d0d" : "#f6f5f2");
     try { window.localStorage.setItem("theme", theme); } catch { /* storage may be blocked */ }
     if (!changed) return;
 
@@ -75,6 +76,27 @@ function App() {
   // routes through it consistently.
   useEffect(() => {
     initSmoothScroll();
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onMotionChange = () => { destroySmoothScroll(); initSmoothScroll(); };
+    motionPreference.addEventListener("change", onMotionChange);
+
+    // A direct section or case-study URL may arrive before a lazy section exists.
+    let anchorFrame = 0;
+    let anchorObserver: MutationObserver | undefined;
+    const scrollInitialAnchor = () => {
+      const id = window.location.hash.slice(1);
+      if (!id) return true;
+      const element = document.getElementById(id);
+      if (!element) return false;
+      anchorFrame = requestAnimationFrame(() => element.scrollIntoView({ behavior: "instant", block: "start" }));
+      return true;
+    };
+    if (!scrollInitialAnchor()) {
+      anchorObserver = new MutationObserver(() => {
+        if (scrollInitialAnchor()) anchorObserver?.disconnect();
+      });
+      anchorObserver.observe(document.body, { childList: true, subtree: true });
+    }
 
     const handleAnchorClick = (e: MouseEvent) => {
       const anchor = (e.target as HTMLElement)?.closest?.(
@@ -98,6 +120,9 @@ function App() {
 
     return () => {
       document.removeEventListener("click", handleAnchorClick);
+      motionPreference.removeEventListener("change", onMotionChange);
+      cancelAnimationFrame(anchorFrame);
+      anchorObserver?.disconnect();
       destroySmoothScroll();
     };
   }, []);

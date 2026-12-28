@@ -53,3 +53,15 @@ Import this repository in Vercel, using the Vite framework preset and `npm run b
 ## Verification
 
 Run the lint and production build commands before merging. Verify responsive layouts, project/demo links, theme toggling, keyboard navigation, résumé download, and contact delivery in a configured environment. Project descriptions are based on their public repository documentation, not independent performance guarantees.
+
+### Shareable recruiter views
+
+Use the project filters, then **Share view** for a link that retains the selected role (for example, `/?focus=ai-ml#projects`). Every featured project also has a stable case-study link that expands its engineering evidence on direct entry.
+
+### Quality checks
+
+Run `npm test` (Node 24 recommended; Node's built-in TypeScript stripping is used for test imports). This builds the actual production output, then checks project inventory, current screenshots, SEO assets, role links, a gzip bundle budget, and the contact endpoint with mocked delivery. No email is sent during testing.
+
+The optional browser QA suite (`scripts/browser-qa.mjs`) checks 320, 390, 768 and 1366 pixel responsive layouts, role filters, deep links, theme switching, keyboard modal focus, and the contact fallback. It captures accessibility findings and screenshots in `qa-results/`. Lighthouse and axe reports are diagnostic baselines, not certifications. Browser QA requires Playwright and the optional QA dependencies; the GitHub workflow installs these separately from production dependencies.
+
+The contact form supports an email-draft fallback and validates input server-side. Origin checks help prevent cross-site browser submissions but are not a substitute for a durable rate limit or CAPTCHA if the public email endpoint is enabled.

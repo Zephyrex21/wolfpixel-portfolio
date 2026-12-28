@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Github, Maximize2, X, Globe2, MessageSquareText, ChevronDown, ArrowDown, FileText } from "lucide-react";
+import { ArrowUpRight, Github, Link2, Maximize2, X, Globe2, MessageSquareText, ChevronDown, ArrowDown, FileText } from "lucide-react";
+import { projectAnchor, projectShareUrl, readProjectTrack, updateTrackUrl } from "../../utils/projectLinks";
 import type { projectItem, Theme } from "../../utils/constants";
 import { projectTracks, projectEvidence, type ProjectTrack, type CaseStudy } from "../../data/caseStudies";
 
@@ -39,14 +40,20 @@ function ProjectPreview({ project, theme, onPreview }: { project: projectItem; t
   );
 }
 
-function EngineeringCase({ evidence }: { evidence: CaseStudy }) {
+function EngineeringCase({ evidence, anchor }: { evidence: CaseStudy; anchor: string }) {
+  const [open, setOpen] = useState(() => window.location.hash === "#" + anchor);
+  useEffect(() => {
+    const onHash = () => { if (window.location.hash === "#" + anchor) setOpen(true); };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [anchor]);
   return (
     <div className="work-evidence">
       <div className="work-evidence-summary">
         <FileText size={18} aria-hidden="true" />
         <div><strong>{evidence.evidence}</strong><p>{evidence.qualifier}</p></div>
       </div>
-      <details className="work-case">
+      <details className="work-case" open={open} onToggle={event => setOpen(event.currentTarget.open)}>
         <summary>Engineering case study <ChevronDown size={17} aria-hidden="true" /></summary>
         <div className="work-case-body">
           <div><h4>Problem</h4><p>{evidence.problem}</p></div>
@@ -66,7 +73,30 @@ function EngineeringCase({ evidence }: { evidence: CaseStudy }) {
 
 function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }) {
   const reduced = useReducedMotion();
-  const [track, setTrack] = useState<ProjectTrack>("All projects");
+  const [track, setTrack] = useState<ProjectTrack>(() => readProjectTrack(window.location.search));
+  const [shareMessage, setShareMessage] = useState("");
+  const [sharedUrl, setSharedUrl] = useState("");
+  useEffect(() => {
+    const sync = () => setTrack(readProjectTrack(window.location.search));
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
+  function selectTrack(option: ProjectTrack) {
+    setTrack(option);
+    setShareMessage("");
+    setSharedUrl("");
+    window.history.replaceState(null, "", updateTrackUrl(window.location.href, option));
+  }
+  async function copyLink(url: string) {
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareMessage("Link copied");
+      setSharedUrl(url);
+    } catch {
+      setShareMessage("Copy this link: " + url);
+      setSharedUrl("");
+    }
+  }
   const visibleProjects = projects.filter(project => track === "All projects" || projectEvidence(project.codeLink)?.tracks.includes(track));
   const [preview, setPreview] = useState<Preview | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -86,13 +116,17 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
 
       <div className="work-filter">
         <div className="work-filter-options" role="group" aria-label="Filter projects by role">
-          {projectTracks.map(option => <button key={option} type="button" aria-pressed={track === option} onClick={() => setTrack(option)}>{option}</button>)}
+          {projectTracks.map(option => <button key={option} type="button" aria-pressed={track === option} onClick={() => selectTrack(option)}>{option}</button>)}
         </div>
-        <p role="status" aria-live="polite">{visibleProjects.length} of {projects.length} selected projects</p>
+        <div className="work-filter-meta">
+          <p role="status" aria-live="polite">{visibleProjects.length} of {projects.length} selected projects</p>
+          <button type="button" className="work-share" onClick={() => void copyLink(projectShareUrl(window.location.origin, track))}><Link2 size={15} aria-hidden="true" /> Share view</button>
+        </div>
       </div>
+      <p className="work-share-status" role="status" aria-live="polite">{shareMessage}</p>
       <div className="work-grid">
         {visibleProjects.map((project, index) => (
-          <motion.article key={project.codeLink} className="work-card"
+          <motion.article key={project.codeLink} id={projectAnchor(project.codeLink)} className="work-card"
             initial={reduced ? false : { y: 32, opacity: .45 }}
             whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true, amount: .1 }}
             transition={{ duration: .65, delay: reduced ? 0 : (index % 2) * .09, ease: [.22, 1, .36, 1] }}>
@@ -103,13 +137,14 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
                 <span className="work-status"><span aria-hidden="true" />{project.status === "completed" ? "Shipped" : "In development"}</span>
               </div>
               <p className="work-description">{project.description}</p>
-              {projectEvidence(project.codeLink) && <EngineeringCase evidence={projectEvidence(project.codeLink)!} />}
+              {projectEvidence(project.codeLink) && <EngineeringCase evidence={projectEvidence(project.codeLink)!} anchor={projectAnchor(project.codeLink)} />}
               <ul className="work-tech" aria-label="Technologies">
                 {project.tech.map(t => <li key={t}>{t}</li>)}
               </ul>
               <div className="work-actions">
                 <a href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title} website`} className="work-link work-link-primary">View project <ArrowUpRight size={15} aria-hidden="true" /></a>
                 <a href={project.codeLink} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.title} source code`} className="work-link work-link-secondary"><Github size={16} aria-hidden="true" /> Source code</a>
+                <button type="button" className="work-link work-link-secondary work-copy-case" aria-label={`Copy ${project.title} case study link`} title="Copy case study link" onClick={() => void copyLink(projectShareUrl(window.location.origin, "All projects", projectAnchor(project.codeLink)))}><Link2 size={16} aria-hidden="true" /><span>{sharedUrl === projectShareUrl(window.location.origin, "All projects", projectAnchor(project.codeLink)) ? "Copied" : "Copy link"}</span></button>
               </div>
             </div>
           </motion.article>

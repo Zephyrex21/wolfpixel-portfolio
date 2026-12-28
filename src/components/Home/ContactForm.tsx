@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Send, CheckCircle2, AlertCircle } from "lucide-react";
+import { profile } from "../../data/profile";
 import { fadeUp } from "../../utils/animations";
 
 type Status = "idle" | "sending" | "success" | "error" | "not-configured";
@@ -10,24 +11,33 @@ const ContactForm: React.FC = () => {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<Status>("idle");
+  const [attempted, setAttempted] = useState(false);
 
   const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const canSubmit =
-    name.trim().length > 1 &&
-    isValidEmail &&
-    message.trim().length >= 8 &&
-    status !== "sending";
+  const errors = {
+    name: name.trim().length < 2 ? "Enter at least 2 characters." : "",
+    email: !isValidEmail ? "Enter a valid email address." : "",
+    message: message.trim().length < 8 ? "Enter at least 8 characters." : "",
+  };
+  const canSubmit = !Object.values(errors).some(Boolean) && status !== "sending";
+  const mailto = `mailto:${profile.email}?subject=${encodeURIComponent("Portfolio inquiry")}&body=${encodeURIComponent([name, email, message].filter(Boolean).join("\n\n"))}`;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSubmit) return;
+    setAttempted(true);
+    if (!canSubmit) {
+      const key = (["name", "email", "message"] as const).find(field => errors[field]);
+      if (key) document.getElementById("cf-" + key)?.focus();
+      return;
+    }
 
     setStatus("sending");
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, message }),
+        body: JSON.stringify({ name: name.trim(), email: email.trim(), message: message.trim() }),
+        signal: AbortSignal.timeout(15000),
       });
 
       if (res.status === 503) {
@@ -40,6 +50,7 @@ const ContactForm: React.FC = () => {
       }
 
       setStatus("success");
+      setAttempted(false);
       setName("");
       setEmail("");
       setMessage("");
@@ -81,7 +92,7 @@ const ContactForm: React.FC = () => {
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label htmlFor="cf-name" className="sr-only">
+          <label htmlFor="cf-name" className="contact-field-label">
             Your name
           </label>
           <input
@@ -91,11 +102,15 @@ const ContactForm: React.FC = () => {
             onChange={(e) => setName(e.target.value)}
             placeholder="Your name"
             autoComplete="name"
-            className="w-full rounded-xl border border-background/25 bg-transparent px-4 py-3 text-sm text-background placeholder:text-background/40 outline-none focus:border-background/60 transition-colors"
+            required maxLength={200}
+            aria-invalid={attempted && !!errors.name}
+            aria-describedby={attempted && errors.name ? "cf-name-error" : undefined}
+            className="w-full rounded-xl border border-background/25 bg-transparent px-4 py-3 text-sm text-background placeholder:text-background/65 outline-none focus:border-background/60 transition-colors"
           />
+          {attempted && errors.name && <p id="cf-name-error" className="contact-field-error">{errors.name}</p>}
         </div>
         <div>
-          <label htmlFor="cf-email" className="sr-only">
+          <label htmlFor="cf-email" className="contact-field-label">
             Your email
           </label>
           <input
@@ -105,13 +120,17 @@ const ContactForm: React.FC = () => {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Your email"
             autoComplete="email"
-            className="w-full rounded-xl border border-background/25 bg-transparent px-4 py-3 text-sm text-background placeholder:text-background/40 outline-none focus:border-background/60 transition-colors"
+            required maxLength={254}
+            aria-invalid={attempted && !!errors.email}
+            aria-describedby={attempted && errors.email ? "cf-email-error" : undefined}
+            className="w-full rounded-xl border border-background/25 bg-transparent px-4 py-3 text-sm text-background placeholder:text-background/65 outline-none focus:border-background/60 transition-colors"
           />
+          {attempted && errors.email && <p id="cf-email-error" className="contact-field-error">{errors.email}</p>}
         </div>
       </div>
 
       <div>
-        <label htmlFor="cf-message" className="sr-only">
+        <label htmlFor="cf-message" className="contact-field-label">
           Message
         </label>
         <textarea
@@ -120,8 +139,12 @@ const ContactForm: React.FC = () => {
           onChange={(e) => setMessage(e.target.value)}
           placeholder="What would you like to talk about?"
           rows={4}
-          className="w-full resize-none rounded-xl border border-background/25 bg-transparent px-4 py-3 text-sm text-background placeholder:text-background/40 outline-none focus:border-background/60 transition-colors"
+          required maxLength={5000}
+          aria-invalid={attempted && !!errors.message}
+          aria-describedby={attempted && errors.message ? "cf-message-error" : undefined}
+          className="w-full resize-none rounded-xl border border-background/25 bg-transparent px-4 py-3 text-sm text-background placeholder:text-background/65 outline-none focus:border-background/60 transition-colors"
         />
+        {attempted && errors.message && <p id="cf-message-error" className="contact-field-error">{errors.message}</p>}
       </div>
 
       {(status === "error" || status === "not-configured") && (
@@ -133,21 +156,22 @@ const ContactForm: React.FC = () => {
           <AlertCircle size={14} className="shrink-0 mt-0.5" />
           <span>
             {status === "not-configured"
-              ? "The message form isn't wired up yet — email me directly instead using the card above."
-              : "Something went wrong sending that — try again, or email me directly using the card above."}
+              ? "Direct delivery is unavailable. You can open an email draft instead."
+              : "Your message could not be delivered. Try again or open an email draft."}
           </span>
         </div>
       )}
 
       <button
         type="submit"
-        disabled={!canSubmit}
+        disabled={status === "sending"}
         aria-busy={status === "sending"}
         className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-background text-foreground px-6 py-3 text-sm font-medium transition-all hover:scale-[1.02] disabled:opacity-40 disabled:hover:scale-100 disabled:cursor-not-allowed cursor-pointer"
       >
         {status === "sending" ? "Sending..." : "Send message"}
         <Send size={15} />
       </button>
+      <a className="contact-email-draft" href={mailto}>Open email draft instead</a>
     </motion.form>
   );
 };

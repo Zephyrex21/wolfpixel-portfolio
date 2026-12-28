@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "start": "vite preview",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "npm run build && node --test scripts/quality.test.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

@@ -21,7 +21,7 @@ export default function TypewriterRoles() {
     <>
       <span className="sr-only">Applied AI and full-stack developer</span>
       <span ref={ref} aria-hidden="true" className="role-rotation">
-        <AnimatePresence mode="popLayout" initial={false}>
+        <AnimatePresence mode="wait" initial={false}>
           <motion.span key={reduced ? 0 : index}
             initial={reduced ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}

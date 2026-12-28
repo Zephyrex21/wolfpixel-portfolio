@@ -1,3 +1,4 @@
+import { useModalFocus } from "../utils/useModalFocus";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Play, Pause, Shuffle, RotateCcw } from "lucide-react";
@@ -159,6 +160,8 @@ const ALGO_LABEL: Record<Algorithm, string> = {
 
 const SortVisualizer: React.FC = () => {
   const [open, setOpen] = useState(true);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalFocus(open, dialogRef, 'button[aria-label="Close"]');
   const [algorithm, setAlgorithm] = useState<Algorithm>("bubble");
   const [array, setArray] = useState<number[]>(randomArray);
   const [steps, setSteps] = useState<SortStep[] | null>(null);
@@ -264,6 +267,8 @@ const SortVisualizer: React.FC = () => {
           />
 
           <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="Sort visualizer"
@@ -271,7 +276,7 @@ const SortVisualizer: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.25, ease: EASE_PREMIUM }}
-            className="relative w-full max-w-xl bg-background border border-border rounded-2xl shadow-2xl overflow-hidden"
+            className="sort-dialog relative w-full max-w-xl bg-background border border-border rounded-2xl shadow-2xl overflow-hidden"
           >
             {/* Header */}
             <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-border">
@@ -320,12 +325,13 @@ const SortVisualizer: React.FC = () => {
             </div>
 
             {/* Controls */}
-            <div className="flex items-center justify-between gap-3 px-5 py-4 border-t border-border">
-              <div className="flex items-center gap-1.5">
+            <div className="sort-controls flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-t border-border">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {(["bubble", "quick", "merge"] as Algorithm[]).map((a) => (
                   <button
                     key={a}
                     onClick={() => changeAlgorithm(a)}
+                    aria-pressed={algorithm === a}
                     className={`px-3 py-1.5 rounded-full text-xs border transition-colors cursor-pointer ${
                       algorithm === a
                         ? "border-foreground bg-foreground text-background"

@@ -5,6 +5,12 @@ import { staggerContainer, fadeUp } from "../utils/animations";
 const Error404: React.FC = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
+    document.title = "Page not found — Saurabh Raj Shekhar";
+    const robots = document.createElement("meta");
+    robots.name = "robots";
+    robots.content = "noindex";
+    document.head.appendChild(robots);
+    return () => robots.remove();
   }, []);
 
   return (

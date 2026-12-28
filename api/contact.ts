@@ -103,11 +103,22 @@ function buildEmailHtml(name: string, email: string, message: string): string {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "method-not-allowed" });
   }
 
+  // Reject cross-site browser submissions. Direct clients still require
+  // separate durable rate limiting if the public form is enabled.
+  const origin = req.headers?.origin;
+  if (typeof origin === "string") {
+    try {
+      if (new URL(origin).host !== req.headers.host) return res.status(403).json({ error: "origin-not-allowed" });
+    } catch {
+      return res.status(403).json({ error: "origin-not-allowed" });
+    }
+  }
   const RESEND_API_KEY = process.env.RESEND_API_KEY;
   const TO_EMAIL = process.env.CONTACT_TO_EMAIL;
   const FROM_EMAIL = process.env.CONTACT_FROM_EMAIL || "onboarding@resend.dev";
@@ -125,12 +136,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Server-side validation — the client's own checks are just UX, this
   // is the real gate, since anyone can POST to this endpoint directly.
   const isValidEmail =
-    typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    typeof email === "string" && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
   if (
     typeof name !== "string" ||
     name.trim().length < 2 ||
     name.length > 200 ||
+    /[\r\n]/.test(name) ||
     !isValidEmail ||
     typeof message !== "string" ||
     message.trim().length < 8 ||
@@ -146,6 +158,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         Authorization: `Bearer ${RESEND_API_KEY}`,
         "Content-Type": "application/json",
       },
+      signal: AbortSignal.timeout(12000),
       body: JSON.stringify({
         from: `Portfolio Contact <${FROM_EMAIL}>`,
         to: [TO_EMAIL],
@@ -157,8 +170,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
 
     if (!resendRes.ok) {
-      const body = await resendRes.text();
-      console.error("Resend API error:", resendRes.status, body);
+      console.error("Resend API error:", resendRes.status);
       return res.status(502).json({ error: "send-failed" });
     }
 

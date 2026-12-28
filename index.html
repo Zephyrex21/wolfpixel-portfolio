@@ -5,6 +5,7 @@
     <link rel="icon" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f5f2" />
 
     <!-- Discover the responsive hero portrait before React renders it. -->
     <link rel="preload" as="image" href="/assets/photo-cutout.webp" fetchpriority="high" />
@@ -51,6 +52,7 @@
     <meta property="og:image" content="https://wolfpixel-portfolio.vercel.app/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Saurabh Raj Shekhar — Applied AI and Full-Stack Developer portfolio" />
     <meta property="og:site_name" content="Saurabh Raj Shekhar" />
     <meta property="og:locale" content="en_US" />
 
@@ -75,6 +77,7 @@
         "url": "https://wolfpixel-portfolio.vercel.app/",
         "image": "https://wolfpixel-portfolio.vercel.app/og-image.png",
         "jobTitle": "Applied AI and Full-Stack Developer",
+        "knowsAbout": ["Applied AI", "Data Science", "Retrieval-Augmented Generation", "Full-Stack Development"],
         "description": "Computer Science and Data Science undergraduate at NSUT Delhi building applied AI and full-stack products.",
         "sameAs": [
           "https://github.com/Zephyrex21",
@@ -82,7 +85,7 @@
           "https://leetcode.com/u/Zephyrex_21/",
           "https://codolio.com/profile/Zephyrex21"
         ],
-        "alumniOf": {
+        "affiliation": {
           "@type": "CollegeOrUniversity",
           "name": "Netaji Subhas University of Technology, Delhi"
         }
@@ -97,10 +100,28 @@
         if (saved === 'dark' || saved === 'light') t = saved;
       } catch (e) {}
       document.documentElement.setAttribute('data-theme', t);
+      document.querySelector('meta[name=theme-color]').setAttribute('content', t === 'dark' ? '#0d0d0d' : '#f6f5f2');
     </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:740px;margin:48px auto;padding:24px;font:18px/1.6 system-ui">
+        <h1>Saurabh Raj Shekhar</h1>
+        <p>Computer Science and Data Science undergraduate at NSUT Delhi, building applied AI systems, data analytics tools and full-stack software. Open to Summer 2027 internships.</p>
+        <p><a href="/assets/resume.pdf">View résumé</a> · <a href="https://github.com/Zephyrex21">GitHub</a> · <a href="https://www.linkedin.com/in/saurabh-raj-shekhar/">LinkedIn</a> · <a href="mailto:shekharsaurabhraj@gmail.com">Email</a></p>
+        <h2>Selected projects</h2>
+        <ul>
+          <li><a href="https://github.com/Zephyrex21/ai-data-analyst-agent">AI Data Analyst Agent</a> — verified data analysis</li>
+          <li><a href="https://github.com/Zephyrex21/agentic-rag-assistant">Agentic Knowledge Engine</a> — grounded retrieval</li>
+          <li><a href="https://echo-ai-portfolio.vercel.app/">ECHO — conversational portfolio</a></li>
+          <li><a href="https://github.com/Zephyrex21/chatsite-ai">ChatSite AI</a> — website-grounded chat</li>
+          <li><a href="https://github.com/Zephyrex21/cryptex-file-sharing">CRYPTEX</a> — encrypted file sharing</li>
+          <li><a href="https://github.com/Zephyrex21/relay-download-manager">Relay Download Manager</a> — Windows download manager</li>
+        </ul>
+        <p>Enable JavaScript for interactive case studies, theme switching and project previews.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

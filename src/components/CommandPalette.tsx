@@ -24,6 +24,7 @@ import {
 import { scrollToTarget } from "../utils/smoothScroll";
 import { acquireScrollLock, releaseScrollLock } from "../utils/scrollLock";
 import { Theme } from "../utils/constants";
+import { useModalFocus } from "../utils/useModalFocus";
 import { EASE_PREMIUM } from "../utils/animations";
 
 interface CommandPaletteProps {
@@ -49,6 +50,9 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalFocus(open, dialogRef, "input");
   const inputRef = useRef<HTMLInputElement>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -149,12 +153,15 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
         keywords: "contact mail gmail",
         keepOpen: true,
         action: () => {
-          navigator.clipboard.writeText("shekharsaurabhraj@gmail.com");
-          setCopied(true);
-          window.setTimeout(() => {
-            setCopied(false);
-            close();
-          }, 900);
+          setCopyError(false);
+          void (async () => {
+            try {
+              await navigator.clipboard.writeText("shekharsaurabhraj@gmail.com");
+              setCopied(true);
+            } catch {
+              setCopyError(true);
+            }
+          })();
         },
       },
       {
@@ -216,6 +223,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        if (document.querySelector('[data-dialog-active][aria-label="Sort visualizer"]')) return;
         e.preventDefault();
         setOpen((prev) => !prev);
       } else if (e.key === "Escape") {
@@ -238,11 +246,12 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   useEffect(() => {
     if (open) {
-      const frame = requestAnimationFrame(() => inputRef.current?.focus());
       acquireScrollLock();
-      return () => { cancelAnimationFrame(frame); releaseScrollLock(); };
+      return releaseScrollLock;
     }
     setQuery("");
+    setCopied(false);
+    setCopyError(false);
   }, [open]);
 
   useEffect(() => {
@@ -252,7 +261,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
   const handleInputKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setSelectedIndex((i) => Math.min(i + 1, filtered.length - 1));
+      setSelectedIndex((i) => Math.max(0, Math.min(i + 1, filtered.length - 1)));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setSelectedIndex((i) => Math.max(i - 1, 0));
@@ -280,6 +289,8 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
           />
 
           <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="Command palette"
@@ -299,16 +310,21 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
                 onKeyDown={handleInputKeyDown}
                 placeholder="Type a command or search..."
                 aria-label="Search commands"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={true}
+                aria-controls="command-results"
+                aria-activedescendant={filtered[selectedIndex] ? "command-" + filtered[selectedIndex].id : undefined}
                 className="flex-1 bg-transparent outline-none text-base placeholder:text-muted-foreground/60"
               />
-              <kbd className="hidden sm:block text-[10px] tracking-wide text-muted-foreground border border-border rounded px-1.5 py-0.5">
-                ESC
-              </kbd>
+              <button type="button" aria-label="Close command palette" onClick={close} className="command-close text-xs tracking-wide text-muted-foreground border border-border rounded px-2 py-2 cursor-pointer">ESC</button>
             </div>
 
             {/* Results */}
             <div
+              id="command-results"
               role="listbox"
+              aria-label="Commands"
               data-lenis-prevent
               className="max-h-[60vh] overflow-y-auto py-2"
             >
@@ -339,6 +355,8 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
                           }}
                           onClick={() => executeCommand(cmd)}
                           onMouseEnter={() => setSelectedIndex(idx)}
+                          id={"command-" + cmd.id}
+                          tabIndex={-1}
                           role="option"
                           aria-selected={isSelected}
                           className={`w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors ${
@@ -365,6 +383,8 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
               })}
             </div>
 
+            {copyError && <p role="status" className="px-4 py-2 text-sm text-muted-foreground break-all">Copy unavailable. Email: shekharsaurabhraj@gmail.com</p>}
+            {copied && <p role="status" className="sr-only">Email copied.</p>}
             {/* Footer hints */}
             <div className="hidden sm:flex items-center gap-4 px-4 py-3 border-t border-border text-[11px] text-muted-foreground">
               <span className="flex items-center gap-1">

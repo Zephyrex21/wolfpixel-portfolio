@@ -418,3 +418,42 @@ body::after { mix-blend-mode: normal; opacity: .018; }
 .ticker-pause { display:block; margin:0 0 8px auto; font-size:.72rem; color:var(--t-muted); cursor:pointer; padding:4px 8px; border-radius:6px; }
 .ticker-pause:hover { background:var(--portfolio-surface); }
 @media (prefers-reduced-motion:reduce) { .tech-ticker-row { animation:none; } .tool-row-tilt { transform:none !important; } }
+
+/* Phase 5: shareable recruiter views, compact mobile controls, visible focus. */
+.work-card[id] { scroll-margin-top: 100px; }
+.work-filter-meta { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.work-filter-meta p { font-size:.8rem; color:var(--t-muted); }
+.work-share { display:inline-flex; align-items:center; gap:6px; padding:8px 11px; min-height:40px; border:1px solid var(--t-border); border-radius:9px; font-size:.84rem; cursor:pointer; }
+.work-share:hover { background:var(--portfolio-surface); }
+.work-share-status { color:var(--t-muted); font-size:.83rem; overflow-wrap:anywhere; }
+.work-share-status:not(:empty) { margin-bottom:10px; }
+.work-copy-case { cursor:pointer; }
+.role-rotation { width:min(100%, 15.5em); min-width:0; }
+.sort-dialog { max-height:calc(100dvh - 24px); overflow-y:auto; }
+.command-close { min-height:40px; min-width:40px; }
+#contact :focus-visible, #tools :focus-visible { outline-color:currentColor; }
+@media (max-width:600px) {
+  .portfolio-nav-inner { gap:9px; }
+  .portfolio-nav-icon,.hero-social-link { width:44px; height:44px; }
+  .work-link,.work-filter-options button,.work-share,.work-case summary { min-height:44px; }
+  .work-filter-meta { width:100%; justify-content:space-between; }
+  .work-preview-button { padding:6px; }
+  .sort-controls { padding-inline:12px; }
+  #contact a { min-width:0; padding-inline:12px; gap:8px; }
+  #contact a > div:first-child { gap:10px; min-width:0; }
+  #contact a > div:first-child > div { min-width:0; }
+  #contact a > div:last-child { flex-shrink:0; }
+}
+@media (max-width:360px) {
+  .portfolio-nav-icon { width:40px; height:40px; }
+  .portfolio-nav-inner { padding-inline:9px; }
+  .hero-name { font-size:clamp(2.35rem,12vw,2.7rem); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .animate-ping { animation:none !important; }
+}
+.contact-field-label { display:block; margin-bottom:6px; font-size:.82rem; color:var(--t-bg); }
+.contact-field-error { color:var(--t-bg); font-size:.8rem; margin-top:6px; font-weight:500; }
+.contact-email-draft { display:inline-flex; align-items:center; min-height:44px; margin-inline-start:12px; text-decoration:underline; text-underline-offset:3px; font-size:.86rem; color:var(--t-bg); }
+#contact input[aria-invalid="true"], #contact textarea[aria-invalid="true"] { border-color:var(--t-bg); }
+@media (max-width:600px) { .contact-email-draft { margin-inline-start:0; } }
