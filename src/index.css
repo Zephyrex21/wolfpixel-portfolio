@@ -46,21 +46,37 @@
    smooth-animate *each of those* nudges too, so the two fought each
    other and the result was stuttery instead of one clean motion. */
 
-/* ===================== THEME TOGGLE TRANSITION ===================== */
-/* Applied for a brief window right when the theme flips. Lets every
-   element smoothly interpolate its own colors in place — no overlay,
-   no page snapshot, no flash. Scoped to this class (rather than a
-   permanent global rule) so it never fights the faster, purpose-built
-   hover transitions already defined throughout the site the rest of
-   the time. */
-.theme-transitioning,
-.theme-transitioning * {
-  transition:
-    background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    fill 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    stroke 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+/* One palette update, then a subtle opacity-only transition. The veil
+   is transparent to interaction and never obscures the content. */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
+.theme-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 998;
+  pointer-events: none;
+  background: #0d0d0d;
+  opacity: 0;
+}
+[data-theme="dark"] .theme-veil { background: #f6f5f2; }
+.theme-toggle-icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  position: relative;
+}
+.theme-toggle-icon > svg { grid-area: 1 / 1; }
+.theme-toggle-icon > svg { animation: theme-icon-enter 240ms cubic-bezier(.2,.7,.25,1) both; }
+@keyframes theme-icon-enter {
+  from { transform: rotate(-35deg) scale(.8); opacity: .5; }
+  to { transform: rotate(0) scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-veil { display: none; }
+  .theme-toggle-icon > svg { animation: none; }
 }
 
 body {
@@ -68,7 +84,6 @@ body {
   font-family: "Jost", system-ui, serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.4s ease, color 0.4s ease;
 }
 
 ::selection {

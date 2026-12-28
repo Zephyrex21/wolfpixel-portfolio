@@ -3,6 +3,16 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Github, Maximize2, X, Globe2, MessageSquareText } from "lucide-react";
 import type { projectItem, Theme } from "../../utils/constants";
 
+// Warm the matching alternative only after the visible lazy image loads.
+const warmedPreviews = new Set<string>();
+function warmPreview(src: string | undefined) {
+  if (!src || warmedPreviews.has(src)) return;
+  warmedPreviews.add(src);
+  const image = new Image();
+  image.src = src;
+  void image.decode().catch(() => warmedPreviews.delete(src));
+}
+
 interface Preview {
   title: string;
   src: string;
@@ -12,7 +22,7 @@ function ProjectPreview({ project, theme, onPreview }: { project: projectItem; t
   const [failedSrc, setFailedSrc] = useState<string>();
   if (src && failedSrc !== src) return (
     <button type="button" className="work-preview work-preview-button" onClick={() => onPreview({ title: project.title, src })} aria-label={`Enlarge ${project.title} screenshot`}>
-      <img src={src} alt={`${project.title} application screenshot`} loading="lazy" decoding="async" onError={() => setFailedSrc(src)} />
+      <img src={src} alt={`${project.title} application screenshot`} loading="lazy" decoding="async" onLoad={() => { warmedPreviews.add(src); warmPreview(project.image?.[theme === "dark" ? "light" : "dark"]); }} onError={() => setFailedSrc(src)} />
       <span className="work-enlarge"><Maximize2 size={16} aria-hidden="true" /></span>
     </button>
   );

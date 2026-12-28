@@ -64,11 +64,9 @@ export default function Navbar({ theme, onToggleTheme }: { theme: Theme; onToggl
           <a className="portfolio-nav-icon portfolio-nav-github" href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Github size={18} /></a>
           <button type="button" className="portfolio-nav-icon" onClick={openCommands} aria-label="Open command palette" title="Open command palette (Ctrl/⌘ + K)"><Command size={17} /></button>
           <button type="button" className="portfolio-nav-icon" onClick={onToggleTheme} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Light mode" : "Dark mode"}>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span key={theme} initial={reduced ? false : { opacity:0, rotate:-45 }} animate={{ opacity:1, rotate:0 }} exit={reduced ? undefined : { opacity:0, rotate:45 }} transition={{ duration:.15 }}>
-                {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-              </motion.span>
-            </AnimatePresence>
+            <span className="theme-toggle-icon" key={theme} aria-hidden="true">
+              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            </span>
           </button>
           <button ref={menuButton} type="button" className="portfolio-nav-icon portfolio-mobile-toggle" aria-expanded={menuOpen} aria-controls="portfolio-mobile-menu" aria-label={menuOpen ? "Close navigation" : "Open navigation"} onClick={() => setMenuOpen(x => !x)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
         </div>

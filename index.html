@@ -91,10 +91,12 @@
 
     <script>
       // Apply saved theme before paint to avoid a flash of the wrong theme
+      var t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       try {
-        var t = localStorage.getItem('theme');
-        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+        var saved = localStorage.getItem('theme');
+        if (saved === 'dark' || saved === 'light') t = saved;
       } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t);
     </script>
   </head>
   <body>
