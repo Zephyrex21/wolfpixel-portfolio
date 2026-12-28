@@ -13,7 +13,7 @@ const areas = [
 
 function Services() {
   const reduced = useReducedMotion();
-  const reveal = { initial: reduced ? false as const : { y: 24, opacity: .5 }, whileInView: { y: 0, opacity: 1 }, viewport: { once: true, amount: .12 }, transition: { duration: .6, ease: [.22, 1, .36, 1] as [number, number, number, number] } };
+  const reveal = { initial: reduced ? false as const : { y: 24, opacity: 1 }, whileInView: { y: 0, opacity: 1 }, viewport: { once: true, amount: .12 }, transition: { duration: .6, ease: [.22, 1, .36, 1] as [number, number, number, number] } };
   return (
     <section id="services" className="portfolio-shell capabilities-section scroll-mt-24">
       <motion.header className="portfolio-section-heading" {...reveal}>

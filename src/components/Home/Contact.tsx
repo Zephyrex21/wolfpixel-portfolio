@@ -175,7 +175,7 @@ const Contact: React.FC = () => {
         >
           <motion.p
             variants={fadeUp}
-            className="text-xs tracking-widest uppercase text-background/50 mb-6"
+            className="text-xs tracking-widest uppercase text-background/80 mb-6"
           >
             Or send a message directly
           </motion.p>

@@ -1,5 +1,24 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Funnel Sans";
+  src: url("/fonts/funnel-sans-latin.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: optional;
+}
+@font-face {
+  font-family: Jost;
+  src: url("/fonts/jost-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: optional;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: optional;
+}
+
 @theme {
   --breakpoint-ml: 400px;
   --breakpoint-xsm: 550px;
@@ -22,7 +41,7 @@
 :root {
   --t-bg: rgba(246, 245, 242, 1);
   --t-fg: rgba(24, 24, 24, 1);
-  --t-muted: rgba(46, 45, 45, 0.72);
+  --t-muted: #595854;
   --t-border: rgba(20, 20, 20, 0.14);
   --t-card: rgba(255, 255, 255, 0.6);
   --t-scroll-thumb: rgba(20, 20, 20, 0.25);
@@ -32,7 +51,7 @@
 [data-theme="dark"] {
   --t-bg: rgba(13, 13, 13, 1);
   --t-fg: rgba(240, 240, 238, 1);
-  --t-muted: rgba(230, 230, 225, 0.62);
+  --t-muted: #b3b3ae;
   --t-border: rgba(255, 255, 255, 0.14);
   --t-card: rgba(255, 255, 255, 0.04);
   --t-scroll-thumb: rgba(255, 255, 255, 0.25);
@@ -379,7 +398,7 @@ body::after { mix-blend-mode: normal; opacity: .018; }
 .hero-name-line { display: block; overflow: hidden; padding-block: .055em; margin-block: -.055em; }
 .hero-name-line > span { display: block; animation: name-arrive .85s cubic-bezier(.22,1,.36,1) both; }
 .hero-name-line + .hero-name-line > span { animation-delay: .09s; }
-.hero-enter { animation: hero-arrive .68s cubic-bezier(.22,1,.36,1) both; }
+.hero-enter { animation: hero-arrive .48s cubic-bezier(.22,1,.36,1) both; }
 .hero-role { display: flex; align-items: center; gap: 7px; }
 .role-pause { flex: none; min-width: 28px; min-height: 28px; border-radius: 7px; font-size: .72rem; color: var(--t-muted); cursor: pointer; }
 .role-pause:hover { background: var(--portfolio-surface); color: var(--t-fg); }
@@ -399,8 +418,8 @@ body::after { mix-blend-mode: normal; opacity: .018; }
 }
 .portfolio-nav-icon:active,.portfolio-button:active,.work-link:active { scale: .97; }
 @keyframes nav-arrive { from { opacity: .55; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
-@keyframes name-arrive { from { opacity: .65; transform: translateY(52%); } to { opacity: 1; transform: none; } }
-@keyframes hero-arrive { from { opacity: .58; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes name-arrive { from { transform: translateY(52%); } to { opacity: 1; transform: none; } }
+@keyframes hero-arrive { from { transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes availability-in { 0% { box-shadow: 0 0 0 0 color-mix(in srgb,var(--t-fg) 25%,transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
 @keyframes halo-in { from { transform: scale(.8); opacity: .45; } to { transform: none; opacity: 1; } }
 @media (max-width:959px) {

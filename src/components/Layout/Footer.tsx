@@ -62,9 +62,9 @@ const Footer: React.FC = () => {
         >
           {/* CONTACT */}
           <motion.div variants={fadeUp} className="space-y-5">
-            <h4 className="text-xs md:text-sm lg:text-lg tracking-widest uppercase text-muted-foreground">
+            <h3 className="text-xs md:text-sm lg:text-lg tracking-widest uppercase text-muted-foreground">
               Contact
-            </h4>
+            </h3>
             <a
               href="mailto:shekharsaurabhraj@gmail.com"
               className="
@@ -90,9 +90,9 @@ const Footer: React.FC = () => {
 
           {/* SOCIALS */}
           <motion.div variants={fadeUp} className="space-y-5">
-            <h4 className="text-xs md:text-sm lg:text-lg tracking-widest uppercase text-muted-foreground">
+            <h3 className="text-xs md:text-sm lg:text-lg tracking-widest uppercase text-muted-foreground">
               Online
-            </h4>
+            </h3>
 
             <div className="flex flex-col gap-3 text-foreground/80">
               <a
@@ -126,9 +126,9 @@ const Footer: React.FC = () => {
 
           {/* NAV */}
           <motion.div variants={fadeUp} className="space-y-5">
-            <h4 className="text-xs md:text-sm lg:text-lg tracking-widest uppercase text-muted-foreground">
+            <h3 className="text-xs md:text-sm lg:text-lg tracking-widest uppercase text-muted-foreground">
               Explore
-            </h4>
+            </h3>
 
             <div className="flex flex-col gap-3 text-foreground/80">
               <a

@@ -42,7 +42,7 @@
       ]
     },
     {
-      "source": "/screenshots/(.*)",
+      "source": "/(screenshots|fonts)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

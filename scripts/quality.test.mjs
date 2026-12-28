@@ -34,6 +34,19 @@ test("first four flagship previews use current theme-specific captures", () => {
     assert.notEqual(project.image.light, project.image.dark);
   }
 });
+test("responsive previews preserve original screenshots and have smaller derivatives", () => {
+  for (const project of flagshipProjects) {
+    for (const theme of ["light", "dark"]) {
+      const original = "public" + project.image[theme];
+      if (!original.endsWith(".webp")) continue;
+      const reduced = original.replace(".webp", "-640.webp");
+      assert.ok(existsSync(reduced), reduced);
+      assert.ok(readFileSync(reduced).length < readFileSync(original).length, reduced);
+    }
+  }
+  assert.ok(readFileSync("public/assets/photo-cutout-640.webp").length < readFileSync("public/assets/photo-cutout.webp").length);
+  for (const font of ["funnel-sans", "jost", "jetbrains-mono"]) assert.ok(existsSync("public/fonts/" + font + "-latin.woff2"));
+});
 for (const track of projectTracks) test("shareable role: " + track, () => {
   const url = new URL(projectShareUrl(origin, track));
   assert.equal(url.hash, "#projects");
@@ -109,5 +122,27 @@ test("contact validation, safe error and sanitized email rendering using mocked 
     for (const [key, value] of [["RESEND_API_KEY", previous.key], ["CONTACT_TO_EMAIL", previous.to]]) {
       if (value === undefined) delete process.env[key]; else process.env[key] = value;
     }
+  }
+});
+
+test("canonical sender takes precedence over the legacy Vercel variable", async () => {
+  const keys = ["RESEND_API_KEY", "CONTACT_TO_EMAIL", "CONTACT_FROM_EMAIL", "CONTACT_FROM_EMAI"];
+  const prior = Object.fromEntries(keys.map(key => [key, process.env[key]]));
+  const originalFetch = globalThis.fetch;
+  const senders = [];
+  try {
+    process.env.RESEND_API_KEY = "test-placeholder";
+    process.env.CONTACT_TO_EMAIL = "test@example.com";
+    process.env.CONTACT_FROM_EMAI = "legacy@example.com";
+    delete process.env.CONTACT_FROM_EMAIL;
+    globalThis.fetch = async (_url, options) => { senders.push(JSON.parse(options.body).from); return {ok:true}; };
+    const req = {method:"POST", headers:{}, body:{name:"Test Example", email:"reply@example.com", message:"Test content only"}};
+    await contact(req, mockResponse());
+    process.env.CONTACT_FROM_EMAIL = "canonical@example.com";
+    await contact(req, mockResponse());
+    assert.deepEqual(senders, ["Portfolio Contact <legacy@example.com>", "Portfolio Contact <canonical@example.com>"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+    for (const key of keys) if (prior[key] === undefined) delete process.env[key]; else process.env[key] = prior[key];
   }
 });

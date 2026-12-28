@@ -37,7 +37,7 @@ const tools: toolItem[] = [
 /* ===================== Animations ===================== */
 
 const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 24 },
+  hidden: { opacity: 1, y: 24 },
   show: {
     opacity: 1,
     y: 0,
@@ -159,7 +159,7 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
             aria-label={`Copy git clone command for ${tool.name}`}
             className="
               shrink-0 p-1 rounded-md
-              text-background/50 hover:text-background
+              text-background/80 hover:text-background
               hover:bg-background/10
               transition-colors duration-200
               cursor-pointer
@@ -193,7 +193,7 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
           hover:scale-[1.03]
           self-start shrink-0
         "
-        aria-label={`View ${tool.name} on GitHub`}
+        aria-label={`View Repo: ${tool.name} on GitHub`}
       >
         View Repo
         <Github size={14} />

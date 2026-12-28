@@ -19,6 +19,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - name: Production dependency audit
+        run: npm audit --omit=dev --audit-level=high
       - name: Install browser QA tools
         run: npm install --no-save --package-lock=false playwright@1.56.1 @axe-core/playwright@4.10.2 lighthouse@12
       - run: npx playwright install --with-deps chromium
@@ -38,7 +40,7 @@ jobs:
           export CHROME_PATH="$(node --input-type=module -e 'import { chromium } from "playwright"; console.log(chromium.executablePath())')"
           npx lighthouse http://127.0.0.1:4173/ --chrome-flags="--headless --no-sandbox" --output=json --output-path=qa-results/lighthouse-mobile.json --quiet
           npx lighthouse http://127.0.0.1:4173/ --preset=desktop --chrome-flags="--headless --no-sandbox" --output=json --output-path=qa-results/lighthouse-desktop.json --quiet
-          node --input-type=module -e 'import fs from "node:fs"; for (const profile of ["mobile","desktop"]) { const r=JSON.parse(fs.readFileSync("qa-results/lighthouse-"+profile+".json")); console.log(profile,Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,Math.round(v.score*100)]))); }'
+          node --input-type=module -e 'import fs from "node:fs"; for (const profile of ["mobile","desktop"]) { const r=JSON.parse(fs.readFileSync("qa-results/lighthouse-"+profile+".json")); console.log(profile,Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,Math.round(v.score*100)]))); for (const id of ["largest-contentful-paint","cumulative-layout-shift","total-blocking-time","color-contrast","heading-order","label-content-name-mismatch"]) {const a=r.audits[id]; if(a) console.log(id,a.displayValue||a.score,a.details?.items?.length??"");} }'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 
 const base = process.env.QA_URL || "http://127.0.0.1:4173";
 mkdirSync("qa-results", { recursive: true });
-const browser = await chromium.launch({ args: ["--no-sandbox"] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ["--no-sandbox"] });
 const reports = [];
 try {
   for (const viewport of [{ width: 320, height: 760 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1366, height: 900 }]) {
@@ -83,6 +83,7 @@ try {
     console.log("PASS viewport", viewport.width, "responsive + interaction checks");
     await context.close();
   }
+  assert.ok(reports.every(report => report.violations.length === 0), "WCAG axe regression; inspect accessibility.json");
 } finally {
   writeFileSync("qa-results/accessibility.json", JSON.stringify(reports, null, 2));
   await browser.close();

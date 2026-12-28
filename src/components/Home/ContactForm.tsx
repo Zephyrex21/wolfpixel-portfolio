@@ -105,7 +105,7 @@ const ContactForm: React.FC = () => {
             required maxLength={200}
             aria-invalid={attempted && !!errors.name}
             aria-describedby={attempted && errors.name ? "cf-name-error" : undefined}
-            className="w-full rounded-xl border border-background/25 bg-transparent px-4 py-3 text-sm text-background placeholder:text-background/65 outline-none focus:border-background/60 transition-colors"
+            className="w-full rounded-xl border border-background/25 bg-transparent px-4 py-3 text-sm text-background placeholder:text-background/80 outline-none focus:border-background/60 transition-colors"
           />
           {attempted && errors.name && <p id="cf-name-error" className="contact-field-error">{errors.name}</p>}
         </div>
@@ -123,7 +123,7 @@ const ContactForm: React.FC = () => {
             required maxLength={254}
             aria-invalid={attempted && !!errors.email}
             aria-describedby={attempted && errors.email ? "cf-email-error" : undefined}
-            className="w-full rounded-xl border border-background/25 bg-transparent px-4 py-3 text-sm text-background placeholder:text-background/65 outline-none focus:border-background/60 transition-colors"
+            className="w-full rounded-xl border border-background/25 bg-transparent px-4 py-3 text-sm text-background placeholder:text-background/80 outline-none focus:border-background/60 transition-colors"
           />
           {attempted && errors.email && <p id="cf-email-error" className="contact-field-error">{errors.email}</p>}
         </div>
@@ -142,7 +142,7 @@ const ContactForm: React.FC = () => {
           required maxLength={5000}
           aria-invalid={attempted && !!errors.message}
           aria-describedby={attempted && errors.message ? "cf-message-error" : undefined}
-          className="w-full resize-none rounded-xl border border-background/25 bg-transparent px-4 py-3 text-sm text-background placeholder:text-background/65 outline-none focus:border-background/60 transition-colors"
+          className="w-full resize-none rounded-xl border border-background/25 bg-transparent px-4 py-3 text-sm text-background placeholder:text-background/80 outline-none focus:border-background/60 transition-colors"
         />
         {attempted && errors.message && <p id="cf-message-error" className="contact-field-error">{errors.message}</p>}
       </div>

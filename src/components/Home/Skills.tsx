@@ -108,7 +108,7 @@ const totalTools = allTools.length;
 
 /* ------------------------------ Animations ------------------------------ */
 const sectionVariants: Variants = {
-  hidden: { opacity: 0, y: 40 },
+  hidden: { opacity: 1, y: 40 },
   show: { opacity: 1, y: 0, transition: { duration: 1, ease: EASE_PREMIUM } },
 };
 
@@ -118,7 +118,7 @@ const categoryListVariants: Variants = {
 };
 
 const categoryBlockVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 1, y: 20 },
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE_PREMIUM } },
 };
 
@@ -128,7 +128,7 @@ const pillContainerVariants: Variants = {
 };
 
 const pillVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.85, y: 8 },
+  hidden: { opacity: 1, scale: 0.85, y: 8 },
   show: {
     opacity: 1,
     scale: 1,
@@ -203,7 +203,7 @@ const TechTicker: React.FC = () => {
 
   return (
     <div ref={containerRef} className="relative w-full">
-      {!reduced && <button className="ticker-pause" type="button" onClick={() => setPaused(p => !p)} aria-label={paused ? "Resume technology ticker" : "Pause technology ticker"}>{paused ? "Resume motion" : "Pause motion"}</button>}
+      {!reduced && <button className="ticker-pause" type="button" onClick={() => setPaused(p => !p)} aria-label={paused ? "Resume motion: technology ticker" : "Pause motion: technology ticker"}>{paused ? "Resume motion" : "Pause motion"}</button>}
       <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]" aria-hidden="true">
       <div className="tech-ticker-row flex gap-3 w-max" style={{ animationPlayState: inView && !paused && !reduced ? "running" : "paused" }}>
         {row.map((tech, i) => (
@@ -211,13 +211,13 @@ const TechTicker: React.FC = () => {
             key={`${tech.name}-${i}`}
             className="inline-flex items-center gap-2 rounded-full border border-border/60 px-4 py-2 flex-shrink-0"
           >
-            <span className="text-muted-foreground/70">
+            <span className="text-muted-foreground">
               {React.cloneElement(tech.icon as React.ReactElement, {
                 size: 15,
                 strokeWidth: 1.75,
               })}
             </span>
-            <span className="text-sm text-muted-foreground/70 whitespace-nowrap">
+            <span className="text-sm text-muted-foreground whitespace-nowrap">
               {tech.name}
             </span>
           </div>
@@ -278,13 +278,13 @@ const Skills: React.FC = () => {
           {techCategories.map((category, catIdx) => (
             <motion.div key={category.label} variants={categoryBlockVariants}>
               <div className="mb-5 flex items-baseline gap-4">
-                <span className="font-mono text-sm text-foreground/25">
+                <span className="font-mono text-sm text-muted-foreground">
                   {String(catIdx + 1).padStart(2, "0")}
                 </span>
-                <p className="text-xs sm:text-sm tracking-[0.3em] uppercase text-muted-foreground/70">
+                <p className="text-xs sm:text-sm tracking-[0.3em] uppercase text-muted-foreground">
                   {category.label}
                 </p>
-                <span className="text-xs text-foreground/30">
+                <span className="text-xs text-muted-foreground">
                   {category.items.length} tools
                 </span>
               </div>

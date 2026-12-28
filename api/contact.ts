@@ -121,7 +121,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   const RESEND_API_KEY = process.env.RESEND_API_KEY;
   const TO_EMAIL = process.env.CONTACT_TO_EMAIL;
-  const FROM_EMAIL = process.env.CONTACT_FROM_EMAIL || "onboarding@resend.dev";
+  // Compatibility for the existing misspelled sensitive Vercel variable.
+  const FROM_EMAIL = process.env.CONTACT_FROM_EMAIL || process.env.CONTACT_FROM_EMAI || "onboarding@resend.dev";
 
   if (!RESEND_API_KEY || !TO_EMAIL) {
     return res.status(503).json({ error: "not-configured" });

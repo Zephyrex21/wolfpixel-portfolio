@@ -21,10 +21,11 @@ interface Preview {
 }
 function ProjectPreview({ project, theme, onPreview }: { project: projectItem; theme: Theme; onPreview: (preview: Preview) => void }) {
   const src = project.image?.[theme];
+  const responsive = src?.endsWith(".webp");
   const [failedSrc, setFailedSrc] = useState<string>();
   if (src && failedSrc !== src) return (
     <button type="button" className="work-preview work-preview-button" onClick={() => onPreview({ title: project.title, src })} aria-label={`Enlarge ${project.title} screenshot`}>
-      <img src={src} alt={`${project.title} application screenshot`} loading="lazy" decoding="async" onLoad={() => { warmedPreviews.add(src); warmPreview(project.image?.[theme === "dark" ? "light" : "dark"]); }} onError={() => setFailedSrc(src)} />
+      <picture className="contents">{responsive && <source media="(max-width: 767px)" srcSet={src.replace(".webp", "-640.webp")} />}<img src={src} alt={`${project.title} application screenshot`} loading="lazy" decoding="async" onLoad={() => { warmedPreviews.add(src); if (window.innerWidth >= 960) { window.setTimeout(() => warmPreview(project.image?.[theme === "dark" ? "light" : "dark"]), 2000); } }} onError={() => setFailedSrc(src)} /></picture>
       <span className="work-enlarge"><Maximize2 size={16} aria-hidden="true" /></span>
     </button>
   );
@@ -109,7 +110,7 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
 
   return (
     <section id="projects" className="portfolio-shell work-section scroll-mt-24">
-      <motion.header className="portfolio-section-heading" initial={reduced ? false : { y: 24, opacity: .5 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }} transition={{ duration: .65, ease: [.22, 1, .36, 1] }}>
+      <motion.header className="portfolio-section-heading" initial={reduced ? false : { y: 24, opacity: 1 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }} transition={{ duration: .65, ease: [.22, 1, .36, 1] }}>
         <h2 className="font-funnel">Selected <span>projects.</span></h2>
         <p>Explore live products, engineering decisions and the evidence behind the results.</p>
       </motion.header>
@@ -127,7 +128,7 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
       <div className="work-grid">
         {visibleProjects.map((project, index) => (
           <motion.article key={project.codeLink} id={projectAnchor(project.codeLink)} className="work-card"
-            initial={reduced ? false : { y: 32, opacity: .45 }}
+            initial={reduced ? false : { y: 32, opacity: 1 }}
             whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true, amount: .1 }}
             transition={{ duration: .65, delay: reduced ? 0 : (index % 2) * .09, ease: [.22, 1, .36, 1] }}>
             <ProjectPreview project={project} theme={theme} onPreview={setPreview} />
@@ -142,9 +143,9 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
                 {project.tech.map(t => <li key={t}>{t}</li>)}
               </ul>
               <div className="work-actions">
-                <a href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title} website`} className="work-link work-link-primary">View project <ArrowUpRight size={15} aria-hidden="true" /></a>
+                <a href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`View project: ${project.title}`} className="work-link work-link-primary">View project <ArrowUpRight size={15} aria-hidden="true" /></a>
                 <a href={project.codeLink} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.title} source code`} className="work-link work-link-secondary"><Github size={16} aria-hidden="true" /> Source code</a>
-                <button type="button" className="work-link work-link-secondary work-copy-case" aria-label={`Copy ${project.title} case study link`} title="Copy case study link" onClick={() => void copyLink(projectShareUrl(window.location.origin, "All projects", projectAnchor(project.codeLink)))}><Link2 size={16} aria-hidden="true" /><span>{sharedUrl === projectShareUrl(window.location.origin, "All projects", projectAnchor(project.codeLink)) ? "Copied" : "Copy link"}</span></button>
+                <button type="button" className="work-link work-link-secondary work-copy-case" aria-label={`${sharedUrl === projectShareUrl(window.location.origin, "All projects", projectAnchor(project.codeLink)) ? "Copied" : "Copy link"}: ${project.title} case study`} title="Copy case study link" onClick={() => void copyLink(projectShareUrl(window.location.origin, "All projects", projectAnchor(project.codeLink)))}><Link2 size={16} aria-hidden="true" /><span>{sharedUrl === projectShareUrl(window.location.origin, "All projects", projectAnchor(project.codeLink)) ? "Copied" : "Copy link"}</span></button>
               </div>
             </div>
           </motion.article>

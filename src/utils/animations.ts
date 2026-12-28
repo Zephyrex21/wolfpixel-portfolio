@@ -58,7 +58,7 @@ export const staggerContainerSlow: Variants = {
  */
 export const fadeUp: Variants = {
   hidden: {
-    opacity: 0,
+    opacity: 1,
     y: 20, // Reduced from typical 40-50px for subtlety
 
   },
@@ -78,7 +78,7 @@ export const fadeUp: Variants = {
  */
 export const fadeUpSlow: Variants = {
   hidden: {
-    opacity: 0,
+    opacity: 1,
     y: 30,
 
   },
@@ -98,7 +98,7 @@ export const fadeUpSlow: Variants = {
  */
 export const scaleReveal: Variants = {
   hidden: {
-    opacity: 0,
+    opacity: 1,
     scale: 0.96, // Very subtle scale from 0.96
 
   },

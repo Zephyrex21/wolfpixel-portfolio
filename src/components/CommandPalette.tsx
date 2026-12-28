@@ -315,7 +315,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
                 aria-expanded={true}
                 aria-controls="command-results"
                 aria-activedescendant={filtered[selectedIndex] ? "command-" + filtered[selectedIndex].id : undefined}
-                className="flex-1 bg-transparent outline-none text-base placeholder:text-muted-foreground/60"
+                className="flex-1 bg-transparent outline-none text-base placeholder:text-muted-foreground"
               />
               <button type="button" aria-label="Close command palette" onClick={close} className="command-close text-xs tracking-wide text-muted-foreground border border-border rounded px-2 py-2 cursor-pointer">ESC</button>
             </div>
@@ -340,7 +340,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
 
                 return (
                   <div key={group} className="mb-2 last:mb-0">
-                    <p className="px-4 py-1.5 text-[11px] tracking-widest uppercase text-muted-foreground/70">
+                    <p className="px-4 py-1.5 text-[11px] tracking-widest uppercase text-muted-foreground">
                       {group}
                     </p>
                     {items.map((cmd) => {

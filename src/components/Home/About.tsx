@@ -117,7 +117,7 @@ const About = () => {
 
         {/* DSA PRACTICE */}
         <motion.div variants={fadeUp} className="mt-8 md:mt-10">
-          <p className="mb-3 text-xs sm:text-sm tracking-[0.35em] uppercase text-muted-foreground/70">
+          <p className="mb-3 text-xs sm:text-sm tracking-[0.35em] uppercase text-muted-foreground">
             DSA Practice — {profile.dsaSolved}+ problems solved
           </p>
           <div className="flex flex-wrap gap-3">
@@ -146,7 +146,7 @@ const About = () => {
               className="px-4 py-2 rounded-full border border-border text-xs sm:text-sm text-muted-foreground"
             >
               {cert.name}{" "}
-              <span className="text-foreground/40">· {cert.date}</span>
+              <span className="text-muted-foreground">· {cert.date}</span>
             </span>
           ))}
         </motion.div>
@@ -198,9 +198,9 @@ const About = () => {
                       </span>
 
                       <div className="flex items-center justify-between gap-6 mt-2">
-                        <h4 className="font-semibold text-xl sm:text-3xl leading-tight tracking-tight text-foreground">
+                        <h3 className="font-semibold text-xl sm:text-3xl leading-tight tracking-tight text-foreground">
                           {item.title}
-                        </h4>
+                        </h3>
 
                         <motion.span
                           animate={{ rotate: isActive ? 45 : 0 }}
@@ -223,9 +223,9 @@ const About = () => {
                           {item.period}
                         </span>
 
-                        <h4 className="font-semibold text-[clamp(1.9rem,3vw,2.5rem)] leading-tight tracking-tight text-foreground max-w-3xl">
+                        <h3 className="font-semibold text-[clamp(1.9rem,3vw,2.5rem)] leading-tight tracking-tight text-foreground max-w-3xl">
                           {item.title}
-                        </h4>
+                        </h3>
                       </div>
 
                       <motion.span

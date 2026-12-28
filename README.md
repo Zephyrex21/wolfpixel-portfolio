@@ -65,3 +65,7 @@ Run `npm test` (Node 24 recommended; Node's built-in TypeScript stripping is use
 The optional browser QA suite (`scripts/browser-qa.mjs`) checks 320, 390, 768 and 1366 pixel responsive layouts, role filters, deep links, theme switching, keyboard modal focus, and the contact fallback. It captures accessibility findings and screenshots in `qa-results/`. Lighthouse and axe reports are diagnostic baselines, not certifications. Browser QA requires Playwright and the optional QA dependencies; the GitHub workflow installs these separately from production dependencies.
 
 The contact form supports an email-draft fallback and validates input server-side. Origin checks help prevent cross-site browser submissions but are not a substitute for a durable rate limit or CAPTCHA if the public email endpoint is enabled.
+
+### Performance and accessibility
+
+The production site self-hosts the Latin variable fonts with their OFL licenses, preloads the two primary fonts, and uses smaller responsive WebP derivatives for previews while preserving full-size screenshots for the lightbox. Scroll reveals retain transform-based motion without dimming text. The contact endpoint accepts the legacy misspelled sender variable only as a migration fallback; use the canonical name for new deployments.
