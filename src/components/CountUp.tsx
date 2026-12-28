@@ -22,20 +22,17 @@ const CountUp: React.FC<CountUpProps> = ({
   const isInView = useInView(ref, { once: true, amount: 0.6 });
   const [display, setDisplay] = useState(0);
 
-  // Always holds the latest `target` without itself triggering the
-  // effect below — lets a live-fetched number (e.g. real GitHub repo
-  // count arriving after a fallback) be picked up if it lands before
-  // the count-up starts, without restarting an animation that's
-  // already running or finished.
-  const targetRef = useRef(target);
-  targetRef.current = target;
+  // Start a new interpolation when live data changes rather than freezing
+  // on the initial fallback value. Keep the latest displayed value in a ref.
+  const displayedRef = useRef(0);
 
   useEffect(() => {
     if (!isInView) return;
 
     let start: number | null = null;
     let raf: number;
-    const finalTarget = targetRef.current;
+    const initialValue = displayedRef.current;
+    const finalTarget = target;
 
     const step = (ts: number) => {
       if (start === null) start = ts;
@@ -44,13 +41,15 @@ const CountUp: React.FC<CountUpProps> = ({
       // visually ticking through the whole duration instead of
       // front-loading most of the motion in the first few frames.
       const eased = 1 - Math.pow(1 - progress, 1.8);
-      setDisplay(Math.round(eased * finalTarget));
+      const value = Math.round(initialValue + eased * (finalTarget - initialValue));
+      displayedRef.current = value;
+      setDisplay(value);
       if (progress < 1) raf = requestAnimationFrame(step);
     };
 
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [isInView, duration]);
+  }, [isInView, duration, target]);
 
   return (
     <span ref={ref}>

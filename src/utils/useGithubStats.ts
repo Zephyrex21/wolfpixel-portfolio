@@ -1,73 +1,69 @@
 import { useEffect, useState } from "react";
 
 const GITHUB_USERNAME = "Zephyrex21";
-const FALLBACK_REPO_COUNT = 37; // matches live count as of this update — see api.github.com/users/Zephyrex21
-const CACHE_KEY = "gh_stats_v1";
-const CACHE_TTL = 1000 * 60 * 60; // 1 hour
+const FALLBACK_REPO_COUNT = 47; // Last observed public-repository count (December 2026).
+const CACHE_KEY = "gh_stats_v2";
+const CACHE_TTL = 60 * 60 * 1000;
 
-interface CachedStats {
-  repoCount: number;
-  ts: number;
+type Stats = { repoCount: number; isLive: boolean };
+type CachedStats = { repoCount: number; ts: number };
+
+let latest: Stats = { repoCount: FALLBACK_REPO_COUNT, isLive: false };
+let pending: Promise<Stats> | undefined;
+
+function readCache(): CachedStats | undefined {
+  try {
+    const raw = sessionStorage.getItem(CACHE_KEY);
+    if (!raw) return;
+    const cached = JSON.parse(raw) as CachedStats;
+    if (Number.isInteger(cached.repoCount) && cached.repoCount >= 0 && Number.isFinite(cached.ts)) {
+      return cached;
+    }
+  } catch {
+    // Storage may be disabled; the network request still works.
+  }
 }
 
-/**
- * Fetches the real public repo count from the GitHub REST API.
- * Falls back silently to a static number if the request fails or the
- * unauthenticated rate limit is hit — this should never show an error
- * state or a visible glitch, just quietly use the last-known-good
- * number. Caches in sessionStorage so navigating around the site
- * doesn't re-fetch on every mount.
- */
-export function useGithubStats() {
-  const [repoCount, setRepoCount] = useState<number>(FALLBACK_REPO_COUNT);
-  const [isLive, setIsLive] = useState(false);
+async function fetchStats(): Promise<Stats> {
+  const cached = readCache();
+  if (cached) {
+    latest = { repoCount: cached.repoCount, isLive: Date.now() - cached.ts < CACHE_TTL };
+    if (latest.isLive) return latest;
+  }
+  try {
+    const response = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}`);
+    if (!response.ok) return latest;
+    const data = await response.json();
+    if (!Number.isInteger(data.public_repos) || data.public_repos < 0) return latest;
+    latest = { repoCount: data.public_repos, isLive: true };
+    try {
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify({ repoCount: latest.repoCount, ts: Date.now() }));
+    } catch {
+      // A successful fetch remains usable without storage.
+    }
+  } catch {
+    // Keep the last known count if GitHub is unavailable.
+  }
+  return latest;
+}
+
+function getStats(): Promise<Stats> {
+  // Shared across the hero and lazy-mounted contact section, including
+  // React StrictMode's duplicate mount effects.
+  if (!pending) pending = fetchStats();
+  return pending;
+}
+
+export function useGithubStats(): Stats {
+  const [stats, setStats] = useState<Stats>(() => latest);
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const cachedRaw = sessionStorage.getItem(CACHE_KEY);
-        if (cachedRaw) {
-          const cached: CachedStats = JSON.parse(cachedRaw);
-          if (Date.now() - cached.ts < CACHE_TTL) {
-            if (!cancelled) {
-              setRepoCount(cached.repoCount);
-              setIsLive(true);
-            }
-            return;
-          }
-        }
-
-        const res = await fetch(
-          `https://api.github.com/users/${GITHUB_USERNAME}`,
-        );
-        if (!res.ok) return; // keep fallback, silently
-
-        const data = await res.json();
-        const count = data?.public_repos;
-        if (typeof count !== "number") return;
-
-        sessionStorage.setItem(
-          CACHE_KEY,
-          JSON.stringify({ repoCount: count, ts: Date.now() } as CachedStats),
-        );
-
-        if (!cancelled) {
-          setRepoCount(count);
-          setIsLive(true);
-        }
-      } catch {
-        // Network error, CORS issue, rate limit — keep the fallback,
-        // no visible error state.
-      }
-    }
-
-    load();
-    return () => {
-      cancelled = true;
-    };
+    let active = true;
+    getStats().then((result) => {
+      if (active) setStats(result);
+    });
+    return () => { active = false; };
   }, []);
 
-  return { repoCount, isLive };
+  return stats;
 }

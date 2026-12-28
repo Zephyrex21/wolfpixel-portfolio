@@ -47,9 +47,7 @@ const Footer: React.FC = () => {
             leading-relaxed
           "
         >
-          I'm Saurabh Raj Shekhar — a full-stack developer and CSE (Data
-          Science) student at NSUT Delhi. I build MERN applications, AI/ML
-          tools, and agentic systems, and I ship most of what I learn.
+          I'm Saurabh Raj Shekhar — a Computer Science and Data Science undergraduate at NSUT Delhi, building applied AI systems, data-driven tools and full-stack products.
         </motion.p>
 
         {/* LINKS */}
@@ -107,7 +105,7 @@ const Footer: React.FC = () => {
               </a>
 
               <a
-                href="https://www.linkedin.com/in/saurabh-raj-shekhar-8a92b73b0/"
+                href="https://www.linkedin.com/in/saurabh-raj-shekhar/"
                 target="_blank"
                 className="flex items-center gap-3 hover:text-foreground transition-colors"
                 rel="noreferrer"

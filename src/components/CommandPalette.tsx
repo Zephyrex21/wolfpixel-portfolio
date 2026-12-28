@@ -123,7 +123,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
         keywords: "profile connect network",
         action: () =>
           window.open(
-            "https://www.linkedin.com/in/saurabh-raj-shekhar-8a92b73b0/",
+            "https://www.linkedin.com/in/saurabh-raj-shekhar/",
             "_blank",
             "noopener,noreferrer",
           ),

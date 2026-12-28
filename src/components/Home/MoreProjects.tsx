@@ -96,7 +96,7 @@ const MoreProjectCard: React.FC<MoreProjectCardProps> = ({
             >
               <Github size={15} />
             </a>
-            <a
+            {project.link !== project.codeLink && <a
               href={project.link}
               target="_blank"
               rel="noopener noreferrer"
@@ -107,7 +107,7 @@ const MoreProjectCard: React.FC<MoreProjectCardProps> = ({
                 size={16}
                 className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
               />
-            </a>
+            </a>}
           </div>
         </div>
 

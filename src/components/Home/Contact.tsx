@@ -4,6 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, hoverScale } from "../../utils/animations";
 import { useGithubStats } from "../../utils/useGithubStats";
+import { profile } from "../../data/profile";
 import ContactForm from "./ContactForm";
 import SplitText from "../SplitText";
 
@@ -28,12 +29,12 @@ const Contact: React.FC = () => {
       handle: "Professional profile",
       action: "Connect",
       icon: <Linkedin strokeWidth={1.5} className="w-6 h-6" />,
-      href: "https://www.linkedin.com/in/saurabh-raj-shekhar-8a92b73b0/",
+      href: profile.linkedin,
       isPrimary: false,
     },
     {
       platform: "GitHub",
-      handle: `${repoCount}+ repos, all open`,
+      handle: `${repoCount}+ public repositories`,
       action: "Browse",
       icon: <Github strokeWidth={1.5} className="w-6 h-6" />,
       href: "https://github.com/Zephyrex21",
@@ -41,7 +42,7 @@ const Contact: React.FC = () => {
     },
     {
       platform: "Codolio",
-      handle: "300+ problems solved",
+      handle: `${profile.dsaSolved}+ problems solved`,
       action: "View profile",
       icon: <Code2 strokeWidth={1.5} className="w-6 h-6" />,
       href: "https://codolio.com/profile/Zephyrex21",
@@ -77,16 +78,14 @@ const Contact: React.FC = () => {
               variants={fadeUp}
               className="mt-10 max-w-lg text-lg sm:text-xl text-background/80 leading-relaxed"
             >
-              Whether it's a project, an internship opportunity, or a
-              complex engineering problem — I'm always open to thoughtful
-              conversations.
+              I’m exploring AI/ML, Data Science and software engineering internships, and welcome thoughtful conversations about engineering projects and collaboration.
             </motion.p>
 
             <motion.p
               variants={fadeUp}
               className="mt-6 text-base tracking-wide text-background/80"
             >
-              Expect a reply within 24 hours.
+              Open to Summer 2027 internship opportunities.
             </motion.p>
           </motion.div>
 

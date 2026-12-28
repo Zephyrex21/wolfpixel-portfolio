@@ -11,13 +11,13 @@ const tools: toolItem[] = [
   {
     name: "context-engineering-toolkit",
     description:
-      "RAG context/token-optimization pipeline with local transformers.js embeddings, a full production hardening pass (Zod, 48 unit tests, Docker, OpenAPI spec), rated 9/10 production-grade.",
+      "Context selection, compression, summarization and evaluation for LLM workflows; includes local embeddings, Docker, OpenAPI and automated tests.",
     link: "https://github.com/Zephyrex21/context-engineering-toolkit",
   },
   {
     name: "dev-tools-suite",
     description:
-      "30 client-side developer utilities — JWT decoding, JSON formatting, hashing, and more — running entirely in the browser.",
+      "SYNTRA — 160 browser-based tools across 15 categories, including JSON, cryptography, image processing and developer workflows. No application backend.",
     link: "https://github.com/Zephyrex21/dev-tools-suite",
   },
   {

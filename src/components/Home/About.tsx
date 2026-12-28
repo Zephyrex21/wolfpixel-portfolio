@@ -10,13 +10,15 @@ import {
 import { journeyItem } from "../../utils/constants";
 import { useMediaQuery } from "../../utils/useMediaQuery";
 import SplitText from "../SplitText";
+import { profile } from "../../data/profile";
 
 /* ===================== DATA ===================== */
 
 const dsaPlatforms = [
-  { name: "LeetCode", solved: 85, href: "https://leetcode.com/u/Zephyrex_21/" },
-  { name: "Code360", solved: 132, href: "https://www.naukri.com/code360/profile/Zephyrex" },
-  { name: "GeeksforGeeks", solved: 18, href: "https://www.geeksforgeeks.org/profile/shekharsagbw7" },
+  { name: "Codolio — aggregated profile", href: profile.codolio },
+  { name: "LeetCode", href: "https://leetcode.com/u/Zephyrex_21/" },
+  { name: "Code360", href: "https://www.naukri.com/code360/profile/Zephyrex" },
+  { name: "GeeksforGeeks", href: "https://www.geeksforgeeks.org/profile/shekharsagbw7" },
 ];
 
 // Grounded in actual repo history from github.com/Zephyrex21
@@ -52,10 +54,14 @@ const journeyItems: journeyItem[] = [
       "Moved from full-stack apps into LLM-powered tools — a RAG context-engineering toolkit with a full production hardening pass, an agentic RAG assistant with verifiable citations, an in-browser data analyst agent, and a Grad-CAM interpretability studio.",
   },
   {
-    period: "Aug 2026 — Now",
-    title: "Agents and Full-Stack, in Parallel",
-    details:
-      "Currently building a multimodal AI agent with wake-word detection, autonomous coding tools, and persistent memory — alongside a full MERN platform for my own class section, with three-role auth, Docker + CI, and 40+ tests. Two different kinds of production-grade, at the same time.",
+    period: "Aug – Nov 2026",
+    title: "Applied AI & Research",
+    details: "Developed AI-assisted analytics, retrieval pipelines and academic research tooling, including PulseLab’s rough-set and fuzzy-logic experiments using real physiological datasets.",
+  },
+  {
+    period: "Dec 2026 — Present",
+    title: "Building and Refining Flagship Products",
+    details: "Expanded ECHO into an interactive AI portfolio, strengthened the AI Data Analyst Agent’s verification pipeline, and refined CRYPTEX, SYNTRA and Relay with a focus on usability and engineering reliability.",
   },
 ];
 
@@ -63,6 +69,7 @@ const certifications = [
   { name: "AWS — Fundamentals of ML & AI", date: "Nov 2025" },
   { name: "AWS — Designing Blockchain Solutions", date: "Nov 2025" },
   { name: "NPTEL — Soft Skills & Personality Development", date: "Aug–Nov 2025" },
+  { name: "NPTEL — AI Search Methods", date: "Aug–Oct 2026" },
 ];
 
 /* ===================== COMPONENT ===================== */
@@ -102,24 +109,16 @@ const About = () => {
           variants={fadeUp}
           className="mt-6 md:mt-8 max-w-3xl text-base sm:text-xl leading-[1.9] text-muted-foreground"
         >
-          I'm a 3rd-year CSE (Data Science) student at NSUT Delhi who learns
-          by shipping, not by watching tutorials. This past year that's meant
-          full MERN platforms with real auth and test coverage, an ISRO
-          hackathon submission, and — most recently — a shift into agentic
-          AI: RAG pipelines with verifiable citations, an in-browser data
-          analyst agent, and vision-model interpretability tooling.
+          I'm a B.Tech Computer Science and Data Science undergraduate at NSUT Delhi ({profile.batch}), with a current CGPA of {profile.cgpa}/10. My focus is applied AI, agentic systems, data analysis and full-stack software. I build projects that turn engineering concepts into usable products, with particular attention to evaluation, security and reliability.
           <br />
           <br />
-          Underneath all of it is 235+ solved DSA problems across LeetCode,
-          Code360, and GeeksforGeeks. Competitive programming isn't a
-          separate hobby from the software — it's the other half of how I
-          think about writing it.
+          I've solved {profile.dsaSolved}+ DSA problems across coding platforms. My current interests include grounded retrieval, independently verified analytics, and research-oriented machine learning.
         </motion.p>
 
         {/* DSA PRACTICE */}
         <motion.div variants={fadeUp} className="mt-8 md:mt-10">
           <p className="mb-3 text-xs sm:text-sm tracking-[0.35em] uppercase text-muted-foreground/70">
-            DSA Practice
+            DSA Practice — {profile.dsaSolved}+ problems solved
           </p>
           <div className="flex flex-wrap gap-3">
             {dsaPlatforms.map((platform) => (
@@ -130,10 +129,7 @@ const About = () => {
                 rel="noopener noreferrer"
                 className="px-4 py-2 rounded-full border border-border text-xs sm:text-sm text-muted-foreground hover:border-foreground/40 hover:text-foreground transition-colors"
               >
-                {platform.name}{" "}
-                <span className="text-foreground/40">
-                  · {platform.solved} solved
-                </span>
+                {platform.name}
               </a>
             ))}
           </div>

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://saurabhdev-xi.vercel.app/sitemap.xml
+Sitemap: https://wolfpixel-portfolio.vercel.app/sitemap.xml

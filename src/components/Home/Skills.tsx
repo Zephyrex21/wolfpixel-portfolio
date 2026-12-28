@@ -53,12 +53,14 @@ const techCategories: TechCategory[] = [
       { name: "TypeScript", icon: <Braces /> },
       { name: "Python", icon: <Code /> },
       { name: "C++", icon: <Cpu /> },
+      { name: "SQL", icon: <Database /> },
     ],
   },
   {
     label: "Frontend & Motion",
     items: [
       { name: "React", icon: <Layers /> },
+      { name: "Next.js", icon: <Layers /> },
       { name: "Tailwind CSS", icon: <Wind /> },
       { name: "Framer Motion", icon: <Sparkles /> },
       { name: "GSAP", icon: <Zap /> },
@@ -73,6 +75,8 @@ const techCategories: TechCategory[] = [
       { name: "MongoDB", icon: <Database /> },
       { name: "Supabase", icon: <Database /> },
       { name: "Redis", icon: <Database /> },
+      { name: "PostgreSQL", icon: <Database /> },
+      { name: "DuckDB", icon: <Database /> },
     ],
   },
   {
@@ -82,6 +86,9 @@ const techCategories: TechCategory[] = [
       { name: "Groq", icon: <Gauge /> },
       { name: "Pinecone", icon: <Network /> },
       { name: "XGBoost", icon: <TrendingUp /> },
+      { name: "RAG", icon: <Network /> },
+      { name: "scikit-learn", icon: <TrendingUp /> },
+      { name: "SHAP", icon: <Gauge /> },
     ],
   },
   {

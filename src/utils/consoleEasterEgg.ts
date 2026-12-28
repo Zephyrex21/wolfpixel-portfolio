@@ -12,7 +12,7 @@ export function printConsoleEasterEgg() {
     "I'm always up for interesting conversations.",
     "",
     "GitHub    -> github.com/Zephyrex21",
-    "LinkedIn  -> linkedin.com/in/saurabh-raj-shekhar-8a92b73b0",
+    "LinkedIn  -> linkedin.com/in/saurabh-raj-shekhar",
     "Email     -> shekharsaurabhraj@gmail.com",
     "",
   ];

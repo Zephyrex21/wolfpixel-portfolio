@@ -183,7 +183,7 @@ const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
       label: "GitHub",
     },
     {
-      href: "https://www.linkedin.com/in/saurabh-raj-shekhar-8a92b73b0/",
+      href: "https://www.linkedin.com/in/saurabh-raj-shekhar/",
       icon: <Linkedin />,
       label: "LinkedIn",
     },

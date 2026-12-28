@@ -6,6 +6,8 @@ import CVPDF from "/assets/resume.pdf";
 import { SocialLink } from "../../utils/constants";
 import { scrollToTarget } from "../../utils/smoothScroll";
 import CountUp from "../CountUp";
+import { profile } from "../../data/profile";
+import { showcasedProjectCount } from "../../data/projects";
 import TypewriterRoles from "./TypewriterRoles";
 import SplitText from "../SplitText";
 import { useGithubStats } from "../../utils/useGithubStats";
@@ -24,7 +26,7 @@ const Hero: React.FC = () => {
   const socials: SocialLink[] = [
     { href: "https://github.com/Zephyrex21", icon: <Github />, label: "GitHub" },
     {
-      href: "https://www.linkedin.com/in/saurabh-raj-shekhar-8a92b73b0/",
+      href: "https://www.linkedin.com/in/saurabh-raj-shekhar/",
       icon: <Linkedin />,
       label: "LinkedIn",
     },
@@ -79,10 +81,7 @@ const Hero: React.FC = () => {
               variants={fadeUp}
               className="sm:max-w-sm md:max-w-md lg:max-w-xl text-base ml:text-lg xsm:text-xl sm:text-lg lg:text-xl text-muted-foreground leading-relaxed mb-4 md:mb-8"
             >
-              3rd-year CSE (Data Science) student at NSUT Delhi. I build MERN
-              applications and AI/ML systems — from agentic tools and RAG
-              pipelines to algorithm visualizers — and I ship most of what I
-              learn.
+              Computer Science and Data Science undergraduate at NSUT Delhi. I build applied AI systems, data-driven tools and full-stack products — with an emphasis on evidence, reliability and usable experiences.
             </motion.p>
 
             <motion.div
@@ -101,10 +100,10 @@ const Hero: React.FC = () => {
             >
               <div>
                 <p className="text-3xl sm:text-5xl font-funnel font-bold leading-none">
-                  <CountUp target={14} suffix="+" duration={2.2} />
+                  <CountUp target={showcasedProjectCount} duration={2.2} />
                 </p>
                 <p className="mt-1 text-xs tracking-widest text-muted-foreground uppercase">
-                  Projects Shipped
+                  Projects Showcased
                 </p>
               </div>
 
@@ -118,18 +117,14 @@ const Hero: React.FC = () => {
               </div>
 
               <a
-                href="https://codolio.com/profile/Zephyrex21"
+                href={profile.codolio}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="View DSA problem-solving stats on Codolio"
                 className="group cursor-pointer"
               >
                 <p className="text-3xl sm:text-5xl font-funnel font-bold leading-none transition-opacity group-hover:opacity-70">
-                  {/* 305 questions solved per Codolio (codolio.com/profile/Zephyrex21),
-                      which aggregates LeetCode + Code360 + GeeksforGeeks —
-                      rounded down to a clean 300+ here. This stat links out
-                      to that profile. Update when the count changes meaningfully. */}
-                  <CountUp target={450} suffix="+" duration={3.2} />
+                  <CountUp target={profile.dsaSolved} suffix="+" duration={3.2} />
                 </p>
                 <p className="mt-1 text-xs tracking-widest text-muted-foreground uppercase transition-colors group-hover:text-foreground">
                   DSA Problems
@@ -147,7 +142,7 @@ const Hero: React.FC = () => {
                 onClick={() => scrollToTarget("#contact")}
                 className="px-10 py-4 bg-foreground text-background rounded-full hover:opacity-85 transition cursor-pointer btn-glow"
               >
-                Let's collaborate
+                Let's connect
               </motion.button>
 
               <motion.a

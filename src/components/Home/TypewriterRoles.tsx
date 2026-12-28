@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 
 const ROLES = [
+  "Applied AI Developer",
+  "Data Science Undergraduate",
   "Full-Stack Developer",
-  "MERN Stack Developer",
-  "AI/ML Enthusiast",
-  "DSA & CP Problem Solver",
+  "Agentic Systems Builder",
 ];
 
 const TYPE_SPEED = 55; // ms per character while typing
