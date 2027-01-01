@@ -1,187 +1,32 @@
-import React, { useId, useRef } from "react";
-import { motion, useInView, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+import { useInView, useReducedMotion } from "framer-motion";
 
-// Illustrative terminal sequence, not live project or test metrics.
-
-interface Line {
-  prompt: "$" | "✓";
-  text: string;
-  clipWidth: number; // wide enough to reveal the full string at this font-size, with a small margin
-  delay: number;
-}
-
-const LINES: Line[] = [
-  { prompt: "$", text: "npm run build", clipWidth: 118, delay: 0 },
-  { prompt: "✓", text: "build completed", clipWidth: 168, delay: 0.9 },
-  { prompt: "$", text: "git push origin main", clipWidth: 178, delay: 1.8 },
-  { prompt: "✓", text: "checks passed", clipWidth: 152, delay: 2.7 },
+// Decorative command sequence, not live build or deployment status.
+const lines = [
+  { prompt: "$", text: "npm run build" },
+  { prompt: "✓", text: "build completed" },
+  { prompt: "$", text: "git push origin main" },
+  { prompt: "✓", text: "checks passed" },
 ];
 
-const ROW_START_Y = 68;
-const ROW_GAP = 34;
-
-const ToolkitIllustration: React.FC = () => {
-  const prefersReducedMotion = useReducedMotion();
-  const uid = useId();
+export default function ToolkitIllustration() {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true });
-
-  const TerminalChrome = () => (
-    <>
-      <defs>
-        <linearGradient id={`${uid}-header`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="currentColor" stopOpacity="0.1" />
-          <stop offset="100%" stopColor="currentColor" stopOpacity="0.03" />
-        </linearGradient>
-      </defs>
-      <rect
-        x="1"
-        y="1"
-        width="318"
-        height="218"
-        rx="14"
-        fill="none"
-        stroke="currentColor"
-        strokeOpacity="0.22"
-      />
-      <rect x="1" y="1" width="318" height="36" rx="14" fill={`url(#${uid}-header)`} />
-      <line x1="1" y1="37" x2="319" y2="37" stroke="currentColor" strokeOpacity="0.15" />
-      <circle cx="24" cy="19" r="5" fill="currentColor" fillOpacity="0.25" />
-      <circle cx="42" cy="19" r="5" fill="currentColor" fillOpacity="0.25" />
-      <circle cx="60" cy="19" r="5" fill="currentColor" fillOpacity="0.25" />
-    </>
-  );
-
-  if (prefersReducedMotion) {
-    return (
-      <div ref={ref} className="relative w-full h-full flex items-center justify-center select-none">
-        <svg
-          viewBox="0 0 320 220"
-          className="relative w-full max-w-[320px] h-auto"
-          style={{ filter: "drop-shadow(0 12px 24px rgba(0,0,0,0.12))" }}
-          aria-hidden="true"
-        >
-          <TerminalChrome />
-          {LINES.map((line, i) => (
-            <g key={i} transform={`translate(28, ${ROW_START_Y + i * ROW_GAP})`}>
-              <text
-                x="-14"
-                y="5"
-                fontFamily="monospace"
-                fontSize="13"
-                fill="currentColor"
-                fillOpacity={line.prompt === "✓" ? 0.6 : 0.4}
-              >
-                {line.prompt}
-              </text>
-              <text
-                x="6"
-                y="5"
-                fontFamily="monospace"
-                fontSize="12.5"
-                fill="currentColor"
-                fillOpacity={line.prompt === "✓" ? 0.6 : 0.45}
-              >
-                {line.text}
-              </text>
-            </g>
-          ))}
-        </svg>
-      </div>
-    );
-  }
-
+  const inView = useInView(ref);
+  const reduced = useReducedMotion();
   return (
-    <div ref={ref} className="relative w-full h-full flex items-center justify-center select-none">
-      {/* Drifting background shapes */}
-      <motion.div
-        animate={{ y: [0, -14, 0], rotate: [0, 6, 0] }}
-        transition={{ duration: 9, repeat: 0, ease: "easeInOut" }}
-        className="absolute -top-2 right-6 w-16 h-16 rounded-2xl border border-background/15"
-      />
-      <motion.div
-        animate={{ y: [0, 12, 0] }}
-        transition={{ duration: 7, repeat: 0, ease: "easeInOut", delay: 0.5 }}
-        className="absolute bottom-4 left-2 w-10 h-10 rounded-full border border-background/15"
-      />
-      <motion.div
-        animate={{ y: [0, -8, 0], rotate: [0, -8, 0] }}
-        transition={{ duration: 8, repeat: 0, ease: "easeInOut", delay: 1.2 }}
-        className="absolute top-1/2 -left-3 w-6 h-6 border border-background/15"
-        style={{ transform: "rotate(45deg)" }}
-      />
-
-      {/* Terminal window */}
-      <svg
-        viewBox="0 0 320 220"
-        className="relative w-full max-w-[320px] h-auto"
-        style={{ filter: "drop-shadow(0 12px 24px rgba(0,0,0,0.12))" }}
-        aria-hidden="true"
-      >
-        <TerminalChrome />
-
-        {LINES.map((line, i) => {
-          const clipId = `${uid}-clip-${i}`;
-          return (
-            <g key={i} transform={`translate(28, ${ROW_START_Y + i * ROW_GAP})`}>
-              {/* Prompt symbol — always visible, doesn't type in */}
-              <text
-                x="-14"
-                y="5"
-                fontFamily="monospace"
-                fontSize="13"
-                fill="currentColor"
-                fillOpacity={line.prompt === "✓" ? 0.6 : 0.4}
-              >
-                {line.prompt}
-              </text>
-
-              {/* Real command/result text, revealed left-to-right via an
-                  animated clip-path — same proven wipe technique already
-                  used for the project screenshot reveals, applied to
-                  text instead of an image. */}
-              <clipPath id={clipId}>
-                <motion.rect
-                  x="0"
-                  y="-10"
-                  height="18"
-                  initial={{ width: 0 }}
-                  animate={{ width: inView ? line.clipWidth : 0 }}
-                  transition={{
-                    duration: .85,
-                    delay: line.delay,
-                    ease: "easeInOut",
-                  }}
-                />
-              </clipPath>
-              <text
-                clipPath={`url(#${clipId})`}
-                x="6"
-                y="5"
-                fontFamily="monospace"
-                fontSize="12.5"
-                fill="currentColor"
-                fillOpacity={line.prompt === "✓" ? 0.6 : 0.45}
-              >
-                {line.text}
-              </text>
-            </g>
-          );
-        })}
-
-        {/* Thin blinking cursor, resting at the end of the last line */}
-        <motion.rect
-          x={28 + 6 + 152 + 4}
-          y={ROW_START_Y + 3 * ROW_GAP - 9}
-          width="1.5"
-          height="15"
-          fill="currentColor"
-          animate={{ opacity: inView ? [1, 1, 0, 0] : 0 }}
-          transition={{ duration: 1, repeat: 3, times: [0, 0.5, 0.51, 1] }}
-        />
-      </svg>
+    <div ref={ref} className="terminal-illustration relative w-full h-full flex items-center justify-center select-none" data-terminal-running={inView && !reduced} aria-hidden="true">
+      <div className="terminal-drift absolute -top-2 right-6 w-16 h-16 rounded-2xl border border-background/15" />
+      <div className="terminal-drift absolute bottom-4 left-2 w-10 h-10 rounded-full border border-background/15" />
+      <div className="terminal-drift absolute top-1/2 -left-3 w-6 h-6 border border-background/15" />
+      <div className="terminal-window">
+        <div className="terminal-chrome"><i/><i/><i/><span className="terminal-status"/></div>
+        <div className="terminal-session">
+          {lines.map((line, index) => <div key={line.text} className={`terminal-line terminal-line-${index+1}`} data-result={line.prompt === "✓"}>
+            <span className="terminal-prompt">{line.prompt}</span><span>{line.text}</span>
+          </div>)}
+          <span className="terminal-cursor"/>
+        </div>
+      </div>
     </div>
   );
-};
-
-export default ToolkitIllustration;
+}

@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useRef, useState } from "react";
-import { ArrowDownRight, ArrowUpRight, Download, Github, Linkedin, Mail, Code2 } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Download, Github, Linkedin, Mail, Code2, Cpu, Atom, Database, Workflow, Layers, GitBranch, Hexagon } from "lucide-react";
 import YourImg from "/assets/photo-cutout.webp";
 import { useInView, useReducedMotion } from "framer-motion";
 import CountUp from "../CountUp";
@@ -23,26 +23,27 @@ function HeroMetric({ target, duration, suffix, label, href, enabled }: {target:
   </Tag>;
 }
 
+const orbitIcons = [Code2, Cpu, Atom, Database, Workflow, Layers, GitBranch, Hexagon];
+
 function PortraitOrbit() {
   const ref = useRef<HTMLDivElement>(null);
   const visible = useInView(ref);
   const reduced = useReducedMotion();
-  const [paused, setPaused] = useState(false);
-  return <>
-    <div ref={ref} className="portrait-orbit" data-orbit-running={visible && !paused && !reduced} aria-hidden="true">
+  return (
+    <div ref={ref} className="portrait-orbit" data-orbit-running={visible && !reduced} aria-hidden="true">
       <div className="portrait-orbit-inner" />
       <div className="portrait-orbit-track">
-        <span className="orbit-chip orbit-chip-code"><span><Code2 size={16} /></span></span>
-        <span className="orbit-chip orbit-chip-ai"><span>AI</span></span>
-        <span className="orbit-chip orbit-chip-ts"><span>TS</span></span>
-        <span className="orbit-chip orbit-chip-py"><span>Py</span></span>
+        {orbitIcons.map((Icon, index) => {
+          const angle = (index * 45 + 22.5) * Math.PI / 180;
+          return <span key={index} className="orbit-chip" style={{left: `${50 + 50 * Math.cos(angle)}%`, top: `${50 + 50 * Math.sin(angle)}%`}}><span><Icon size={18} strokeWidth={1.7} /></span></span>;
+        })}
         <i className="orbit-dot orbit-dot-top" /><i className="orbit-dot orbit-dot-right" />
         <i className="orbit-dot orbit-dot-bottom" /><i className="orbit-dot orbit-dot-left" />
       </div>
       <div className="portrait-orbit-arc" />
+      <div className="portrait-orbit-satellite"><i/><i/><i/></div>
     </div>
-    {!reduced && <button className="portrait-orbit-control" type="button" aria-label={paused ? "Resume portrait orbit" : "Pause portrait orbit"} title={paused ? "Resume orbit" : "Pause orbit"} onClick={() => setPaused(value => !value)}>{paused ? "▶" : "Ⅱ"}</button>}
-  </>;
+  );
 }
 
 const Hero: React.FC = () => {
@@ -63,7 +64,7 @@ const Hero: React.FC = () => {
       <div className="hero-grid">
         <div className="hero-copy min-w-0">
           <p className="hero-overline hero-enter" style={{ animationDelay: ".06s" }}><span className="hero-availability-dot" aria-hidden="true" /> Open to Summer 2027 internships</p>
-          <h1 className="hero-name font-funnel" aria-label="Saurabh Raj Shekhar"><span className="hero-name-line" aria-hidden="true"><span>Saurabh Raj</span></span><span className="hero-name-line" aria-hidden="true"><span>Shekhar<span className="hero-period">.</span></span></span></h1>
+          <h1 className="hero-name font-funnel" aria-label="Saurabh Raj Shekhar"><span className="hero-name-line" aria-hidden="true"><span>Saurabh Raj</span></span><span className="hero-name-line" aria-hidden="true"><span>Shekhar</span></span></h1>
           <div className="hero-role hero-enter" style={{ animationDelay: ".22s" }}><TypewriterRoles /></div>
           <p className="hero-description">Computer Science and Data Science undergraduate at NSUT Delhi. Building applied AI systems, data-driven tools and full-stack products with a focus on reliability and usable experiences.</p>
 

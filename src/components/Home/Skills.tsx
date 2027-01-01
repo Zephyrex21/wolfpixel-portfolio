@@ -1,4 +1,4 @@
-import { memo, useState, type ReactNode, type CSSProperties } from "react";
+import { memo, useState, useEffect, useRef, type ReactNode, type CSSProperties } from "react";
 import { Atom, Code, Database, Server, Wind, GitBranch, Github, Cloud, Layers, Box, Sparkles, Zap, Bot, TrendingUp, Triangle, Leaf, Bird, ChartScatter, ChartNoAxesCombined, Workflow, Hexagon, Container, CircleGauge, TreeDeciduous } from "lucide-react";
 
 type Skill = {name: string; symbol: ReactNode; color: string};
@@ -22,17 +22,30 @@ const total = groups.reduce((sum,group)=>sum+group.items.length,0);
 
 function Skills() {
   const [pinned,setPinned] = useState<string|null>(null);
+  const atlasRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!atlasRef.current || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        (entry.target as HTMLElement).dataset.skillRevealed = "true";
+        observer.unobserve(entry.target);
+      }
+    }, {threshold: .2});
+    atlasRef.current.querySelectorAll(".skill-cluster").forEach(card => observer.observe(card));
+    return () => observer.disconnect();
+  }, []);
   return (
     <section id="skills" className="portfolio-shell work-section scroll-mt-24" aria-labelledby="skills-heading">
       <header className="portfolio-section-heading">
         <h2 id="skills-heading" className="font-funnel">Skills & <span>technologies.</span></h2>
         <p>{total} technologies across {groups.length} domains, used across my projects and engineering work.</p>
       </header>
-      <div className="skill-atlas" onKeyDown={event=>{if(event.key==="Escape") setPinned(null);}}>
+      <div ref={atlasRef} className="skill-atlas" onKeyDown={event=>{if(event.key==="Escape") setPinned(null);}}>
         {groups.map((group)=><article className="tech-category-card skill-cluster" key={group.label} data-skill-count={group.items.length} style={{"--skill-count":group.items.length} as CSSProperties}>
           <div className="skill-cluster-heading"><span aria-hidden="true">{group.icon}</span><h3>{group.label}</h3></div>
           <ul className="skill-symbols" aria-label={group.label}>
-            {group.items.map(item=><li className="tech-stack-item skill-symbol" key={item.name}>
+            {group.items.map((item,index)=><li className="tech-stack-item skill-symbol" key={item.name} style={{"--skill-index":index} as CSSProperties}>
               <button type="button" className="skill-token" aria-label={item.name} aria-pressed={pinned===item.name} onClick={()=>setPinned(prev=>prev===item.name?null:item.name)} onBlur={()=>setPinned(prev=>prev===item.name?null:prev)} style={{"--skill-accent":item.color} as CSSProperties}>
                 <span aria-hidden="true">{item.symbol}</span>
                 <span className="skill-tooltip" aria-hidden="true">{item.name}</span>
