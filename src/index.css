@@ -879,22 +879,22 @@ html.theme-circular-reveal::view-transition-new(root) { animation:theme-circle .
 @media(max-width:720px) { .portrait-orbit { height:69%; top:41%; } }
 
 /* A looping, illustrative terminal session. All background animation sleeps offscreen. */
-.terminal-window { position:relative; width:min(100%,320px); aspect-ratio:320/220; border:1px solid color-mix(in srgb,currentColor 28%,transparent); border-radius:14px; overflow:hidden; background:color-mix(in srgb,currentColor 2%,transparent); box-shadow:0 12px 24px #00000018; }
+.terminal-window { color:var(--t-bg); position:relative; width:min(100%,320px); aspect-ratio:320/220; border:1px solid color-mix(in srgb,currentColor 28%,transparent); border-radius:14px; overflow:hidden; background:color-mix(in srgb,currentColor 2%,transparent); box-shadow:0 12px 24px #00000018; }
 .terminal-chrome { height:17%; display:flex; align-items:center; gap:8px; padding:0 15px; background:linear-gradient(color-mix(in srgb,currentColor 10%,transparent),transparent); border-bottom:1px solid color-mix(in srgb,currentColor 15%,transparent); }
 .terminal-chrome i { width:9px; height:9px; background:currentColor; opacity:.3; border-radius:50%; }
 .terminal-status { margin-left:auto; width:7px; height:7px; border-radius:50%; background:#8eb7a1; animation:terminal-blink 2s ease-in-out infinite paused; }
 .terminal-session { padding:clamp(8px,1.25vw,17px); display:grid; gap:clamp(5px,.8vw,10px); font-family:monospace; font-size:clamp(.63rem,1.1vw,.82rem); line-height:1.4; }
-.terminal-line { display:flex; gap:10px; width:max-content; max-width:100%; white-space:nowrap; opacity:.82; animation-duration:9s; animation-iteration-count:infinite; animation-play-state:paused; }
-.terminal-prompt { opacity:.7; }
-.terminal-line[data-result="true"] .terminal-prompt { color:#9fcaac; opacity:1; }
+.terminal-line { display:flex; gap:10px; width:max-content; max-width:100%; white-space:nowrap; opacity:1; animation-duration:9s; animation-iteration-count:infinite; animation-play-state:paused; }
+.terminal-prompt { opacity:1; }
+.terminal-line[data-result="true"] .terminal-prompt { color:color-mix(in srgb,var(--t-bg) 80%,#44996c); opacity:1; }
 .terminal-line-1 { animation-name:terminal-line-one; }
 .terminal-line-2 { animation-name:terminal-line-two; }
 .terminal-line-3 { animation-name:terminal-line-three; }
 .terminal-line-4 { animation-name:terminal-line-four; }
-@keyframes terminal-line-one { 0% { clip-path:inset(0 100% 0 0); animation-timing-function:steps(15,end); } 16% { clip-path:inset(0); animation-timing-function:linear; } 91% { clip-path:inset(0); opacity:.82; } 100% { clip-path:inset(0); opacity:0; } }
-@keyframes terminal-line-two { 0%,20% { opacity:0; transform:translateY(3px); } 26%,91% { opacity:.82; transform:none; } 100% { opacity:0; } }
-@keyframes terminal-line-three { 0%,32% { clip-path:inset(0 100% 0 0); animation-timing-function:steps(21,end); } 52%,91% { clip-path:inset(0); opacity:.82; } 100% { clip-path:inset(0); opacity:0; } }
-@keyframes terminal-line-four { 0%,57% { opacity:0; transform:translateY(3px); } 64%,91% { opacity:.82; transform:none; } 100% { opacity:0; } }
+@keyframes terminal-line-one { 0% { clip-path:inset(0 100% 0 0); animation-timing-function:steps(15,end); } 16% { clip-path:inset(0); animation-timing-function:linear; } 91% { clip-path:inset(0); opacity:1; } 100% { clip-path:inset(0); opacity:0; } }
+@keyframes terminal-line-two { 0%,20% { opacity:0; transform:translateY(3px); } 26%,91% { opacity:1; transform:none; } 100% { opacity:0; } }
+@keyframes terminal-line-three { 0%,32% { clip-path:inset(0 100% 0 0); animation-timing-function:steps(21,end); } 52%,91% { clip-path:inset(0); opacity:1; } 100% { clip-path:inset(0); opacity:0; } }
+@keyframes terminal-line-four { 0%,57% { opacity:0; transform:translateY(3px); } 64%,91% { opacity:1; transform:none; } 100% { opacity:0; } }
 .terminal-cursor { width:8px; height:12px; background:currentColor; animation:terminal-blink 1s steps(2,end) infinite paused; }
 .terminal-drift { animation:terminal-drift 7s ease-in-out infinite paused; }
 .terminal-drift:nth-child(2) { animation-duration:9s; animation-direction:reverse; }
