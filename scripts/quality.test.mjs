@@ -6,7 +6,7 @@ import { flagshipProjects, moreProjects, showcasedProjectCount } from "../src/da
 import { projectTracks, projectEvidence } from "../src/data/caseStudies.ts";
 import { validationFor, projectValidation } from "../src/data/projectValidation.ts";
 import { projectAnchor, projectShareUrl, readProjectTrack, updateTrackUrl } from "../src/utils/projectLinks.ts";
-import { contributions, contributionCount, contributionGroups, mergedRepositoryCount } from "../src/data/contributions.ts";
+import { contributions, contributionCount, contributionGroups, mergedRepositoryCount, repositoryStars, featuredContributionGroups, isUpstreamPR } from "../src/data/contributions.ts";
 import { profile } from "../src/data/profile.ts";
 import contact, { isGmailAddress as isServerGmailAddress } from "../api/contact.ts";
 import { isGmailAddress } from "../src/utils/contactEmail.ts";
@@ -115,6 +115,17 @@ test("contribution explorer has unique sourced records and accurate grouped tota
     }
   }
 });
+test("open source highlights prioritize verified popular upstream repositories", () => {
+  const featured = featuredContributionGroups();
+  assert.deepEqual(featured.map(([repo]) => repo), ["pytorch/pytorch", "scipy/scipy", "sympy/sympy", "jupyter/notebook"]);
+  assert.deepEqual(featured.map(([, records]) => records.length), [1, 3, 3, 1]);
+  assert.ok(featured.flatMap(([, items]) => items).every(item => isUpstreamPR(item.status)));
+  for (const item of contributions) assert.ok(Number.isInteger(repositoryStars[item.repository]) && repositoryStars[item.repository] >= 0);
+  const groups = contributionGroups("all");
+  const firstDiscussionOnly = groups.findIndex(([, items]) => !items.some(item => isUpstreamPR(item.status)));
+  assert.ok(groups.slice(firstDiscussionOnly).every(([, items]) => !items.some(item => isUpstreamPR(item.status))));
+  assert.equal(contributions.filter(item => isUpstreamPR(item.status)).length, 24);
+});
 test("master resume is a real PDF copied unchanged into production", () => {
   const pdf = readFileSync("public/assets/resume.pdf");
   assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
@@ -221,3 +232,4 @@ test("honeypot and missing origin fail before sending", async () => {
   await contact({method:"POST",headers:{origin,host:new URL(origin).host},body:{website:"spam"}},trapped);
   assert.equal(trapped.code,400);
 });
+

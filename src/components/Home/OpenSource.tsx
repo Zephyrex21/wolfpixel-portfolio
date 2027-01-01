@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { ArrowUpRight, ChevronDown, GitMerge, GitPullRequest, GitPullRequestClosed, MessageSquare, GitFork } from "lucide-react";
+import { ArrowUpRight, ChevronDown, GitMerge, GitPullRequest, GitPullRequestClosed, MessageSquare, GitFork, Star } from "lucide-react";
 import {
-  contributionCount, contributionGroups, contributionReviewedAt, contributions,
+  contributionCount, contributionGroups, contributionReviewedAt, contributions, repositoryStars, featuredContributionGroups, isUpstreamPR,
   type ContributionFilter, type ContributionStatus, type Contribution,
 } from "../../data/contributions";
 import "./OpenSource.css";
@@ -21,6 +21,15 @@ const statusInfo = {
 const dateLabel = (date: string) => new Intl.DateTimeFormat("en-GB", {
   day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
 }).format(new Date(date + "T00:00:00Z"));
+
+const featuredNames: Readonly<Record<string, string>> = { "pytorch/pytorch": "PyTorch", "scipy/scipy": "SciPy", "sympy/sympy": "SymPy", "jupyter/notebook": "Jupyter Notebook" };
+const formatStars = new Intl.NumberFormat("en-US");
+function RepositoryStars({ repository }: { repository: string }) {
+  const stars = repositoryStars[repository];
+  return stars === undefined ? null : <span className="oss-stars" title={`GitHub stars as of ${dateLabel(contributionReviewedAt)}`}>
+    <Star size={14} aria-hidden="true" /> {formatStars.format(stars)} <span>stars</span>
+  </span>;
+}
 
 export default function OpenSource() {
   const [filter, setFilter] = useState<ContributionFilter>("all");
@@ -48,8 +57,9 @@ export default function OpenSource() {
     return () => {active=false; clearTimeout(timer); controller.abort();};
   }, []);
   const count = (status: ContributionFilter) => contributionCount(status, records);
-  const mergedRepos = new Set(records.filter(item => item.status === "merged").map(item => item.repository)).size;
   const groups = contributionGroups(filter, records);
+  const featured = featuredContributionGroups(records);
+  const upstreamCount = records.filter(item => isUpstreamPR(item.status)).length;
   return (
     <section id="contributions" className="portfolio-shell work-section oss-section scroll-mt-24" aria-labelledby="oss-heading">
       <div className="portfolio-section-heading">
@@ -58,9 +68,46 @@ export default function OpenSource() {
       </div>
       <div className="oss-overview">
         <div className="oss-stat"><GitMerge size={20} aria-hidden="true" /><strong>{count("merged")}</strong><span>Merged upstream PRs</span></div>
-        <div className="oss-stat"><GitFork size={20} aria-hidden="true" /><strong>{mergedRepos}</strong><span>Repositories with merges</span></div>
+        <div className="oss-stat"><GitFork size={20} aria-hidden="true" /><strong>{upstreamCount}</strong><span>Upstream PRs submitted</span></div>
         <div className="oss-stat"><GitPullRequest size={20} aria-hidden="true" /><strong>{count("open")}</strong><span>Open upstream PRs</span></div>
         <div className="oss-stat"><MessageSquare size={20} aria-hidden="true" /><strong>{count("discussion")}</strong><span>Issue discussions</span></div>
+      </div>
+      <div className="oss-spotlight">
+        <div className="oss-subheading">
+          <h3 className="font-funnel">Featured contributions</h3>
+          <p>Pull requests to the most-starred upstream projects in my contribution history.</p>
+        </div>
+        <div className="oss-featured-grid">
+          {featured.map(([repository, entries]) => (
+            <article className="oss-featured" key={repository} data-oss-featured={repository}>
+              <header>
+                <div>
+                  <a className="oss-featured-name font-funnel" href={`https://github.com/${repository}`} target="_blank" rel="noopener noreferrer">
+                    {featuredNames[repository] ?? repository.split("/")[1]} <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                  <div className="oss-featured-owner">{repository}</div>
+                </div>
+                <RepositoryStars repository={repository} />
+              </header>
+              <ul>
+                {entries.map(item => (
+                  <li key={item.url}>
+                    <div className="oss-featured-meta">
+                      <span className={`oss-badge oss-${item.status}`}>{statusInfo[item.status].label}</span>
+                      <span>#{item.number}</span>
+                    </div>
+                    <a className="oss-record-link" href={item.url} target="_blank" rel="noopener noreferrer">{item.title} <ArrowUpRight size={14} aria-hidden="true" /></a>
+                    <p>{item.summary}</p>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </div>
+      <div className="oss-subheading oss-archive-heading">
+        <h3 className="font-funnel">Contribution history</h3>
+        <p>Upstream PRs first, then issue discussions and related work. Repositories ranked by GitHub stars within each group.</p>
       </div>
       <div className="oss-toolbar">
         <div className="oss-filters" role="group" aria-label="Filter open source contributions">
@@ -84,6 +131,7 @@ export default function OpenSource() {
                 <ChevronDown className="oss-chevron" size={18} aria-hidden="true" />
               </span>
               <span className="oss-repo-statuses">
+                <RepositoryStars repository={repository} />
                 {(["merged", "open", "closed", "discussion", "related"] as const).map(status => {
                   const count = entries.filter(item => item.status === status).length;
                   const Icon = statusInfo[status].icon;
@@ -91,6 +139,7 @@ export default function OpenSource() {
                 })}
               </span>
             </summary>
+            <a className="oss-repository-link" href={`https://github.com/${repository}`} target="_blank" rel="noopener noreferrer">View upstream repository <ArrowUpRight size={14} aria-hidden="true" /></a>
             <ul className="oss-records">
               {entries.map(item => {
                 const Icon = statusInfo[item.status].icon;
@@ -109,7 +158,8 @@ export default function OpenSource() {
           </details>
         ))}
       </div>
-      <p className="oss-footnote">Verified snapshot: {dateLabel(contributionReviewedAt)}. {checked ? "Tracked open PR statuses refreshed from GitHub." : "Unverified live statuses retain the saved snapshot."} Scoping means interest or a proposed approach, not an assigned issue or submitted PR. Related work is not included in upstream merge totals.</p>
+      <p className="oss-footnote">GitHub stars and contribution snapshot: {dateLabel(contributionReviewedAt)}. Stars reflect repository popularity, not individual contributions. {checked ? "Tracked open PR statuses refreshed from GitHub." : "Unverified live statuses retain the saved snapshot."} Scoping means interest or a proposed approach, not an assigned issue or submitted PR. Related work is not included in upstream merge totals.</p>
     </section>
   );
 }
+

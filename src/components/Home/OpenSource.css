@@ -52,3 +52,26 @@
 @media(prefers-reduced-motion:reduce) { .oss-chevron { transition:none; } }
 
 .oss-closed { color:var(--t-muted); }
+
+
+.oss-spotlight { margin-top:clamp(26px,4vw,42px); }
+.oss-subheading h3 { font-size:clamp(1.34rem,2.6vw,2rem); font-weight:700; letter-spacing:-.035em; line-height:1.2; }
+.oss-subheading p { color:var(--t-muted); font-size:.88rem; line-height:1.5; margin-top:5px; }
+.oss-featured-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:16px; }
+.oss-featured { min-width:0; border:1px solid var(--t-border); border-radius:18px; background:var(--portfolio-raised); padding:clamp(16px,2.4vw,25px); }
+.oss-featured header { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-bottom:14px; border-bottom:1px solid var(--t-border); }
+.oss-featured-name { display:inline-flex; gap:7px; align-items:center; font-size:1.4rem; font-weight:700; letter-spacing:-.04em; }
+.oss-featured-name:hover { text-decoration:underline; text-underline-offset:4px; }
+.oss-featured-owner { color:var(--t-muted); font-size:.76rem; overflow-wrap:anywhere; }
+.oss-stars { display:inline-flex; align-items:center; gap:4px; font-size:.76rem; color:var(--t-muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.oss-stars svg { flex-shrink:0; color:var(--t-muted); }
+.oss-featured header .oss-stars { border:1px solid var(--t-border); padding:5px 8px; border-radius:8px; }
+.oss-featured ul { list-style:none; padding:0; margin:0; }
+.oss-featured li { padding:13px 0; border-bottom:1px solid var(--t-border); }
+.oss-featured li:last-child { border-bottom:0; padding-bottom:0; }
+.oss-featured-meta { display:flex; align-items:center; gap:7px; color:var(--t-muted); font-size:.74rem; margin-bottom:6px; }
+.oss-featured li p { color:var(--t-muted); font-size:.83rem; line-height:1.5; margin-top:5px; overflow-wrap:anywhere; }
+.oss-archive-heading { margin-top:clamp(26px,4vw,42px); }
+.oss-archive-heading + .oss-toolbar { margin-top:14px; }
+.oss-repository-link { display:flex; align-items:center; gap:5px; font-size:.81rem; color:var(--t-muted); text-decoration:underline; text-underline-offset:3px; padding:10px 18px; border-top:1px solid var(--t-border); min-height:44px; }
+@media(max-width:700px) { .oss-featured-grid { grid-template-columns:minmax(0,1fr); } .oss-repository-link { padding-inline:13px; } }
