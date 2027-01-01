@@ -132,6 +132,24 @@ try {
     assert.equal(await devops.locator("button").count(),5);
     const positions=await devops.locator("button").evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().top));
     assert.ok(Math.max(...positions)-Math.min(...positions)<2,"DevOps tools share one row");
+    const aiSkills=page.getByRole("list",{name:"AI & ML",exact:true});
+    assert.equal(await aiSkills.locator("button").count(),7);
+    const aiRows=await aiSkills.locator("button").evaluateAll(nodes=>{
+      const rows=[];
+      for (const el of nodes) {
+        const y=el.getBoundingClientRect().top;
+        const row=rows.find(r=>Math.abs(r.y-y)<2);
+        if(row) row.count++; else rows.push({y,count:1});
+      }
+      return rows.map(r=>r.count);
+    });
+    assert.deepEqual(aiRows,viewport.width>=1001?[7]: (aiRows.length===1?[7]:[4,3]),"AI & ML icons use one line or balanced 4+3");
+    const boxes=await page.locator(".skill-cluster").evaluateAll(nodes=>nodes.map(el=>({top:el.getBoundingClientRect().top,height:el.getBoundingClientRect().height})));
+    if(viewport.width>=1001){
+      assert.ok(Math.abs(boxes[3].top-boxes[4].top)<2 && Math.abs(boxes[4].top-boxes[5].top)<2);
+      assert.ok(Math.abs(boxes[3].height-boxes[4].height)<2 && Math.abs(boxes[4].height-boxes[5].height)<2);
+    }
+
     assert.equal(await page.locator(".capability-node-detail").count(),6);
     assert.equal(await page.locator(".tool-row").count(), 4);
     const toolRow=page.locator(".tool-row").first();
