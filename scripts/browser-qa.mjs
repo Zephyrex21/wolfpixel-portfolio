@@ -125,6 +125,11 @@ try {
     await page.locator("#cf-email").fill("qa@example.com");
     await page.locator("#cf-message").fill("Testing local fallback behavior only.");
     await page.getByRole("button", { name: "Send message" }).click();
+    assert.equal(await page.locator("#cf-email").getAttribute("aria-invalid"), "true");
+    await page.getByText("Use a valid @gmail.com address.").waitFor();
+    await page.locator("#cf-email").fill("qa.testing@gmail.com");
+    await page.locator("#cf-message").fill("Testing local fallback behavior only.");
+    await page.getByRole("button", { name: "Send message" }).click();
     await page.getByText("Direct delivery is unavailable.", { exact: false }).waitFor();
     assert.ok(await page.getByRole("link", { name: "Open email draft instead" }).isVisible());
     for (const section of await page.locator("main section").all()) await section.scrollIntoViewIfNeeded();

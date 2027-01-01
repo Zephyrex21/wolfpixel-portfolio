@@ -9,6 +9,7 @@ import { projectAnchor, projectShareUrl, readProjectTrack, updateTrackUrl } from
 import { contributions, contributionCount, contributionGroups, mergedRepositoryCount } from "../src/data/contributions.ts";
 import { profile } from "../src/data/profile.ts";
 import contact from "../api/contact.ts";
+import { isGmailAddress } from "../src/utils/contactEmail.ts";
 
 const origin = "https://wolfpixel-portfolio.vercel.app";
 test("project inventory, stable anchors, and unique repository links", () => {
@@ -137,57 +138,60 @@ test("contact rejects cross-site submissions", async () => {
   const res = mockResponse(); await contact({ method: "POST", headers: { origin: "https://external.example", host: "wolfpixel-portfolio.vercel.app" } }, res);
   assert.equal(res.code, 403);
 });
-test("contact validation, safe error and sanitized email rendering using mocked delivery", async () => {
-  const previous = { key: process.env.RESEND_API_KEY, to: process.env.CONTACT_TO_EMAIL };
-  const originalFetch = globalThis.fetch;
-  try {
-    process.env.RESEND_API_KEY = "test-placeholder";
-    process.env.CONTACT_TO_EMAIL = "test@example.com";
-    let calls = 0;
-    globalThis.fetch = async (_url, options) => {
-      calls++;
-      const body = JSON.parse(options.body);
-      assert.ok(body.html.includes("&lt;script&gt;"));
-      assert.ok(!body.html.includes("<script>"));
-      assert.equal(body.reply_to, "test@example.com");
-      return { ok: true };
-    };
-    const headers = { origin, host: new URL(origin).host };
-    for (const body of [{ name: "A", email: "invalid", message: "test" }, { name: "Name\nInjected", email: "test@example.com", message: "A valid message" }, { name: "Name", email: "x".repeat(255) + "@example.com", message: "A valid message" }]) {
-      const res = mockResponse(); await contact({ method: "POST", headers, body }, res); assert.equal(res.code, 400);
-    }
-    assert.equal(calls, 0);
-    const res = mockResponse();
-    await contact({ method: "POST", headers, body: { name: "Test User", email: "test@example.com", message: "<script>hello</script>" } }, res);
-    assert.equal(res.code, 200); assert.equal(calls, 1);
-    delete process.env.RESEND_API_KEY;
-    const unconfigured = mockResponse();
-    await contact({ method: "POST", headers, body: {} }, unconfigured);
-    assert.equal(unconfigured.code, 503);
-  } finally {
-    globalThis.fetch = originalFetch;
-    for (const [key, value] of [["RESEND_API_KEY", previous.key], ["CONTACT_TO_EMAIL", previous.to]]) {
-      if (value === undefined) delete process.env[key]; else process.env[key] = value;
-    }
-  }
+test("Gmail-only policy rejects other domains and malformed addresses", () => {
+  for (const address of ["qa.user@gmail.com", "QA.User+project@GMAIL.COM", "someone@gmail.com"]) assert.ok(isGmailAddress(address), address);
+  for (const address of ["qa@example.com", "x@mailinator.com", "x@googlemail.com", "x@gmail.com.evil.test", "a@@gmail.com", "a @gmail.com", "a..b@gmail.com", ".a@gmail.com", "a.@gmail.com", "a@gmail.com/evil", "", null, 123]) assert.equal(isGmailAddress(address), false, String(address));
 });
 
-test("canonical sender takes precedence over the legacy Vercel variable", async () => {
-  const keys = ["RESEND_API_KEY", "CONTACT_TO_EMAIL", "CONTACT_FROM_EMAIL", "CONTACT_FROM_EMAI"];
+test("contact sends a safe Brevo request, accepts Gmail only, handles provider and config failures", async () => {
+  const keys = ["BREVO_API_KEY", "CONTACT_TO_EMAIL", "CONTACT_FROM_EMAIL", "RESEND_API_KEY", "CONTACT_FROM_EMAI"];
   const prior = Object.fromEntries(keys.map(key => [key, process.env[key]]));
   const originalFetch = globalThis.fetch;
-  const senders = [];
+  const headers = { origin, host: new URL(origin).host };
+  const valid = { name: "Test User", email: "QA.User+project@GMAIL.COM", message: "<script>hello</script>" };
+  const call = async (body = valid) => { const res = mockResponse(); await contact({ method: "POST", headers, body }, res); return res; };
+  let calls = 0;
   try {
-    process.env.RESEND_API_KEY = "test-placeholder";
-    process.env.CONTACT_TO_EMAIL = "test@example.com";
+    process.env.BREVO_API_KEY = "test-placeholder";
+    process.env.CONTACT_TO_EMAIL = "recipient@example.com";
+    process.env.CONTACT_FROM_EMAIL = "sender@example.com";
+    process.env.RESEND_API_KEY = "legacy-unused";
     process.env.CONTACT_FROM_EMAI = "legacy@example.com";
+    globalThis.fetch = async (url, options) => {
+      calls++;
+      assert.equal(url, "https://api.brevo.com/v3/smtp/email");
+      assert.equal(options.headers["api-key"], "test-placeholder");
+      assert.equal(options.headers.Authorization, undefined);
+      assert.equal(options.method, "POST");
+      const body = JSON.parse(options.body);
+      assert.deepEqual(body.sender, { name: "WolfPixel · Portfolio", email: "sender@example.com" });
+      assert.deepEqual(body.to, [{ email: "recipient@example.com" }]);
+      assert.deepEqual(body.replyTo, { email: "qa.user+project@gmail.com" });
+      assert.ok(body.htmlContent.includes("&lt;script&gt;"));
+      assert.ok(!body.htmlContent.includes("<script>"));
+      assert.equal(body.tags[0], "wolfpixel-contact");
+      return { ok: true, status: 201, json: async () => ({ messageId: "mock-id" }) };
+    };
+    for (const email of ["invalid", "user@example.com", "user@temp-mail.org", "user@gmail.com.evil.test", "x".repeat(255) + "@gmail.com"]) {
+      const res = await call({ ...valid, email }); assert.equal(res.code, 400); assert.equal(res.body.error, "gmail-required");
+    }
+    assert.equal((await call({ ...valid, name: "Name\nInjected" })).code, 400);
+    assert.equal((await call({ ...valid, message: "short" })).code, 400);
+    assert.equal(calls, 0);
+    assert.equal((await call()).code, 200); assert.equal(calls, 1);
     delete process.env.CONTACT_FROM_EMAIL;
-    globalThis.fetch = async (_url, options) => { senders.push(JSON.parse(options.body).from); return {ok:true}; };
-    const req = {method:"POST", headers:{}, body:{name:"Test Example", email:"reply@example.com", message:"Test content only"}};
-    await contact(req, mockResponse());
-    process.env.CONTACT_FROM_EMAIL = "canonical@example.com";
-    await contact(req, mockResponse());
-    assert.deepEqual(senders, ["Portfolio Contact <legacy@example.com>", "Portfolio Contact <canonical@example.com>"]);
+    assert.equal((await call()).code, 503); // legacy sender cannot bypass
+    process.env.CONTACT_FROM_EMAIL = "sender@example.com";
+    delete process.env.BREVO_API_KEY;
+    assert.equal((await call()).code, 503); // no old-provider fallback
+    assert.equal(calls, 1);
+    process.env.BREVO_API_KEY = "test-placeholder";
+    globalThis.fetch = async () => ({ ok:false, status:401 });
+    assert.equal((await call()).code, 502);
+    globalThis.fetch = async () => ({ ok:true, status:201, json:async () => ({}) });
+    assert.equal((await call()).code, 502);
+    globalThis.fetch = async () => { throw new Error("mock timeout"); };
+    assert.equal((await call()).code, 500);
   } finally {
     globalThis.fetch = originalFetch;
     for (const key of keys) if (prior[key] === undefined) delete process.env[key]; else process.env[key] = prior[key];

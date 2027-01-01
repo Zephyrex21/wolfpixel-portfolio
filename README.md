@@ -6,7 +6,7 @@ A monochromatic, developer-focused portfolio for Saurabh Raj Shekhar, a Computer
 
 ## Stack
 
-React 18, TypeScript, Vite, Tailwind CSS 4, Framer Motion, GSAP, Lenis, Lucide and Vercel Functions. The contact endpoint uses Resend.
+React 18, TypeScript, Vite, Tailwind CSS 4, Framer Motion, GSAP, Lenis, Lucide and Vercel Functions. The contact endpoint uses the Brevo transactional email API.
 
 ## Local development
 
@@ -39,13 +39,18 @@ Persistent light/dark theme, responsive project cards, role filters, expandable 
 
 ## Contact API
 
-Set the following server-side Vercel environment variables using `.env.example` as a template:
+The public form accepts only addresses in the `@gmail.com` domain, on both the client and server. Format validation is not proof of mailbox ownership. Direct mail links remain outside the form's control.
 
-- `RESEND_API_KEY`
-- `CONTACT_TO_EMAIL`
-- `CONTACT_FROM_EMAIL` (verified sender domain for production delivery)
+1. In [Brevo](https://app.brevo.com/), register and verify a sender under Settings → Senders, Domains, IPs. Authenticate a domain you control if available. Brevo can rewrite free Gmail sender addresses to its own sending domain.
+2. Under Settings → SMTP & API → API Keys & MCP, generate a regular API key named `WolfPixel Contact`. Choose Restricted access, Transactional email: All (required for sending); leave unrelated resources at None.
+3. In Vercel → WolfPixel → Environment Variables add the following values for Production (and a separate Preview key if required):
+   - `BREVO_API_KEY`: Brevo key, Secret.
+   - `CONTACT_TO_EMAIL`: your receiving inbox.
+   - `CONTACT_FROM_EMAIL`: verified Brevo sender address.
+4. Redeploy or merge the branch after configuration is complete. Submit a contact form test from a Gmail address and check Brevo's Transactional logs and your inbox. Reply-To is the visitor's Gmail address.
+5. After successful delivery, remove the old Resend key and misspelled legacy sender variable from this project's Vercel settings; revoke the old provider key only if no other project uses it.
 
-Never put the Resend API key in client-side variables or commit it. Without configuration, the endpoint returns 503 and the UI offers direct email. Resend's shared test sender has delivery restrictions.
+The REST API key stays exclusively in the server function; no SMTP password or client-side key is needed. Unconfigured or failed delivery preserves the direct email fallback. See [Brevo API documentation](https://developers.brevo.com/reference/send-transac-email).
 
 ## Deployment
 
@@ -69,7 +74,7 @@ The contact form supports an email-draft fallback and validates input server-sid
 
 ### Performance and accessibility
 
-The production site self-hosts the Latin variable fonts with their OFL licenses, preloads the two primary fonts, and uses smaller responsive WebP derivatives for previews while preserving full-size screenshots for the lightbox. Scroll reveals retain transform-based motion without dimming text. The contact endpoint accepts the legacy misspelled sender variable only as a migration fallback; use the canonical name for new deployments.
+The production site self-hosts the Latin variable fonts with their OFL licenses, preloads the two primary fonts, and uses smaller responsive WebP derivatives for previews while preserving full-size screenshots for the lightbox. Scroll reveals retain transform-based motion without dimming text. The contact endpoint requires the canonical sender variable and never uses a legacy provider fallback.
 
 ### Project evidence and guided demonstrations
 
