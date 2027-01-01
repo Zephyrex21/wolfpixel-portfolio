@@ -704,3 +704,15 @@ html:has(.project-detail-dialog[open]) { overflow:hidden; scrollbar-gutter:stabl
   .architecture-arrow-vertical { display:block; }
 }
 @media(max-width:360px) { .architecture-nodes { grid-template-columns:1fr; } }
+
+/* Contact transition: the shell and its content travel at slightly different rates. */
+.contact-parallax-panel { transform-origin:top center; }
+.contact-parallax-content { transform-origin:top center; }
+
+/* CLI cards have a fully clickable detail surface, independent copy and repository controls. */
+.tool-row { transition:border-color .24s,box-shadow .24s,background-color .24s; cursor:pointer; }
+.tool-detail-trigger { position:absolute; inset:0; z-index:10; border-radius:inherit; cursor:pointer; }
+.tool-detail-trigger:focus-visible { outline:2px solid var(--color-background); outline-offset:-3px; }
+.tool-row:focus-within { border-color:color-mix(in srgb,var(--color-background) 70%,transparent); box-shadow:0 0 0 1px color-mix(in srgb,var(--color-background) 25%,transparent),0 0 18px color-mix(in srgb,var(--color-background) 13%,transparent); }
+@media(hover:hover) { .tool-row:hover { border-color:color-mix(in srgb,var(--color-background) 68%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--color-background) 22%,transparent),0 0 20px color-mix(in srgb,var(--color-background) 14%,transparent); } }
+@media(prefers-reduced-motion:reduce) { .tool-row { transition:none; } .contact-parallax-panel,.contact-parallax-content { transform:none!important; } }

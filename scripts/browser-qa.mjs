@@ -19,6 +19,8 @@ try {
     await page.goto(base);
     await page.locator("#contact").waitFor();
     assert.equal(await page.locator(".work-card").count(), 6);
+    assert.ok(await page.locator(".hero-stat [data-count-target]").evaluateAll(nodes=>nodes.every(el=>el.getAttribute("data-counting")==="false")));
+    assert.equal(await page.locator(".contact-parallax-panel").evaluate(el=>getComputedStyle(el).transform),"none","Reduced motion disables parallax");
     const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
     assert.ok(await noOverflow(), "Initial horizontal overflow at " + viewport.width);
     const echo = page.getByRole("button", { name: "Ask ECHO", exact: true });
@@ -157,6 +159,32 @@ try {
     await toolRow.hover();
     assert.equal(await toolRow.evaluate(el=>el.style.transform.includes("rotate")),false);
     assert.equal(await page.locator(".tool-spotlight").count(),0);
+    assert.notEqual(await toolRow.evaluate(el=>getComputedStyle(el).boxShadow),"none","Tool hover adds border glow");
+    const copy=toolRow.getByRole("button",{name:"Copy git clone command for context-engineering-toolkit"});
+    await copy.click();
+    await toolRow.getByText("Clone command copied",{exact:true}).waitFor({state:"attached"});
+    assert.equal(await page.locator("dialog[open]").count(),0,"Copy does not open tool details");
+    assert.equal(await toolRow.getByRole("link",{name:/View Repo/}).getAttribute("href"),"https://github.com/Zephyrex21/context-engineering-toolkit");
+    await toolRow.getByRole("button",{name:"Tool details: context-engineering-toolkit"}).click();
+    const toolDialog=page.getByRole("dialog",{name:"Context Intelligence Studio",exact:true});
+    await toolDialog.waitFor();
+    assert.equal(await toolDialog.getByRole("heading",{name:"Key capabilities"}).count(),1);
+    assert.equal(await toolDialog.getByRole("link",{name:"Documentation"}).count(),1);
+    const toolAxe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();
+    assert.deepEqual(toolAxe.violations.map(v=>v.id),[],"Tool dialog accessibility");
+    await page.keyboard.press("Escape");
+    await toolDialog.waitFor({state:"hidden"});
+    if(viewport.width>=960){
+      for(const [slug,title] of [["dev-tools-suite","SYNTRA"],["claude-leetcode-helper","Claude LeetCode Helper"],["cors-toolkit","AllowOrigin"]]){
+        await page.getByRole("button",{name:"Tool details: "+slug}).click();
+        const dialog=page.getByRole("dialog",{name:title,exact:true});
+        await dialog.waitFor();
+        assert.equal(await dialog.getByRole("heading",{name:"How to use"}).count(),1);
+        await page.keyboard.press("Escape");
+        await dialog.waitFor({state:"hidden"});
+      }
+    }
+
     await page.getByRole("button", { name: "Project details: AI Data Analyst Agent" }).click();
     const projectDialog = page.getByRole("dialog", { name: "AI Data Analyst Agent" , exact: true });
     await projectDialog.waitFor();

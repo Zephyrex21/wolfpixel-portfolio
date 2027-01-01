@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import React, { memo, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Download, Github, Linkedin, Mail, Code2 } from "lucide-react";
 import YourImg from "/assets/photo-cutout.webp";
 import CountUp from "../CountUp";
@@ -13,6 +13,17 @@ const socials = [
   { href: profile.codolio, icon: Code2, label: "Codolio" },
   { href: `mailto:${profile.email}`, icon: Mail, label: "Email" },
 ];
+
+function HeroMetric({ target, duration, suffix, label, href }: {target:number; duration:number; suffix?:string; label:string; href?:string}) {
+  const [hovered,setHovered] = useState(false);
+  const Tag = href ? "a" : "div";
+  return <Tag className="hero-stat" href={href} target={href ? "_blank" : undefined} rel={href ? "noopener noreferrer" : undefined}
+    onPointerEnter={event=>{if(event.pointerType==="mouse" || event.pointerType==="pen") setHovered(true);}}
+    onPointerLeave={()=>setHovered(false)} onPointerCancel={()=>setHovered(false)}>
+    <strong><CountUp target={target} suffix={suffix} duration={duration} trigger="hover" hovered={hovered} startRatio={0} /></strong>
+    <span>{label}{href && <> <ArrowUpRight size={12} aria-hidden="true" /></>}</span>
+  </Tag>;
+}
 
 const Hero: React.FC = () => {
   const { repoCount, isLive } = useGithubStats();
@@ -47,18 +58,9 @@ const Hero: React.FC = () => {
       </div>
 
       <div className="hero-stats hero-enter" style={{ animationDelay: ".48s" }} aria-label="Portfolio statistics">
-        <div className="hero-stat">
-          <strong><CountUp target={showcasedProjectCount} duration={.85} /></strong>
-          <span>Projects showcased</span>
-        </div>
-        <a className="hero-stat" href={profile.github} target="_blank" rel="noopener noreferrer">
-          <strong><CountUp target={repoCount} suffix={isLive ? "" : "+"} duration={1} /></strong>
-          <span>Public GitHub repos <ArrowUpRight size={12} aria-hidden="true" /></span>
-        </a>
-        <a className="hero-stat" href={profile.codolio} target="_blank" rel="noopener noreferrer">
-          <strong><CountUp target={profile.dsaSolved} suffix="+" duration={1.1} /></strong>
-          <span>DSA problems <ArrowUpRight size={12} aria-hidden="true" /></span>
-        </a>
+        <HeroMetric target={showcasedProjectCount} duration={.85} label="Projects showcased" />
+        <HeroMetric target={repoCount} suffix={isLive ? "" : "+"} duration={1} href={profile.github} label="Public GitHub repos" />
+        <HeroMetric target={profile.dsaSolved} suffix="+" duration={1.1} href={profile.codolio} label="DSA problems" />
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
-import { memo } from "react";
+import { memo, useRef } from "react";
 import { Mail, Linkedin, Github, Code2, ArrowUpRight } from "lucide-react";
 import React from "react";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { staggerContainer, fadeUp, hoverScale } from "../../utils/animations";
 import { useGithubStats } from "../../utils/useGithubStats";
 import { profile } from "../../data/profile";
@@ -14,6 +14,12 @@ import SplitText from "../SplitText";
 
 const Contact: React.FC = () => {
   const { repoCount } = useGithubStats();
+  const contactRef = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: contactRef, offset: ["start end", "start 35%"] });
+  const panelY = useTransform(scrollYProgress, [0,1], [42,0]);
+  const panelScale = useTransform(scrollYProgress, [0,1], [.97,1]);
+  const contentY = useTransform(scrollYProgress, [0,1], [28,0]);
 
   const socialLinks = [
     {
@@ -52,11 +58,12 @@ const Contact: React.FC = () => {
 
   return (
     <section
+      ref={contactRef}
       id="contact"
       className="scroll-mt-14 py-8 lg:py-16 sm:px-2 relative z-20"
     >
-      <div className="bg-foreground text-background rounded-2xl px-6 py-8 sm:py-10 sm:px-10 md:py-14">
-        <div className="mx-auto max-w-7xl">
+      <motion.div className="contact-parallax-panel bg-foreground text-background rounded-2xl px-6 py-8 sm:py-10 sm:px-10 md:py-14" style={reduced ? undefined : {y:panelY,scale:panelScale}}>
+        <motion.div className="contact-parallax-content mx-auto max-w-7xl" style={reduced ? undefined : {y:contentY}}>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-22 items-start opacity-100">
           {/* ================= LEFT — EDITORIAL ================= */}
           <motion.div
@@ -181,8 +188,8 @@ const Contact: React.FC = () => {
           </motion.p>
           <ContactForm />
         </motion.div>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </section>
   );
 };
