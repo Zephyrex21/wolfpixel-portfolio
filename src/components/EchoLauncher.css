@@ -1,0 +1,33 @@
+/* A compact, self-contained launcher; ECHO itself loads only after navigation. */
+.echo-launcher { position: fixed; inset-inline-end: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); z-index: 910; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; max-width: calc(100vw - 32px); }
+.echo-trigger { display:flex; align-items:center; gap:9px; padding:6px 12px 6px 6px; min-height:52px; color:var(--t-fg); background:var(--portfolio-raised); border:1px solid var(--t-border); border-radius:18px; box-shadow:0 8px 26px #0002; cursor:pointer; transition:transform .22s cubic-bezier(.22,1,.36,1), border-color .2s, box-shadow .2s; animation:echo-arrive .48s .65s cubic-bezier(.22,1,.36,1) both; }
+.echo-brand { position:relative; display:grid; place-items:center; width:38px; height:38px; flex:none; border-radius:12px; }
+.echo-brand img { position:relative; border-radius:11px; }
+.echo-brand::before { content:""; position:absolute; inset:0; border-radius:12px; border:1px solid #8b67f4; animation:echo-ring 1.35s 1.3s ease-out 3; pointer-events:none; }
+.echo-trigger-label { font-size:.88rem; font-weight:650; white-space:nowrap; animation:echo-label .6s .95s cubic-bezier(.22,1,.36,1) both; }
+.echo-chevron { color:var(--t-muted); transition:transform .2s; }
+.echo-launcher[data-open="true"] .echo-chevron { transform:rotate(180deg); }
+.echo-trigger:active { transform:scale(.97); }
+.echo-preview { order:-1; width:min(324px,calc(100vw - 32px)); max-height:calc(100dvh - 100px); overflow:auto; background:var(--portfolio-raised); color:var(--t-fg); border:1px solid var(--t-border); border-radius:20px; padding:17px; box-shadow:0 14px 48px #0003; animation:echo-preview-in .22s cubic-bezier(.22,1,.36,1) both; }
+.echo-preview-heading { display:flex; align-items:center; gap:11px; margin-bottom:12px; }
+.echo-preview-heading img { border-radius:12px; flex:none; }
+.echo-preview-heading > div { flex:1; min-width:0; }
+.echo-preview-heading strong { display:block; font-family:var(--font-funnel); font-size:1.15rem; font-weight:750; letter-spacing:-.04em; }
+.echo-preview-heading span { display:block; font-size:.77rem; color:var(--t-muted); }
+.echo-dismiss { display:grid; place-items:center; min-width:36px; min-height:36px; border-radius:9px; cursor:pointer; color:var(--t-muted); }
+.echo-dismiss:hover { background:var(--portfolio-surface); color:var(--t-fg); }
+.echo-preview > p { color:var(--t-muted); font-size:.9rem; line-height:1.5; margin:0 0 12px; }
+.echo-suggestions { display:grid; gap:6px; margin-bottom:14px; }
+.echo-suggestions span { padding:8px 10px; border:1px solid var(--t-border); border-radius:9px; color:var(--t-muted); font-size:.79rem; }
+.echo-open { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 13px; min-height:44px; border-radius:11px; color:var(--t-bg); background:var(--t-fg); font-weight:600; font-size:.9rem; }
+.echo-open svg { transition:transform .2s; }
+.echo-open:hover svg { transform:translate(2px,-2px); }
+@media (hover:hover) and (pointer:fine) {
+  .echo-trigger:hover { transform:translateY(-2px); border-color:color-mix(in srgb,var(--t-fg) 30%,transparent); box-shadow:0 11px 32px #0003; }
+}
+@media(max-width:600px) { .echo-launcher { inset-inline-end:max(16px,env(safe-area-inset-right)); bottom:max(16px,env(safe-area-inset-bottom)); } .echo-trigger { min-height:48px; padding:5px 10px 5px 5px; } .echo-brand,.echo-brand img { width:34px; height:34px; } .echo-dismiss { min-width:44px; min-height:44px; } }
+@keyframes echo-arrive { from { opacity:0; transform:translateY(10px) scale(.96); } to { opacity:1; transform:none; } }
+@keyframes echo-label { from { opacity:0; transform:translateX(5px); } to { opacity:1; transform:none; } }
+@keyframes echo-ring { from { transform:scale(1); opacity:.8; } to { transform:scale(1.55); opacity:0; } }
+@keyframes echo-preview-in { from { opacity:0; transform:translateY(7px) scale(.98); } to { opacity:1; transform:none; } }
+@media(prefers-reduced-motion:reduce) { .echo-launcher *, .echo-launcher *::before { transition:none!important; animation:none!important; } .echo-trigger:hover,.echo-trigger:active,.echo-open:hover svg { transform:none; } }

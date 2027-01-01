@@ -10,19 +10,17 @@ const BackToTop: React.FC = () => {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    let ticking = false;
+    let frame = 0;
     const update = () => {
       setVisible(window.scrollY > SHOW_AFTER_PX);
-      ticking = false;
+      frame = 0;
     };
     const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
+      if (!frame) frame = requestAnimationFrame(update);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    update();
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", onScroll); };
   }, []);
 
   const handleClick = () => {
@@ -49,7 +47,7 @@ const BackToTop: React.FC = () => {
           whileTap={{ scale: 0.92 }}
           onClick={handleClick}
           aria-label="Back to top"
-          className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[900] w-11 h-11 rounded-full bg-foreground text-background shadow-lg flex items-center justify-center cursor-pointer"
+          className="fixed portfolio-back-top z-[900] w-11 h-11 rounded-full bg-foreground text-background shadow-lg flex items-center justify-center cursor-pointer"
         >
           <ArrowUp size={18} />
         </motion.button>

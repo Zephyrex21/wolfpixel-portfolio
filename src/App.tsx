@@ -7,6 +7,9 @@ import { printConsoleEasterEgg } from "./utils/consoleEasterEgg";
 import CommandPalette from "./components/CommandPalette";
 import ScrollProgress from "./components/ScrollProgress";
 import BackToTop from "./components/BackToTop";
+import EchoLauncher from "./components/EchoLauncher";
+import { usePortfolioReveal } from "./utils/usePortfolioReveal";
+import "./portfolio-polish.css";
 
 // Lazy-loaded: a hidden Easter egg most visitors never trigger, so it
 // shouldn't cost anything in the main bundle for the ones who don't.
@@ -22,6 +25,7 @@ function getInitialTheme(): Theme {
 }
 
 function App() {
+  usePortfolioReveal();
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [sortRequested, setSortRequested] = useState(false);
   useEffect(() => {
@@ -139,6 +143,7 @@ function App() {
       {sortRequested && <Suspense fallback={null}><SortVisualizer /></Suspense>}
       <AppRoutes theme={theme} onToggleTheme={toggleTheme} />
       <BackToTop />
+      {window.location.pathname === "/" && <EchoLauncher />}
     </MotionConfig>
   );
 }
