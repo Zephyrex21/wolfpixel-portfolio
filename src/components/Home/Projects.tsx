@@ -1,5 +1,4 @@
 import { memo, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Github, Link2, Maximize2, X, ArrowDown, FileText } from "lucide-react";
 import { projectAnchor, projectShareUrl, readProjectTrack, updateTrackUrl } from "../../utils/projectLinks";
@@ -12,19 +11,6 @@ interface Preview {
   title: string;
   src: string;
 }
-interface HoverPreview { project: projectItem; left: number; top: number; width: number; placement: "above" | "below"; }
-
-function ProjectHoverPreview({ preview, theme, onError }: { preview: HoverPreview; theme: Theme; onError: () => void }) {
-  const src = preview.project.image?.[theme];
-  if (!src) return null;
-  return createPortal(
-    <div className="work-hover-preview" data-placement={preview.placement} aria-hidden="true" style={{left:preview.left,top:preview.top,width:preview.width}}>
-      <img src={src.endsWith(".webp") ? src.replace(".webp", "-640.webp") : src} alt="" decoding="async" onError={onError} />
-      <div>{preview.project.title}<Maximize2 size={13} /></div>
-    </div>, document.body,
-  );
-}
-
 type DetailSection = "Overview" | "Evidence" | "Demo";
 
 function ProjectDetails({ project, theme, evidence, validation, section, onPreview }: {
@@ -65,7 +51,7 @@ function ProjectDetails({ project, theme, evidence, validation, section, onPrevi
   return (
     <div className="project-detail-content">
       <div className="project-detail-overview">
-        {src && <button type="button" className="project-detail-preview" onClick={() => onPreview({title:project.title,src})} aria-label={`Enlarge ${project.title} screenshot`}><img src={src} alt={`${project.title} application screenshot`} /><span className="work-enlarge"><Maximize2 size={16} aria-hidden="true" /></span></button>}
+        {src && <button type="button" className="project-detail-preview" onClick={() => onPreview({title:project.title,src})} aria-label={`Enlarge ${project.title} screenshot`}><img src={src} decoding="async" alt={`${project.title} application screenshot`} /><span className="work-enlarge"><Maximize2 size={16} aria-hidden="true" /></span></button>}
         <div className="project-detail-intro">
           <p>{project.description}</p>
           <ul className="work-tech" aria-label="Technologies">{project.tech.map(t => <li key={t}>{t}</li>)}</ul>
@@ -89,37 +75,12 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
   const [track, setTrack] = useState<ProjectTrack>(() => readProjectTrack(window.location.search));
   const [shareMessage, setShareMessage] = useState("");
   const [sharedUrl, setSharedUrl] = useState("");
-  const [hoverPreview, setHoverPreview] = useState<HoverPreview | null>(null);
-  function showHoverPreview(project: projectItem, anchor: HTMLElement) {
-    if (!project.image?.[theme] || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const rect = anchor.getBoundingClientRect();
-    const width = Math.min(360, window.innerWidth - 24);
-    const height = (width - 14) * 10 / 16 + 42;
-    const left = Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12));
-    const above = rect.top - height - 10 >= 88;
-    const top = above ? rect.top - height - 10 : Math.max(88, Math.min(rect.bottom + 10, window.innerHeight - height - 12));
-    setHoverPreview({project, left, top, width, placement:above ? "above" : "below"});
-  }
-  useEffect(() => {
-    if (!hoverPreview) return;
-    const dismiss = () => setHoverPreview(null);
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") dismiss(); };
-    window.addEventListener("scroll", dismiss, {capture:true, passive:true});
-    window.addEventListener("resize", dismiss);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("scroll", dismiss, true);
-      window.removeEventListener("resize", dismiss);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [hoverPreview]);
   useEffect(() => {
     const sync = () => setTrack(readProjectTrack(window.location.search));
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
   }, []);
   function selectTrack(option: ProjectTrack) {
-    setHoverPreview(null);
     setTrack(option);
     setShareMessage("");
     setSharedUrl("");
@@ -150,7 +111,6 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
     return () => window.removeEventListener("hashchange", sync);
   }, [projects]);
   function openProject(project: projectItem) {
-    setHoverPreview(null);
     setDetailSection("Overview");
     setShareMessage("");
     setSelected(project);
@@ -191,8 +151,6 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
       <div className="work-grid">
         {visibleProjects.map((project, index) => (
           <motion.article key={project.codeLink} id={projectAnchor(project.codeLink)} className="work-card"
-            onPointerEnter={event => { if (event.pointerType === "mouse") showHoverPreview(project, event.currentTarget); }}
-            onPointerLeave={() => setHoverPreview(null)}
             initial={reduced ? false : { y: 16, opacity: 1 }}
             whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true, amount: .1 }}
             transition={{ duration: .65, delay: reduced ? 0 : (index % 3) * .06, ease: [.22, 1, .36, 1] }}>
@@ -203,12 +161,11 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
               </div>
               <p className="work-description">{project.description}</p>
               <ul className="work-tech work-card-tech" aria-label="Key technologies">{project.tech.slice(0,3).map(tech => <li key={tech}>{tech}</li>)}{project.tech.length > 3 && <li>+{project.tech.length - 3}</li>}</ul>
-              <button type="button" className="project-card-trigger" onClick={() => openProject(project)} onFocus={event => { if (event.currentTarget.matches(":focus-visible")) showHoverPreview(project, event.currentTarget.closest(".work-card") as HTMLElement); }} onBlur={() => setHoverPreview(null)} aria-label={`Project details: ${project.title}`}>Project details <ArrowUpRight size={16} aria-hidden="true" /></button>
+              <button type="button" className="project-card-trigger" onClick={() => openProject(project)} aria-label={`Project details: ${project.title}`}>Project details <ArrowUpRight size={16} aria-hidden="true" /></button>
             </div>
           </motion.article>
         ))}
       </div>
-      {hoverPreview && !selected && <ProjectHoverPreview preview={hoverPreview} theme={theme} onError={() => setHoverPreview(null)} />}
       <p className="work-proof-note">Evidence reviewed {evidenceReviewedOn}. All six live project destinations returned HTTP 200 during this review; this is a reachability check, not end-to-end product validation.</p>
       <ProjectDialog title={selected?.title ?? null} onClose={closeProject} expanded>
         {selected && <>
@@ -235,3 +192,4 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
   );
 }
 export default memo(Projects);
+

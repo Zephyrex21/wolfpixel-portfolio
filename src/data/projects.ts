@@ -114,7 +114,7 @@ export const flagshipProjects: projectItem[] = [
     ],
     "link": "https://relay-download-manager.vercel.app",
     "codeLink": "https://github.com/Zephyrex21/relay-download-manager",
-    "image": { "dark": "/screenshots/relay-active.png", "light": "/screenshots/relay-active.png" },
+    "image": { "dark": "/screenshots/relay-dark.png", "light": "/screenshots/relay-active.png" },
     "gradientFrom": "#272727",
     "gradientTo": "#111111",
     "status": "completed",
@@ -147,8 +147,8 @@ export const moreProjects: miniProjectItem[] = [
   {
     title: "GitHub Contribution Radar",
     description:
-      "AI-powered GitHub contribution discovery platform with OAuth login, a Gemini issue summarizer, and CSV export.",
-    stack: "React · TanStack Query · Gemini",
+      "GitHub issue discovery, skill-based scoring and contribution tracking with OAuth login.",
+    stack: "React · Node.js · MongoDB · GitHub OAuth",
     link: "https://github-contribution-radar.vercel.app",
     codeLink: "https://github.com/Zephyrex21/github-contribution-radar",
   },
@@ -172,14 +172,14 @@ export const moreProjects: miniProjectItem[] = [
     title: "Roséa",
     description:
       "Interactive luxury product film — a 240-frame scroll-scrubbed canvas hero driven entirely by GSAP ScrollTrigger.",
-    stack: "React · TypeScript · GSAP · MongoDB",
+    stack: "React · TypeScript · GSAP · Canvas",
     link: "https://rosea-product-landing.vercel.app",
     codeLink: "https://github.com/Zephyrex21/rosea-product-landing",
   },
   {
     title: "CSP Playground",
     description:
-      "Backtracking search visualizer for Sudoku, N-Queens, and graph coloring, animating every step of the search.",
+      "Interactive constraint-solving tools for Sudoku, N-Queens and timetabling.",
     stack: "HTML · JavaScript",
     link: "https://github.com/Zephyrex21/csp-playground",
     codeLink: "https://github.com/Zephyrex21/csp-playground",
@@ -196,3 +196,4 @@ export const moreProjects: miniProjectItem[] = [
 
 
 export const showcasedProjectCount = flagshipProjects.length + moreProjects.length;
+
