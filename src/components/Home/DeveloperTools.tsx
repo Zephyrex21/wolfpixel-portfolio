@@ -1,38 +1,10 @@
 import React, { useEffect, useRef, useState, memo } from "react";
 import { motion, useInView, useReducedMotion, Variants } from "framer-motion";
-import { Terminal, Github, Copy, Check } from "lucide-react";
-import { toolItem } from "../../utils/constants";
+import { Terminal, Github, Copy, Check, ArrowUpRight, BookOpen } from "lucide-react";
+import { developerTools, type DeveloperTool } from "../../data/developerTools";
+import ProjectDialog from "./ProjectDialog";
 import ToolkitIllustration from "./ToolkitIllustration";
 import SplitText from "../SplitText";
-
-/* ===================== Data ===================== */
-
-const tools: toolItem[] = [
-  {
-    name: "context-engineering-toolkit",
-    description:
-      "Context selection, compression, summarization and evaluation for LLM workflows; includes local embeddings, Docker, OpenAPI and automated tests.",
-    link: "https://github.com/Zephyrex21/context-engineering-toolkit",
-  },
-  {
-    name: "dev-tools-suite",
-    description:
-      "SYNTRA — 160 browser-based tools across 15 categories, including JSON, cryptography, image processing and developer workflows. No application backend.",
-    link: "https://github.com/Zephyrex21/dev-tools-suite",
-  },
-  {
-    name: "claude-leetcode-helper",
-    description:
-      "A Claude Code Skill that turns LeetCode problems into optimized, well-explained C++ solutions.",
-    link: "https://github.com/Zephyrex21/claude-leetcode-helper",
-  },
-  {
-    name: "cors-toolkit",
-    description:
-      "A focused debugging tool for diagnosing and fixing CORS errors during API development.",
-    link: "https://github.com/Zephyrex21/cors-toolkit",
-  },
-];
 
 /* ===================== Animations ===================== */
 
@@ -54,7 +26,7 @@ const stagger: Variants = {
 
 /* ===================== Tool Row ===================== */
 
-const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
+const ToolRow: React.FC<{ tool: DeveloperTool; onOpen: () => void }> = ({ tool, onOpen }) => {
   const rowRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(rowRef, { once: true, amount: 0.6 });
 
@@ -111,7 +83,8 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
         gap-5
       "
     >
-      <div className="relative">
+      <button type="button" className="tool-detail-trigger" aria-label={`Tool details: ${tool.name}`} aria-haspopup="dialog" onClick={onOpen} />
+      <div className="relative pointer-events-none">
         <div className="flex items-center gap-3">
           <Terminal size={14} className="shrink-0" />
           <span className="font-mono text-sm break-all relative">
@@ -124,7 +97,7 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
             onClick={handleCopy}
             aria-label={`Copy git clone command for ${tool.name}`}
             className="
-              shrink-0 p-1 rounded-md
+              relative z-20 pointer-events-auto shrink-0 p-1 rounded-md
               text-background/80 hover:text-background
               hover:bg-background/10
               transition-colors duration-200
@@ -142,13 +115,13 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
         </p>
       </div>
 
-      {/* CTA */}
+      {/* CTA remains an independent link. */}
       <a
         href={tool.link}
         target="_blank"
         rel="noopener noreferrer"
         className="
-          relative
+          relative z-20
           inline-flex items-center gap-2
           rounded-full
           border border-background/25
@@ -172,6 +145,7 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
 /* ===================== Component ===================== */
 
 const DeveloperTools: React.FC = () => {
+  const [selected,setSelected] = useState<DeveloperTool|null>(null);
   return (
     <section id="tools" className="scroll-mt-14 py-8 lg:py-16">
       <motion.div
@@ -229,8 +203,8 @@ const DeveloperTools: React.FC = () => {
 
                 {/* Right */}
                 <motion.div variants={stagger} className="space-y-4">
-                  {tools.map((tool) => (
-                    <ToolRow key={tool.name} tool={tool} />
+                  {developerTools.map((tool) => (
+                    <ToolRow key={tool.name} tool={tool} onOpen={()=>setSelected(tool)} />
                   ))}
                 </motion.div>
               </div>
@@ -238,8 +212,22 @@ const DeveloperTools: React.FC = () => {
           </motion.div>
         </motion.div>
       </motion.div>
+      <ProjectDialog title={selected?.title ?? null} onClose={()=>setSelected(null)}>
+        {selected && <><div className="project-detail-content" tabIndex={0} role="region" aria-label="Tool information">
+          <p>{selected.description}</p>
+          <ul className="work-tech" aria-label="Technologies">{selected.stack.map(tech=><li key={tech}>{tech}</li>)}</ul>
+          <h3>Key capabilities</h3><ul className="mini-feature-list">{selected.capabilities.map(item=><li key={item}>{item}</li>)}</ul>
+          <h3>How to use</h3><p>{selected.usage}</p>
+          <h3>Scope &amp; limitations</h3><p>{selected.limitation}</p>
+        </div><footer className="project-detail-actions">
+          {selected.live && <a href={selected.live} className="work-link work-link-primary" target="_blank" rel="noopener noreferrer">Open tool <ArrowUpRight size={15} aria-hidden="true" /></a>}
+          <a href={selected.link} className="work-link work-link-secondary" target="_blank" rel="noopener noreferrer"><Github size={15} aria-hidden="true"/> Source code</a>
+          <a href={selected.link+"#readme"} className="work-link work-link-secondary" target="_blank" rel="noopener noreferrer"><BookOpen size={15} aria-hidden="true"/> Documentation</a>
+        </footer></>}
+      </ProjectDialog>
     </section>
   );
 };
 
 export default memo(DeveloperTools);
+

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { flagshipProjects, moreProjects, showcasedProjectCount } from "../src/data/projects.ts";
+import { developerTools } from "../src/data/developerTools.ts";
 import { architectureFor } from "../src/data/projectArchitectures.ts";
 import { projectTracks, projectEvidence } from "../src/data/caseStudies.ts";
 import { validationFor, projectValidation } from "../src/data/projectValidation.ts";
@@ -21,6 +22,15 @@ test("project inventory, stable anchors, and unique repository links", () => {
   for (const project of all) {
     assert.equal(new URL(project.link).protocol, "https:");
     assert.equal(new URL(project.codeLink).hostname, "github.com");
+  }
+});
+test("each developer tool has repository-backed details and unique actions",()=>{
+  assert.equal(developerTools.length,4);
+  assert.equal(new Set(developerTools.map(tool=>tool.name)).size,4);
+  for(const tool of developerTools){
+    assert.equal(tool.link,"https://github.com/Zephyrex21/"+tool.name);
+    assert.ok(tool.title && tool.capabilities.length>=3 && tool.stack.length>=3 && tool.usage && tool.limitation);
+    if(tool.live) assert.equal(new URL(tool.live).protocol,"https:");
   }
 });
 test("every flagship has both preview files and an evidence case", () => {
