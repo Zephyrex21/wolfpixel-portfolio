@@ -169,12 +169,12 @@ export const moreProjects: miniProjectItem[] = [
     codeLink: "https://github.com/Zephyrex21/cfg-studio",
   },
   {
-    title: "Roséa",
+    title: "Frost Bloom",
     description:
-      "Interactive luxury product film — a 240-frame scroll-scrubbed canvas hero driven entirely by GSAP ScrollTrigger.",
-    stack: "React · TypeScript · GSAP · Canvas",
-    link: "https://rosea-product-landing.vercel.app",
-    codeLink: "https://github.com/Zephyrex21/rosea-product-landing",
+      "Interactive procedural winter world with real-time GPU rendering, crystal ray tracing, aurora and responsive environmental effects.",
+    stack: "WebGL2 · GLSL · JavaScript · Python · OpenGL 4.3",
+    link: "https://frost-bloom-tau.vercel.app",
+    codeLink: "https://github.com/Zephyrex21/frost-bloom",
   },
   {
     title: "CSP Playground",
@@ -185,12 +185,12 @@ export const moreProjects: miniProjectItem[] = [
     codeLink: "https://github.com/Zephyrex21/csp-playground",
   },
   {
-    title: "Smart City Fuzzy Platform",
+    title: "Vision Interpretability Studio",
     description:
-      "Compares Mamdani, Sugeno, and Tsukamoto fuzzy inference models side-by-side across six Smart City applications.",
-    stack: "FastAPI · React · Recharts",
-    link: "https://smart-city-fuzzy-platform.vercel.app",
-    codeLink: "https://github.com/Zephyrex21/smart-city-fuzzy-platform",
+      "Browser-native computer vision research workbench with live model explanations, feature exploration and reliability experiments.",
+    stack: "React · TypeScript · ONNX Runtime Web · TensorFlow.js · PyTorch",
+    link: "https://vision-interpretability-studio.vercel.app",
+    codeLink: "https://github.com/Zephyrex21/vision-interpretability-studio",
   },
 ];
 

@@ -219,6 +219,10 @@ try {
     await relayDialog.waitFor({state:"hidden"});
     assert.equal(await page.locator(".collection-panel").count(),3);
     assert.equal(await page.locator(".collection-project").count(),9);
+    assert.equal(await page.getByRole("button",{name:"Project details: Vision Interpretability Studio"}).count(),1);
+    assert.equal(await page.getByRole("button",{name:"Project details: Smart City Fuzzy Platform"}).count(),0);
+    assert.equal(await page.getByRole("button",{name:"Project details: Frost Bloom"}).count(),1);
+    assert.equal(await page.getByRole("button",{name:"Project details: Roséa"}).count(),0);
     await page.getByRole("button", {name:"Project details: Urban Heat Mitigation"}).click();
     const miniDialog=page.getByRole("dialog", {name:"Urban Heat Mitigation", exact:true});
     await miniDialog.waitFor();
