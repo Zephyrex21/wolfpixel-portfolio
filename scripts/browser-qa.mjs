@@ -152,6 +152,7 @@ try {
     await page.keyboard.press("Escape");
     await miniDialog.waitFor({state:"hidden"});
     await page.getByRole("button", { name: "Open command palette" }).click();
+    await page.waitForFunction(() => document.querySelector("[data-dialog-active]")?.contains(document.querySelector("[aria-label=\"Search commands\"]")));
     await page.getByRole("combobox", { name: "Search commands" }).focus();
     await page.keyboard.press("Shift+Tab");
     assert.equal(await page.evaluate(() => document.activeElement.getAttribute("aria-label")), "Close command palette");
