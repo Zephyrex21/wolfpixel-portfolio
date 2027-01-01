@@ -177,12 +177,12 @@ export const moreProjects: miniProjectItem[] = [
     codeLink: "https://github.com/Zephyrex21/frost-bloom",
   },
   {
-    title: "CSP Playground",
+    title: "RouteLab",
     description:
-      "Interactive constraint-solving tools for Sudoku, N-Queens and timetabling.",
-    stack: "HTML · JavaScript",
-    link: "https://github.com/Zephyrex21/csp-playground",
-    codeLink: "https://github.com/Zephyrex21/csp-playground",
+      "Interactive network routing simulator with topology editing, Distance Vector and Link State algorithms, packet forwarding and network failure experiments.",
+    stack: "React · JavaScript · Vite · Bellman-Ford · Dijkstra",
+    link: "https://routelab-network-routing-simulator.vercel.app/",
+    codeLink: "https://github.com/Zephyrex21/routelab-network-routing-simulator",
   },
   {
     title: "Vision Interpretability Studio",

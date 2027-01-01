@@ -225,11 +225,15 @@ try {
     assert.equal(await page.getByRole("button",{name:"Project details: Roséa"}).count(),0);
     assert.equal(await page.getByRole("button",{name:"Project details: SYNTRA"}).count(),1);
     assert.equal(await page.getByRole("button",{name:"Project details: Mind Forge"}).count(),0);
+    assert.equal(await page.getByRole("button",{name:"Project details: RouteLab"}).count(),1);
+    assert.equal(await page.getByRole("button",{name:"Project details: CSP Playground"}).count(),0);
+    assert.equal(await page.getByRole("button",{name:"Project details: CFG Studio"}).count(),1);
     if(viewport.width>=960){
       for(const [title,slug,live] of [
         ["Vision Interpretability Studio","vision-interpretability-studio","https://vision-interpretability-studio.vercel.app"],
         ["Frost Bloom","frost-bloom","https://frost-bloom-tau.vercel.app"],
-        ["SYNTRA","dev-tools-suite","https://dev-tools-suite-xi.vercel.app/"]
+        ["SYNTRA","dev-tools-suite","https://dev-tools-suite-xi.vercel.app/"],
+        ["RouteLab","routelab-network-routing-simulator","https://routelab-network-routing-simulator.vercel.app/"]
       ]){
         await page.getByRole("button",{name:"Project details: "+title}).click();
         const detail=page.getByRole("dialog",{name:title,exact:true});
