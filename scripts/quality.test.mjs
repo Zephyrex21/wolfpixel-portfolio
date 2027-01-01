@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { flagshipProjects, moreProjects, showcasedProjectCount } from "../src/data/projects.ts";
+import { miniProjectDetails, projectCollections } from "../src/data/moreProjectDetails.ts";
 import { developerTools } from "../src/data/developerTools.ts";
 import { architectureFor } from "../src/data/projectArchitectures.ts";
 import { projectTracks, projectEvidence } from "../src/data/caseStudies.ts";
@@ -23,6 +24,13 @@ test("project inventory, stable anchors, and unique repository links", () => {
     assert.equal(new URL(project.link).protocol, "https:");
     assert.equal(new URL(project.codeLink).hostname, "github.com");
   }
+});
+test("all secondary projects appear exactly once with complete popup contents",()=>{
+  const ids = projectCollections.flatMap(group=>group.ids);
+  assert.equal(moreProjects.length,13);
+  assert.equal(new Set(ids).size,13);
+  assert.deepEqual([...ids].sort(),moreProjects.map(project=>project.codeLink.split("/").at(-1)).sort());
+  assert.ok(ids.every(id=>miniProjectDetails[id]?.features.length>=3 && miniProjectDetails[id].flow.length>=3 && miniProjectDetails[id].limitation));
 });
 test("each developer tool has repository-backed details and unique actions",()=>{
   assert.equal(developerTools.length,4);

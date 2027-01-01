@@ -1,11 +1,11 @@
 import { memo, useEffect, useState, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Github, FlaskConical, Layers, Workflow, ArrowRight, BookOpen } from "lucide-react";
+import { ArrowUpRight, Github, FlaskConical, Layers, Workflow, ArrowRight, BookOpen, Sparkles } from "lucide-react";
 import type { miniProjectItem } from "../../utils/constants";
 import { projectAnchor } from "../../utils/projectLinks";
 import ProjectDialog from "./ProjectDialog";
 import { miniProjectDetails, projectCollections } from "../../data/moreProjectDetails";
-const collectionIcons = [FlaskConical, Layers, Workflow];
+const collectionIcons = [Sparkles, FlaskConical, Layers, Workflow];
 const slug = (project: miniProjectItem) => project.codeLink.split("/").pop()!;
 
 function MoreProjects({ projects }: { projects: miniProjectItem[] }) {
@@ -30,12 +30,12 @@ function MoreProjects({ projects }: { projects: miniProjectItem[] }) {
     <section className="portfolio-shell more-projects-section" aria-labelledby="more-projects-heading">
       <motion.div className="portfolio-section-heading" {...reveal}>
         <h2 id="more-projects-heading" className="font-funnel">Also <span>built.</span></h2>
-        <p>Research, visualizations, experiments and additional software projects.</p>
+        <p>{projects.length} additional projects across research, software and interactive experiences.</p>
       </motion.div>
       <div className="project-collection">
         {projectCollections.map((group, i) => {
           const Icon = collectionIcons[i];
-          return <motion.article className="collection-panel" key={group.title} {...reveal}>
+          return <motion.article className={`collection-panel ${i === 0 ? "collection-highlight" : i === 1 ? "collection-research" : ""}`} key={group.title} {...reveal}>
             <header><span className="collection-icon"><Icon size={21} aria-hidden="true" /></span><div><h3>{group.title}</h3><p>{group.caption}</p></div><span className="collection-total">{group.ids.length}</span></header>
             <div className="collection-items">{group.ids.map(id => {
               const project = projects.find(p => slug(p) === id);

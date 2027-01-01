@@ -192,6 +192,34 @@ export const moreProjects: miniProjectItem[] = [
     link: "https://vision-interpretability-studio.vercel.app",
     codeLink: "https://github.com/Zephyrex21/vision-interpretability-studio",
   },
+  {
+    title: "Mind Forge",
+    description: "AI-assisted wellness journaling, mood tracking, guided conversations and daily check-ins.",
+    stack: "React · Node.js · MongoDB · Gemini",
+    link: "https://mind-forge-iota-ashy.vercel.app",
+    codeLink: "https://github.com/Zephyrex21/mind-forge",
+  },
+  {
+    title: "Roséa",
+    description: "Interactive luxury product film — a 240-frame scroll-scrubbed canvas hero driven entirely by GSAP ScrollTrigger.",
+    stack: "React · TypeScript · GSAP · Canvas",
+    link: "https://rosea-product-landing.vercel.app",
+    codeLink: "https://github.com/Zephyrex21/rosea-product-landing",
+  },
+  {
+    title: "CSP Playground",
+    description: "Interactive constraint-solving tools for Sudoku, N-Queens and timetabling.",
+    stack: "HTML · JavaScript",
+    link: "https://github.com/Zephyrex21/csp-playground",
+    codeLink: "https://github.com/Zephyrex21/csp-playground",
+  },
+  {
+    title: "Smart City Fuzzy Platform",
+    description: "Compares Mamdani, Sugeno, and Tsukamoto fuzzy inference models side-by-side across six Smart City applications.",
+    stack: "FastAPI · React · Recharts",
+    link: "https://smart-city-fuzzy-platform.vercel.app",
+    codeLink: "https://github.com/Zephyrex21/smart-city-fuzzy-platform",
+  },
 ];
 
 

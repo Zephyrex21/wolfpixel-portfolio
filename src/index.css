@@ -587,17 +587,19 @@ html:has(.project-detail-dialog[open]) { overflow:hidden; scrollbar-gutter:stabl
 /* Project collection: asymmetric editorial catalog, shared separators. */
 .project-collection { display:grid; grid-template-columns:minmax(0,4fr) minmax(0,6fr); gap:12px; }
 .collection-panel { min-width:0; border:1px solid var(--t-border); border-radius:18px; background:var(--portfolio-raised); padding:17px; display:flex; flex-direction:column; }
-.collection-panel:first-child { grid-row:span 2; justify-content:space-between; }
+.collection-panel.collection-research { grid-row:span 2; justify-content:space-between; }
+.collection-highlight { grid-column:1/-1; }
+.collection-highlight .collection-items { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .collection-panel header { display:flex; align-items:center; gap:10px; padding-bottom:12px; min-width:0; }
 .collection-panel header h3 { font-size:1.06rem; font-weight:700; line-height:1.3; }
 .collection-panel header p { color:var(--t-muted); font-size:.75rem; }
 .collection-icon { display:grid; place-items:center; width:38px; height:38px; border-radius:12px; background:var(--portfolio-surface); border:1px solid var(--t-border); flex-shrink:0; }
 .collection-total { margin-left:auto; font-variant-numeric:tabular-nums; color:var(--t-muted); font-size:.8rem; }
 .collection-items { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:1px solid var(--t-border); }
-.collection-panel:first-child .collection-items { grid-template-columns:minmax(0,1fr); flex:1; }
+.collection-panel.collection-research .collection-items { grid-template-columns:minmax(0,1fr); flex:1; }
 .collection-project { display:flex; align-items:center; justify-content:space-between; text-align:left; min-width:0; gap:8px; min-height:66px; padding:11px; transition:background .18s; }
-.collection-panel:not(:first-child) .collection-project + .collection-project { border-left:1px solid var(--t-border); }
-.collection-panel:first-child .collection-project + .collection-project { border-top:1px solid var(--t-border); }
+.collection-panel:not(.collection-research) .collection-project + .collection-project { border-left:1px solid var(--t-border); }
+.collection-panel.collection-research .collection-project + .collection-project { border-top:1px solid var(--t-border); }
 .collection-project:hover,.collection-project:focus-visible { background:var(--portfolio-surface); }
 .collection-project strong { display:block; font-size:.93rem; line-height:1.2; font-weight:650; overflow-wrap:anywhere; }
 .collection-project small { color:var(--t-muted); font-size:.73rem; display:block; margin-top:4px; }
@@ -638,18 +640,24 @@ html:has(.project-detail-dialog[open]) { overflow:hidden; scrollbar-gutter:stabl
 @media(max-width:1000px) { .skill-atlas .skill-cluster,.skill-atlas .skill-cluster:nth-child(n) { grid-column:span 12; } }
 @media(max-width:900px) {
   .project-collection { grid-template-columns:minmax(0,1fr); }
-  .collection-panel:first-child { grid-row:auto; }
-  .collection-panel:first-child .collection-items { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .collection-panel:first-child .collection-project + .collection-project { border-top:0;border-left:1px solid var(--t-border); }
+  .collection-panel.collection-research { grid-row:auto; }
+  .collection-panel.collection-research .collection-items { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .collection-panel.collection-research .collection-project + .collection-project { border-top:0;border-left:1px solid var(--t-border); }
   .capability-rail { grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:20px; }
   .capability-rail::before { display:none; }
+}
+@media (min-width:561px) and (max-width:720px) {
+  .collection-highlight .collection-items { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .collection-highlight .collection-project:nth-child(3) { border-left:0; }
+  .collection-highlight .collection-project:nth-child(n+3) { border-top:1px solid var(--t-border); }
 }
 @media(max-width:560px) {
   .skill-atlas .skill-cluster,.skill-atlas .skill-cluster:nth-child(n) { grid-column:span 24; }
   .skill-atlas .skill-cluster { padding:12px; gap:9px; }
   .collection-panel { padding:12px; }
-  .collection-panel .collection-items,.collection-panel:first-child .collection-items { grid-template-columns:minmax(0,1fr); }
-  .collection-panel .collection-project + .collection-project,.collection-panel:first-child .collection-project + .collection-project { border-left:0;border-top:1px solid var(--t-border); }
+  .collection-highlight .collection-items { grid-template-columns:minmax(0,1fr); }
+  .collection-panel .collection-items,.collection-panel.collection-research .collection-items { grid-template-columns:minmax(0,1fr); }
+  .collection-panel .collection-project + .collection-project,.collection-panel.collection-research .collection-project + .collection-project { border-left:0;border-top:1px solid var(--t-border); }
   .collection-project { min-height:48px; }
   .capability-node-title { font-size:.8rem; }
   .capability-node-icon { width:50px;height:50px; }

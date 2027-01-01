@@ -217,17 +217,18 @@ try {
     await page.waitForFunction(() => document.querySelector(".project-detail-dialog[open] .project-detail-preview img")?.naturalWidth > 0);
     await relayDialog.getByRole("button",{name:"Close project details"}).click();
     await relayDialog.waitFor({state:"hidden"});
-    assert.equal(await page.locator(".collection-panel").count(),3);
-    assert.equal(await page.locator(".collection-project").count(),9);
+    assert.equal(await page.locator(".collection-panel").count(),4);
+    assert.equal(await page.locator(".collection-project").count(),13);
     assert.equal(await page.getByRole("button",{name:"Project details: Vision Interpretability Studio"}).count(),1);
-    assert.equal(await page.getByRole("button",{name:"Project details: Smart City Fuzzy Platform"}).count(),0);
+    assert.equal(await page.getByRole("button",{name:"Project details: Smart City Fuzzy Platform"}).count(),1);
     assert.equal(await page.getByRole("button",{name:"Project details: Frost Bloom"}).count(),1);
-    assert.equal(await page.getByRole("button",{name:"Project details: Roséa"}).count(),0);
+    assert.equal(await page.getByRole("button",{name:"Project details: Roséa"}).count(),1);
     assert.equal(await page.getByRole("button",{name:"Project details: SYNTRA"}).count(),1);
-    assert.equal(await page.getByRole("button",{name:"Project details: Mind Forge"}).count(),0);
+    assert.equal(await page.getByRole("button",{name:"Project details: Mind Forge"}).count(),1);
     assert.equal(await page.getByRole("button",{name:"Project details: RouteLab"}).count(),1);
-    assert.equal(await page.getByRole("button",{name:"Project details: CSP Playground"}).count(),0);
+    assert.equal(await page.getByRole("button",{name:"Project details: CSP Playground"}).count(),1);
     assert.equal(await page.getByRole("button",{name:"Project details: CFG Studio"}).count(),1);
+    assert.deepEqual(await page.locator(".collection-highlight .collection-project strong").allTextContents(),["Vision Interpretability Studio","SYNTRA","Frost Bloom","RouteLab"]);
     if(viewport.width>=960){
       for(const [title,slug,live] of [
         ["Vision Interpretability Studio","vision-interpretability-studio","https://vision-interpretability-studio.vercel.app"],
