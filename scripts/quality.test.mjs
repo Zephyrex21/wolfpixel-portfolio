@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { flagshipProjects, moreProjects, showcasedProjectCount } from "../src/data/projects.ts";
+import { architectureFor } from "../src/data/projectArchitectures.ts";
 import { projectTracks, projectEvidence } from "../src/data/caseStudies.ts";
 import { validationFor, projectValidation } from "../src/data/projectValidation.ts";
 import { projectAnchor, projectShareUrl, readProjectTrack, updateTrackUrl } from "../src/utils/projectLinks.ts";
@@ -29,6 +30,10 @@ test("every flagship has both preview files and an evidence case", () => {
     const evidence = projectEvidence(project.codeLink);
     assert.ok(evidence);
     assert.ok(evidence.architecture.length >= 3 && evidence.links.length > 0);
+    const diagram = architectureFor(project.codeLink);
+    assert.ok(diagram && diagram.layers.length === 4 && diagram.note && diagram.source.startsWith(project.codeLink));
+    assert.ok(diagram.layers.every(layer=>layer.nodes.length>=2 && layer.nodes.every(node=>node.title && node.detail)));
+    assert.ok(diagram.layers.slice(0,-1).every(layer=>layer.next));
     assert.ok(evidence.qualifier && evidence.tradeOff);
   }
 });
@@ -232,4 +237,5 @@ test("honeypot and missing origin fail before sending", async () => {
   await contact({method:"POST",headers:{origin,host:new URL(origin).host},body:{website:"spam"}},trapped);
   assert.equal(trapped.code,400);
 });
+
 

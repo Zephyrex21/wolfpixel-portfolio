@@ -6,6 +6,7 @@ import {
 } from "../../data/contributions";
 import { acquireScrollLock, releaseScrollLock } from "../../utils/scrollLock";
 import "./OpenSource.css";
+import CountUp from "../CountUp";
 
 const filters: { id: ContributionFilter; label: string }[] = [
   { id: "all", label: "All activity" }, { id: "merged", label: "Merged PRs" },
@@ -33,36 +34,8 @@ function RepositoryStars({ repository }: { repository: string }) {
 }
 
 function ContributionStat({ value, label, icon: Icon }: { value: number; label: string; icon: typeof GitMerge }) {
-  const [display, setDisplay] = useState(value);
-  const [counting, setCounting] = useState(false);
-  const frame = useRef(0);
-  useEffect(() => {
-    cancelAnimationFrame(frame.current);
-    setDisplay(value);
-    setCounting(false);
-    return () => cancelAnimationFrame(frame.current);
-  }, [value]);
-  function stop() {
-    cancelAnimationFrame(frame.current);
-    setDisplay(value);
-    setCounting(false);
-  }
-  function start() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || value === 0) return;
-    cancelAnimationFrame(frame.current);
-    setDisplay(0);
-    setCounting(true);
-    const startTime = performance.now();
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - startTime) / 620);
-      setDisplay(Math.round(value * (1 - Math.pow(1 - progress, 3))));
-      if (progress < 1) frame.current = requestAnimationFrame(tick);
-      else setCounting(false);
-    };
-    frame.current = requestAnimationFrame(tick);
-  }
-  return <div className="oss-stat" data-counting={counting} onPointerEnter={event => { if (event.pointerType === "mouse") start(); }} onPointerLeave={stop}>
-    <Icon size={20} aria-hidden="true" /><strong aria-hidden="true">{display}</strong><span className="sr-only">{value}</span><span>{label}</span>
+  return <div className="oss-stat">
+    <Icon size={20} aria-hidden="true" /><strong><CountUp target={value} duration={.95} startRatio={0} /></strong><span>{label}</span>
   </div>;
 }
 

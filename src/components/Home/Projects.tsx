@@ -6,6 +6,8 @@ import type { projectItem, Theme } from "../../utils/constants";
 import { projectTracks, projectEvidence, type ProjectTrack, type CaseStudy } from "../../data/caseStudies";
 import { evidenceReviewedOn, validationFor, type ProjectValidation } from "../../data/projectValidation";
 import ProjectDialog from "./ProjectDialog";
+import ProjectArchitecture from "./ProjectArchitecture";
+import { architectureFor } from "../../data/projectArchitectures";
 
 interface Preview {
   title: string;
@@ -48,6 +50,7 @@ function ProjectDetails({ project, theme, evidence, validation, section, onPrevi
     </div>
   );
   const src = project.image?.[theme];
+  const architecture = architectureFor(project.codeLink);
   return (
     <div className="project-detail-content">
       <div className="project-detail-overview">
@@ -61,9 +64,7 @@ function ProjectDetails({ project, theme, evidence, validation, section, onPrevi
       {evidence && <div className="project-detail-engineering">
         <div><h3>Problem</h3><p>{evidence.problem}</p></div>
         <div><h3>Engineering approach</h3><p>{evidence.solution}</p></div>
-        <div><h3>Architecture</h3><ol className="case-pipeline" aria-label="Simplified architecture">
-          {evidence.architecture.map((step, i) => <li key={step}>{step}{i < evidence.architecture.length - 1 && <ArrowDown size={13} aria-hidden="true" />}</li>)}
-        </ol></div>
+        {architecture && <div className="project-architecture-section"><h3>System architecture</h3><ProjectArchitecture diagram={architecture} /></div>}
         <div><h3>Trade-offs &amp; limitations</h3><p>{evidence.tradeOff}</p></div>
       </div>}
     </div>

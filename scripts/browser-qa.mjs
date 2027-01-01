@@ -124,10 +124,15 @@ try {
     await page.mouse.move(0,0);
     const stat = oss.locator(".oss-stat").first();
     await stat.hover();
-    assert.equal(await stat.getAttribute("data-counting"), "false", "Reduced-motion counter stays static");
+    assert.equal(await stat.locator("[data-count-target]").getAttribute("data-counting"), "false", "Reduced-motion counter stays static");
     await page.mouse.move(0,0);
     assert.equal(await page.locator(".tech-category-card").count(), 6);
     assert.equal(await page.locator(".tech-stack-item").count(), 30);
+    const devops = page.getByRole("list", {name:"DevOps & Tooling",exact:true});
+    assert.equal(await devops.locator("button").count(),5);
+    const positions=await devops.locator("button").evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().top));
+    assert.ok(Math.max(...positions)-Math.min(...positions)<2,"DevOps tools share one row");
+    assert.equal(await page.locator(".capability-node-detail").count(),6);
     assert.equal(await page.locator(".tool-row").count(), 4);
     const toolRow=page.locator(".tool-row").first();
     await toolRow.scrollIntoViewIfNeeded();
@@ -138,6 +143,9 @@ try {
     const projectDialog = page.getByRole("dialog", { name: "AI Data Analyst Agent" , exact: true });
     await projectDialog.waitFor();
     assert.match(await projectDialog.locator(".project-detail-preview img").getAttribute("src"), /current-dark\.webp/);
+    assert.equal(await projectDialog.locator(".architecture-layer").count(),4);
+    assert.equal(await projectDialog.getByRole("link",{name:"Architecture documentation"}).count(),1);
+    assert.ok(await projectDialog.locator(".architecture-diagram").evaluate(el=>el.scrollWidth<=el.clientWidth+1),"Architecture diagram fits");
     const modalAxe = await new AxeBuilder({page}).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     assert.deepEqual(modalAxe.violations.map(v => v.id), [], "Project overview modal accessibility");
     await projectDialog.getByRole("button", { name: "Enlarge AI Data Analyst Agent screenshot" }).click();
@@ -149,6 +157,7 @@ try {
     await page.getByRole("button", {name:"Project details: Relay Download Manager"}).click();
     const relayDialog=page.getByRole("dialog", {name:"Relay Download Manager", exact:true});
     await relayDialog.waitFor();
+    assert.equal(await relayDialog.locator(".architecture-layer").count(),4);
     assert.equal(await relayDialog.locator(".project-detail-preview img").getAttribute("src"), "/screenshots/relay-dark.png");
     await page.waitForFunction(() => document.querySelector(".project-detail-dialog[open] .project-detail-preview img")?.naturalWidth > 0);
     await relayDialog.getByRole("button",{name:"Close project details"}).click();
