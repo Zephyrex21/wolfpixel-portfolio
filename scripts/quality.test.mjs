@@ -22,6 +22,7 @@ const origin = "https://saurabhraj.is-a.dev";
 test("project inventory, stable anchors, and unique repository links", () => {
   const all = [...flagshipProjects, ...moreProjects];
   assert.equal(showcasedProjectCount, all.length);
+  assert.equal(flagshipProjects.find(project => project.codeLink.endsWith('/cryptex-file-sharing'))?.title, 'Cryptex File Sharing');
   assert.equal(new Set(all.map(p => p.codeLink)).size, all.length);
   assert.equal(new Set(all.map(p => projectAnchor(p.codeLink))).size, all.length);
   for (const project of all) {

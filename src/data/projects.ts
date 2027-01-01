@@ -84,7 +84,7 @@ export const flagshipProjects: projectItem[] = [
     "projectType": "personal"
   },
   {
-    "title": "CRYPTEX",
+    "title": "Cryptex File Sharing",
     "description": "Accountless file sharing with browser-side AES-256-GCM encryption for new uploads, separate read and management capabilities, expiry and optional deletion-only moderation.",
     "tech": [
       "Node.js",
