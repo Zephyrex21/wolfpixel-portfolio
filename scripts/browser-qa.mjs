@@ -20,7 +20,8 @@ try {
     await page.locator("#contact").waitFor();
     assert.equal(await page.locator(".work-card").count(), 6);
     assert.equal(await page.locator(".portrait-orbit-track").evaluate(el=>getComputedStyle(el).animationName),"none","Reduced motion disables portrait orbit");
-    assert.equal(await page.getByRole("button",{name:"Pause portrait orbit"}).count(),0);
+    assert.equal(await page.locator(".portrait-orbit-control,.role-pause").count(),0);
+    assert.equal(await page.locator(".terminal-line-1").evaluate(el=>getComputedStyle(el).animationName),"none","Reduced motion disables terminal loop");
     assert.ok(await page.locator(".hero-stat [data-count-target]").evaluateAll(nodes=>nodes.every(el=>el.getAttribute("data-counting")==="false")));
     assert.equal(await page.locator(".contact-parallax-panel").evaluate(el=>getComputedStyle(el).transform),"none","Reduced motion disables parallax");
     const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
@@ -216,8 +217,35 @@ try {
     await page.waitForFunction(() => document.querySelector(".project-detail-dialog[open] .project-detail-preview img")?.naturalWidth > 0);
     await relayDialog.getByRole("button",{name:"Close project details"}).click();
     await relayDialog.waitFor({state:"hidden"});
-    assert.equal(await page.locator(".collection-panel").count(),3);
-    assert.equal(await page.locator(".collection-project").count(),9);
+    assert.equal(await page.locator(".collection-panel").count(),4);
+    assert.equal(await page.locator(".collection-project").count(),13);
+    assert.equal(await page.getByRole("button",{name:"Project details: Vision Interpretability Studio"}).count(),1);
+    assert.equal(await page.getByRole("button",{name:"Project details: Smart City Fuzzy Platform"}).count(),1);
+    assert.equal(await page.getByRole("button",{name:"Project details: Frost Bloom"}).count(),1);
+    assert.equal(await page.getByRole("button",{name:"Project details: Roséa"}).count(),1);
+    assert.equal(await page.getByRole("button",{name:"Project details: SYNTRA"}).count(),1);
+    assert.equal(await page.getByRole("button",{name:"Project details: Mind Forge"}).count(),1);
+    assert.equal(await page.getByRole("button",{name:"Project details: RouteLab"}).count(),1);
+    assert.equal(await page.getByRole("button",{name:"Project details: CSP Playground"}).count(),1);
+    assert.equal(await page.getByRole("button",{name:"Project details: CFG Studio"}).count(),1);
+    assert.deepEqual(await page.locator(".collection-highlight .collection-project strong").allTextContents(),["Vision Interpretability Studio","SYNTRA","Frost Bloom","RouteLab"]);
+    if(viewport.width>=960){
+      for(const [title,slug,live] of [
+        ["Vision Interpretability Studio","vision-interpretability-studio","https://vision-interpretability-studio.vercel.app"],
+        ["Frost Bloom","frost-bloom","https://frost-bloom-tau.vercel.app"],
+        ["SYNTRA","dev-tools-suite","https://dev-tools-suite-xi.vercel.app/"],
+        ["RouteLab","routelab-network-routing-simulator","https://routelab-network-routing-simulator.vercel.app/"]
+      ]){
+        await page.getByRole("button",{name:"Project details: "+title}).click();
+        const detail=page.getByRole("dialog",{name:title,exact:true});
+        await detail.waitFor();
+        assert.equal(await detail.getByRole("link",{name:"Source code"}).getAttribute("href"),"https://github.com/Zephyrex21/"+slug);
+        assert.equal(await detail.getByRole("link",{name:"View project"}).getAttribute("href"),live);
+        assert.equal(await detail.getByRole("heading",{name:"Scope & limitations"}).count(),1);
+        await page.keyboard.press("Escape");
+        await detail.waitFor({state:"hidden"});
+      }
+    }
     await page.getByRole("button", {name:"Project details: Urban Heat Mitigation"}).click();
     const miniDialog=page.getByRole("dialog", {name:"Urban Heat Mitigation", exact:true});
     await miniDialog.waitFor();

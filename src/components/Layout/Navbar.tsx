@@ -62,7 +62,7 @@ export default function Navbar({ theme, onToggleTheme }: { theme: Theme; onToggl
   return (
     <header ref={header} className={`portfolio-nav ${scrolled ? "portfolio-nav-scrolled" : ""}`}>
       <div className="portfolio-nav-inner">
-        <a className="portfolio-wordmark font-funnel" href="#home" onClick={() => setMenuOpen(false)} aria-label="Saurabh. — Home">Saurabh<span>.</span></a>
+        <a className="portfolio-wordmark font-funnel" href="#home" onClick={() => setMenuOpen(false)} aria-label="Saurabh — Home">Saurabh</a>
         <nav className="portfolio-desktop-nav" aria-label="Main navigation">
           {links.map(label => {
             const id = label.toLowerCase();
