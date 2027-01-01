@@ -138,11 +138,11 @@ export const moreProjects: miniProjectItem[] = [
   "codeLink": "https://github.com/Zephyrex21/pulselab-rough-fuzzy-ecg"
 },
 {
-  "title": "Mind Forge",
-  "description": "AI-assisted wellness journaling, mood tracking, guided conversations and daily check-ins.",
-  "stack": "React · Node.js · MongoDB · Gemini",
-  "link": "https://mind-forge-iota-ashy.vercel.app",
-  "codeLink": "https://github.com/Zephyrex21/mind-forge"
+  "title": "SYNTRA",
+  "description": "160 browser-based utilities across 15 categories for developer, data, image, security and productivity workflows.",
+  "stack": "React · TypeScript · Vite · Web Crypto API · Tailwind CSS",
+  "link": "https://dev-tools-suite-xi.vercel.app/",
+  "codeLink": "https://github.com/Zephyrex21/dev-tools-suite"
 },
   {
     title: "GitHub Contribution Radar",

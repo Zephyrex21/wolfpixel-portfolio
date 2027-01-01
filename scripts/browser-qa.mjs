@@ -223,6 +223,24 @@ try {
     assert.equal(await page.getByRole("button",{name:"Project details: Smart City Fuzzy Platform"}).count(),0);
     assert.equal(await page.getByRole("button",{name:"Project details: Frost Bloom"}).count(),1);
     assert.equal(await page.getByRole("button",{name:"Project details: Roséa"}).count(),0);
+    assert.equal(await page.getByRole("button",{name:"Project details: SYNTRA"}).count(),1);
+    assert.equal(await page.getByRole("button",{name:"Project details: Mind Forge"}).count(),0);
+    if(viewport.width>=960){
+      for(const [title,slug,live] of [
+        ["Vision Interpretability Studio","vision-interpretability-studio","https://vision-interpretability-studio.vercel.app"],
+        ["Frost Bloom","frost-bloom","https://frost-bloom-tau.vercel.app"],
+        ["SYNTRA","dev-tools-suite","https://dev-tools-suite-xi.vercel.app/"]
+      ]){
+        await page.getByRole("button",{name:"Project details: "+title}).click();
+        const detail=page.getByRole("dialog",{name:title,exact:true});
+        await detail.waitFor();
+        assert.equal(await detail.getByRole("link",{name:"Source code"}).getAttribute("href"),"https://github.com/Zephyrex21/"+slug);
+        assert.equal(await detail.getByRole("link",{name:"View project"}).getAttribute("href"),live);
+        assert.equal(await detail.getByRole("heading",{name:"Scope & limitations"}).count(),1);
+        await page.keyboard.press("Escape");
+        await detail.waitFor({state:"hidden"});
+      }
+    }
     await page.getByRole("button", {name:"Project details: Urban Heat Mitigation"}).click();
     const miniDialog=page.getByRole("dialog", {name:"Urban Heat Mitigation", exact:true});
     await miniDialog.waitFor();
