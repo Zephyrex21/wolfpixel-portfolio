@@ -31,7 +31,7 @@ async function fetchStats(): Promise<Stats> {
     if (latest.isLive) return latest;
   }
   try {
-    const response = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}`);
+    const response = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}`, { signal: AbortSignal.timeout(5000) });
     if (!response.ok) return latest;
     const data = await response.json();
     if (!Number.isInteger(data.public_repos) || data.public_repos < 0) return latest;
@@ -59,10 +59,11 @@ export function useGithubStats(): Stats {
 
   useEffect(() => {
     let active = true;
-    getStats().then((result) => {
-      if (active) setStats(result);
-    });
-    return () => { active = false; };
+    const update = () => getStats().then((result) => { if (active) setStats(result); });
+    // Keep the network-only statistic out of the first-paint critical path.
+    const idle = typeof window.requestIdleCallback === "function";
+    const handle = idle ? window.requestIdleCallback(update, { timeout: 1800 }) : window.setTimeout(update, 800);
+    return () => { active = false; if (idle) window.cancelIdleCallback(handle); else window.clearTimeout(handle); };
   }, []);
 
   return stats;

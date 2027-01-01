@@ -2,6 +2,7 @@ import Lenis from "lenis";
 
 let lenisInstance: Lenis | null = null;
 let rafHandle: number | null = null;
+let cleanupVisibility: (() => void) | undefined;
 
 /**
  * Initializes the shared Lenis smooth-scroll instance and starts its
@@ -14,7 +15,7 @@ export function initSmoothScroll(): Lenis | null {
   const prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
-  if (prefersReducedMotion) return null;
+  if (prefersReducedMotion || window.matchMedia("(pointer: coarse)").matches) return null;
 
   lenisInstance = new Lenis({
     duration: 1.1,
@@ -25,13 +26,21 @@ export function initSmoothScroll(): Lenis | null {
     lenisInstance?.raf(time);
     rafHandle = requestAnimationFrame(raf);
   };
-  rafHandle = requestAnimationFrame(raf);
+  function syncVisibility() {
+    if (rafHandle !== null) cancelAnimationFrame(rafHandle);
+    rafHandle = document.hidden ? null : requestAnimationFrame(raf);
+  }
+  document.addEventListener("visibilitychange", syncVisibility);
+  cleanupVisibility = () => document.removeEventListener("visibilitychange", syncVisibility);
+  syncVisibility();
 
   return lenisInstance;
 }
 
 export function destroySmoothScroll() {
-  if (rafHandle) cancelAnimationFrame(rafHandle);
+  cleanupVisibility?.();
+  cleanupVisibility = undefined;
+  if (rafHandle !== null) cancelAnimationFrame(rafHandle);
   lenisInstance?.destroy();
   lenisInstance = null;
   rafHandle = null;

@@ -1,5 +1,4 @@
 import React, { memo } from "react";
-import { motion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, Download, Github, Linkedin, Mail, Code2 } from "lucide-react";
 import YourImg from "/assets/photo-cutout.webp";
 import CountUp from "../CountUp";
@@ -20,10 +19,7 @@ const Hero: React.FC = () => {
   return (
     <section id="home" className="portfolio-shell hero-section scroll-mt-24">
       <div className="hero-grid">
-        <motion.div
-          initial={false}
-          className="hero-copy min-w-0"
-        >
+        <div className="hero-copy min-w-0">
           <p className="hero-overline hero-enter" style={{ animationDelay: ".06s" }}><span className="hero-availability-dot" aria-hidden="true" /> Open to Summer 2027 internships</p>
           <h1 className="hero-name font-funnel" aria-label="Saurabh Raj Shekhar"><span className="hero-name-line" aria-hidden="true"><span>Saurabh Raj</span></span><span className="hero-name-line" aria-hidden="true"><span>Shekhar<span className="hero-period">.</span></span></span></h1>
           <div className="hero-role hero-enter" style={{ animationDelay: ".22s" }}><TypewriterRoles /></div>
@@ -39,11 +35,11 @@ const Hero: React.FC = () => {
             ))}
             <a href={profile.echo} target="_blank" rel="noopener noreferrer" className="hero-echo-link">Meet ECHO <ArrowUpRight size={15} aria-hidden="true" /></a>
           </div>
-        </motion.div>
+        </div>
 
         <div className="hero-portrait">
           <div className="portrait-halo" aria-hidden="true" />
-          <picture className="contents"><source media="(max-width: 767px)" srcSet="/assets/photo-cutout-640.webp" /><img src={YourImg} alt="Saurabh Raj Shekhar" width={1254} height={1254} fetchPriority="high" loading="eager" className="hero-photo" /></picture>
+          <picture className="contents"><source media="(max-width: 767px)" srcSet="/assets/photo-cutout-640.webp" /><img src={YourImg} alt="Saurabh Raj Shekhar" width={1254} height={1254} fetchPriority="high" loading="eager" decoding="async" className="hero-photo" /></picture>
           <div className="portrait-caption">
             <span>NSUT · B.Tech CSDS</span><span>2024–2028</span>
           </div>

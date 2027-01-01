@@ -20,6 +20,25 @@ try {
     assert.equal(await page.locator(".work-card").count(), 6);
     const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
     assert.ok(await noOverflow(), "Initial horizontal overflow at " + viewport.width);
+    const echo = page.getByRole("button", { name: "Ask ECHO", exact: true });
+    await echo.waitFor();
+    await echo.focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await echo.getAttribute("aria-expanded"), "true");
+    const echoLink = page.getByRole("link", { name: "Start a conversation" });
+    assert.equal(await echoLink.getAttribute("href"), "https://echo-ai-portfolio.vercel.app");
+    assert.ok(await noOverflow(), "ECHO preview overflow at " + viewport.width);
+    await page.keyboard.press("Tab");
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute("aria-label")), "Close ECHO preview");
+    await page.keyboard.press("Escape");
+    assert.equal(await echo.getAttribute("aria-expanded"), "false");
+    assert.ok(await echo.evaluate(el => el === document.activeElement));
+    await page.locator("h1").click();
+    await echo.hover();
+    await echoLink.waitFor({state:"visible"});
+    await page.locator("h1").hover();
+    await echoLink.waitFor({state:"hidden"});
+    assert.equal((await page.request.get(base + "/favicon.svg?v=2")).status(), 200);
     if (viewport.width < 960) {
       await page.getByRole("button", { name: "Open navigation" }).click();
       await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Projects" }).click();
@@ -124,6 +143,15 @@ try {
     console.log("PASS viewport", viewport.width, "responsive + interaction checks");
     await context.close();
   }
+  const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  const touchPage = await touchContext.newPage();
+  await touchPage.goto(base);
+  const touchEcho = touchPage.getByRole("button", {name:"Ask ECHO", exact:true});
+  await touchEcho.tap();
+  assert.equal(await touchEcho.getAttribute("aria-expanded"), "true");
+  await touchPage.getByRole("button", {name:"Close ECHO preview"}).tap();
+  assert.equal(await touchEcho.getAttribute("aria-expanded"), "false");
+  await touchContext.close();
   assert.ok(reports.every(report => report.violations.length === 0), "WCAG axe regression; inspect accessibility.json");
 } finally {
   writeFileSync("qa-results/accessibility.json", JSON.stringify(reports, null, 2));

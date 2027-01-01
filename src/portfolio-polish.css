@@ -1,0 +1,28 @@
+/* Motion is additive, finite and non-blocking. No hidden content before reveal. */
+.portfolio-revealed { animation:portfolio-reveal .48s cubic-bezier(.22,1,.36,1) both; }
+@keyframes portfolio-reveal { from { opacity:.86; transform:translateY(12px); } to { opacity:1; transform:none; } }
+.hero-description { animation:portfolio-reveal .55s .25s cubic-bezier(.22,1,.36,1) both; }
+.hero-portrait { animation:portfolio-reveal .65s .12s cubic-bezier(.22,1,.36,1) both; }
+.oss-repo[open] .oss-records { animation:portfolio-reveal .26s cubic-bezier(.22,1,.36,1) both; }
+.portfolio-nav-icon svg, .hero-stat svg, .oss-history-link svg, .oss-record-link svg { transition:transform .24s cubic-bezier(.22,1,.36,1); }
+.portfolio-button:active, .work-link:active, .oss-filters button:active, .work-filter-options button:active { transform:scale(.98); }
+@media (hover:hover) and (pointer:fine) {
+  .portfolio-nav-icon:hover svg { transform:translateY(-2px); }
+  a.hero-stat:hover svg, .oss-history-link:hover svg,.oss-record-link:hover svg { transform:translate(2px,-2px); }
+  .oss-repo:hover { border-color:color-mix(in srgb,var(--t-fg) 28%,transparent); }
+  .hero-portrait::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(115deg,transparent 35%,#fff1 50%,transparent 65%); transform:translateX(-120%); transition:transform .9s cubic-bezier(.22,1,.36,1); }
+  .hero-portrait:hover::after { transform:translateX(120%); }
+}
+/* The persistent grain overlay and permanent transform layer offered little
+   visual benefit for their compositing cost. Keep texture off the viewport. */
+body::after { display:none; }
+.tool-row-tilt { will-change:auto; }
+.tool-row-tilt:hover { will-change:transform; }
+.portfolio-back-top { bottom:max(88px,calc(env(safe-area-inset-bottom) + 64px)); right:max(24px,env(safe-area-inset-right)); }
+@media(max-width:600px) { footer { padding-bottom: 84px !important; } .portfolio-back-top { bottom:max(76px,calc(env(safe-area-inset-bottom) + 60px)); right:max(16px,env(safe-area-inset-right)); } }
+@media(prefers-reduced-motion:reduce) {
+  .portfolio-revealed,.hero-description,.hero-portrait,.oss-repo[open] .oss-records { animation:none!important; }
+  .portfolio-nav-icon svg,.hero-stat svg,.oss-history-link svg,.oss-record-link svg,.hero-portrait::after { transition:none!important; transform:none!important; }
+  .hero-portrait::after { display:none; }
+  .portfolio-button:active,.work-link:active,.oss-filters button:active,.work-filter-options button:active { transform:none; }
+}
