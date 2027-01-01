@@ -33,7 +33,7 @@ function MoreProjects({ projects }: { projects: miniProjectItem[] }) {
           <motion.article className="more-project-card" id={projectAnchor(project.codeLink)} key={project.codeLink} {...reveal} transition={{ ...reveal.transition, delay: reduced ? 0 : (i % 3) * .07 }}>
             <h3 className="font-funnel">{project.title}</h3>
             <p>{project.description}</p>
-            <button type="button" className="project-card-trigger" onClick={() => openProject(project)} aria-label={`View details: ${project.title}`}>Project details <ArrowUpRight size={15} aria-hidden="true" /></button>
+            <button type="button" className="project-card-trigger" onClick={() => openProject(project)} aria-label={`Project details: ${project.title}`}>Project details <ArrowUpRight size={15} aria-hidden="true" /></button>
           </motion.article>
         ))}
       </div>

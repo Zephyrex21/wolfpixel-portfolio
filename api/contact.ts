@@ -1,4 +1,8 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { contactKeys, reserveContact } from "../server/contactGuard.ts";
+import { randomUUID } from "node:crypto";
+type VercelRequest = IncomingMessage & { body?: unknown };
+type VercelResponse = ServerResponse & { status(code: number): VercelResponse; json(body: unknown): VercelResponse };
 
 // Keep the Vercel entrypoint self-contained: the runtime transpiler may
 // exclude frontend TS files. Tests exercise the same address matrix in both.
@@ -95,6 +99,8 @@ function buildEmailHtml(name: string, email: string, message: string, receivedAt
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
+  const requestId = randomUUID();
+  res.setHeader("X-Request-Id", requestId);
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "method-not-allowed" });
@@ -103,19 +109,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Reject cross-site browser submissions. Direct clients still require
   // separate durable rate limiting if the public form is enabled.
   const origin = req.headers?.origin;
+  if (typeof origin !== "string" || req.headers?.["sec-fetch-site"] === "cross-site") return res.status(403).json({ error: "origin-not-allowed" });
   if (typeof origin === "string") {
     try {
-      if (new URL(origin).host !== req.headers.host) return res.status(403).json({ error: "origin-not-allowed" });
+      if (new URL(origin).origin !== `https://${req.headers.host}` && !(req.headers.host?.startsWith("localhost:") && new URL(origin).origin === `http://${req.headers.host}`)) return res.status(403).json({ error: "origin-not-allowed" });
     } catch {
       return res.status(403).json({ error: "origin-not-allowed" });
     }
   }
-  const { name, email, message } = (req.body ?? {}) as {
+  const { name, email, message, website } = (req.body ?? {}) as {
     name?: unknown;
     email?: unknown;
     message?: unknown;
+    website?: unknown;
   };
 
+  if (website !== undefined && website !== "") return res.status(400).json({ error: "invalid-input" });
   // Server-side validation — the client's own checks are just UX, this
   // is the real gate, since anyone can POST to this endpoint directly.
   if (!isGmailAddress(email)) return res.status(400).json({ error: "gmail-required" });
@@ -142,6 +151,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const visitorEmail = email.trim().toLowerCase();
   const visitorName = name.trim();
+  const ip = String(req.headers?.["x-vercel-forwarded-for"] ?? req.headers?.["x-forwarded-for"] ?? "unknown").split(",")[0].trim();
+  try {
+    const guard = await reserveContact(contactKeys(apiKey, ip, visitorEmail, visitorName, message.trim()));
+    if (guard === "duplicate") { res.setHeader("Retry-After", "600"); return res.status(409).json({ error: "duplicate-submission" }); }
+    if (guard === "limited") { res.setHeader("Retry-After", "600"); return res.status(429).json({ error: "rate-limited" }); }
+  } catch {
+    console.error("Contact protection unavailable", requestId);
+    return res.status(503).json({ error: "protection-unavailable" });
+  }
   try {
     const brevoRes = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
@@ -162,18 +180,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
 
     if (!brevoRes.ok) {
-      console.error("Brevo delivery request failed:", brevoRes.status);
+      console.error("Brevo delivery request failed:", requestId, brevoRes.status);
       return res.status(502).json({ error: "send-failed" });
     }
 
     const result = await brevoRes.json() as { messageId?: unknown };
     if (typeof result.messageId !== "string" || !result.messageId) {
-      console.error("Brevo returned no message identifier");
+      console.error("Brevo returned no message identifier", requestId);
       return res.status(502).json({ error: "send-failed" });
     }
     return res.status(200).json({ success: true });
   } catch {
-    console.error("Contact delivery request failed or timed out");
-    return res.status(500).json({ error: "server-error" });
+    console.error("Contact delivery request failed or timed out", requestId);
+    return res.status(504).json({ error: "delivery-uncertain" });
   }
 }

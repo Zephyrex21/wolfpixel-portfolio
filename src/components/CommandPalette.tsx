@@ -48,7 +48,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
   theme,
   onToggleTheme,
 }) => {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -166,7 +166,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
           setCopyError(false);
           void (async () => {
             try {
-              await navigator.clipboard.writeText("shekharsaurabhraj@gmail.com");
+              await navigator.clipboard.writeText(profile.email);
               setCopied(true);
             } catch {
               setCopyError(true);

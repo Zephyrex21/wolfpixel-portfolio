@@ -29,7 +29,7 @@ export default tseslint.config(
     // Serverless functions run in Node on Vercel, not the browser —
     // `process`, `console`, etc. are real globals here, not undefined.
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
-    files: ['api/**/*.ts'],
+    files: ['api/**/*.ts', 'server/**/*.ts'],
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.node,

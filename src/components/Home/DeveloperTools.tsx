@@ -64,6 +64,10 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
   const reduced = useReducedMotion();
   const [typed, setTyped] = useState("");
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const copyTimer = useRef<number>(0);
+  const tiltFrame = useRef<number>(0);
+  useEffect(() => () => { clearTimeout(copyTimer.current); cancelAnimationFrame(tiltFrame.current); }, []);
 
   // One-time typewriter effect when the row scrolls into view.
   useEffect(() => {
@@ -88,9 +92,12 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
     const rotateY = (x / rect.width - 0.5) * TILT_MAX_DEG * 2;
     const rotateX = (y / rect.height - 0.5) * -TILT_MAX_DEG * 2;
 
-    el.style.setProperty("--x", `${x}px`);
-    el.style.setProperty("--y", `${y}px`);
-    el.style.transform = `perspective(700px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.015)`;
+    cancelAnimationFrame(tiltFrame.current);
+    tiltFrame.current = requestAnimationFrame(() => {
+      el.style.setProperty("--x", `${x}px`);
+      el.style.setProperty("--y", `${y}px`);
+      el.style.transform = `perspective(700px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.015)`;
+    });
   };
 
   const handleMouseEnter = () => {
@@ -100,6 +107,7 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
   const handleMouseLeave = () => {
     const el = rowRef.current;
     if (!el) return;
+    cancelAnimationFrame(tiltFrame.current);
     el.style.transform = "perspective(700px) rotateX(0deg) rotateY(0deg) scale(1)";
     rectCache.current = null;
   };
@@ -110,9 +118,11 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
     try {
       await navigator.clipboard.writeText(`git clone ${tool.link}.git`);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
+      setCopyFailed(false);
+      clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopied(false), 1600);
     } catch {
-      // Clipboard API unavailable in this context — fail silently.
+      setCopyFailed(true);
     }
   };
 
@@ -169,6 +179,8 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
           </button>
         </div>
 
+        {copyFailed && <p role="status" className="mt-2 text-xs break-all">Copy manually: git clone {tool.link}.git</p>}
+        {copied && <span role="status" className="sr-only">Clone command copied</span>}
         <p className="mt-2 text-sm leading-relaxed text-background/90 max-w-md">
           {tool.description}
         </p>

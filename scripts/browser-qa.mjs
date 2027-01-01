@@ -47,6 +47,15 @@ try {
       await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Projects" }).click();
     }
     await page.waitForFunction(() => document.querySelector(".portfolio-nav").classList.contains("portfolio-nav-scrolled"));
+    assert.match(page.url(), /#projects$/);
+    if (viewport.width >= 960) {
+      const nav = page.getByRole("navigation", {name: "Main navigation"});
+      await nav.getByRole("link", {name: "Contributions"}).click();
+      await page.waitForFunction(() => document.querySelector('nav[aria-label="Main navigation"] [aria-current]')?.textContent === "Contributions");
+      assert.match(page.url(), /#contributions$/);
+      await page.goBack();
+      await page.waitForFunction(() => document.querySelector('nav[aria-label="Main navigation"] [aria-current]')?.textContent === "Projects");
+    }
     await page.getByRole("button", { name: "AI / ML", exact: true }).click();
     const count = await page.locator(".work-card").count();
     assert.ok(count > 0 && count < 6);
@@ -76,7 +85,7 @@ try {
     await page.getByRole("button", { name: "Switch to dark mode" }).click();
     assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
     assert.match(await page.locator(".work-card img").first().getAttribute("src"), /current-dark\.webp/);
-    await page.getByRole("button", { name: "View details: AI Data Analyst Agent" }).click();
+    await page.getByRole("button", { name: "Project details: AI Data Analyst Agent" }).click();
     const projectDialog = page.getByRole("dialog", { name: "AI Data Analyst Agent" , exact: true });
     await projectDialog.waitFor();
     const modalAxe = await new AxeBuilder({page}).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
@@ -87,7 +96,7 @@ try {
     await page.getByRole("dialog", { name: "AI Data Analyst Agent screenshot" }).waitFor({ state: "hidden" });
     await projectDialog.getByRole("button", {name:"Close project details"}).click();
     await projectDialog.waitFor({state:"hidden"});
-    await page.getByRole("button", {name:"View details: Urban Heat Mitigation"}).click();
+    await page.getByRole("button", {name:"Project details: Urban Heat Mitigation"}).click();
     const miniDialog=page.getByRole("dialog", {name:"Urban Heat Mitigation", exact:true});
     await miniDialog.waitFor();
     await page.keyboard.press("Escape");

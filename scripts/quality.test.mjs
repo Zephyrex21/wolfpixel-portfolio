@@ -11,7 +11,7 @@ import { profile } from "../src/data/profile.ts";
 import contact, { isGmailAddress as isServerGmailAddress } from "../api/contact.ts";
 import { isGmailAddress } from "../src/utils/contactEmail.ts";
 
-const origin = "https://wolfpixel-portfolio.vercel.app";
+const origin = "https://saurabhraj.is-a.dev";
 test("project inventory, stable anchors, and unique repository links", () => {
   const all = [...flagshipProjects, ...moreProjects];
   assert.equal(showcasedProjectCount, all.length);
@@ -122,10 +122,10 @@ test("master resume is a real PDF copied unchanged into production", () => {
   assert.match(profile.resumeHref, /^\/assets\/resume\.pdf\?v=\d+$/);
   assert.equal(profile.resumeFileName, "Saurabh_Raj_Shekhar_Master_Resume.pdf");
 });
-test("initial bundle stays below 135 KiB gzip", () => {
+test("initial bundle stays below 120 KiB gzip", () => {
   const file = readdirSync("dist/assets").find(name => /^index-.*\.js$/.test(name));
   assert.ok(file);
-  assert.ok(gzipSync(readFileSync("dist/assets/" + file)).length < 135 * 1024);
+  assert.ok(gzipSync(readFileSync("dist/assets/" + file)).length < 120 * 1024);
 });
 function mockResponse() {
   return { code: 0, body: null, headers: {}, setHeader(k,v) { this.headers[k] = v; }, status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; } };
@@ -144,7 +144,7 @@ test("Gmail-only policy rejects other domains and malformed addresses", () => {
 });
 
 test("contact sends a safe Brevo request, accepts Gmail only, handles provider and config failures", async () => {
-  const keys = ["BREVO_API_KEY", "CONTACT_TO_EMAIL", "CONTACT_FROM_EMAIL", "RESEND_API_KEY", "CONTACT_FROM_EMAI"];
+  const keys = ["PORTFOLIO_REDIS_URL", "PORTFOLIO_REDIS_TOKEN", "BREVO_API_KEY", "CONTACT_TO_EMAIL", "CONTACT_FROM_EMAIL", "RESEND_API_KEY", "CONTACT_FROM_EMAI"];
   const prior = Object.fromEntries(keys.map(key => [key, process.env[key]]));
   const originalFetch = globalThis.fetch;
   const headers = { origin, host: new URL(origin).host };
@@ -152,6 +152,7 @@ test("contact sends a safe Brevo request, accepts Gmail only, handles provider a
   const call = async (body = valid) => { const res = mockResponse(); await contact({ method: "POST", headers, body }, res); return res; };
   let calls = 0;
   try {
+    delete process.env.PORTFOLIO_REDIS_URL; delete process.env.PORTFOLIO_REDIS_TOKEN;
     process.env.BREVO_API_KEY = "test-placeholder";
     process.env.CONTACT_TO_EMAIL = "recipient@example.com";
     process.env.CONTACT_FROM_EMAIL = "sender@example.com";
@@ -183,6 +184,7 @@ test("contact sends a safe Brevo request, accepts Gmail only, handles provider a
     assert.equal((await call({ ...valid, message: "short" })).code, 400);
     assert.equal(calls, 0);
     assert.equal((await call()).code, 200); assert.equal(calls, 1);
+    assert.equal((await call()).code, 409); assert.equal(calls, 1);
     delete process.env.CONTACT_FROM_EMAIL;
     assert.equal((await call()).code, 503); // legacy sender cannot bypass
     process.env.CONTACT_FROM_EMAIL = "sender@example.com";
@@ -191,13 +193,31 @@ test("contact sends a safe Brevo request, accepts Gmail only, handles provider a
     assert.equal(calls, 1);
     process.env.BREVO_API_KEY = "test-placeholder";
     globalThis.fetch = async () => ({ ok:false, status:401 });
-    assert.equal((await call()).code, 502);
+    assert.equal((await call({ ...valid, email: "provider.failure1@gmail.com", message: "Provider rejected request" })).code, 502);
     globalThis.fetch = async () => ({ ok:true, status:201, json:async () => ({}) });
-    assert.equal((await call()).code, 502);
+    assert.equal((await call({ ...valid, email: "provider.failure2@gmail.com", message: "Provider malformed response" })).code, 502);
     globalThis.fetch = async () => { throw new Error("mock timeout"); };
-    assert.equal((await call()).code, 500);
+    assert.equal((await call({ ...valid, email: "provider.failure3@gmail.com", message: "Provider timeout simulation" })).code, 504);
   } finally {
     globalThis.fetch = originalFetch;
     for (const key of keys) if (prior[key] === undefined) delete process.env[key]; else process.env[key] = prior[key];
   }
+});
+
+test("contact guard canonicalizes Gmail aliases, hashes personal data, and limits duplicates", async () => {
+  const {contactKeys,reserveContact}=await import("../server/contactGuard.ts");
+  const a=contactKeys("secret","127.0.0.1","qa.user+tag@gmail.com","Tester","A useful message");
+  const b=contactKeys("secret","127.0.0.1","qauser@gmail.com","Tester","A useful message");
+  assert.deepEqual(a,b);
+  assert.ok(a.every(key=>key.startsWith("portfolio-contact:v1:")&&!key.includes("qauser")));
+  assert.equal(await reserveContact(a),"ok");
+  assert.equal(await reserveContact(b),"duplicate");
+});
+test("honeypot and missing origin fail before sending", async () => {
+  const res=mockResponse();
+  await contact({method:"POST",headers:{},body:{}},res);
+  assert.equal(res.code,403);
+  const trapped=mockResponse();
+  await contact({method:"POST",headers:{origin,host:new URL(origin).host},body:{website:"spam"}},trapped);
+  assert.equal(trapped.code,400);
 });

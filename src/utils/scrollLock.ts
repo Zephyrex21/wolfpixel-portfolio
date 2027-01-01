@@ -1,4 +1,3 @@
-import { getLenis } from "./smoothScroll";
 
 /**
  * Reference-counted scroll lock. Both the mobile menu and the command
@@ -14,7 +13,6 @@ export function acquireScrollLock() {
   lockCount += 1;
   if (lockCount === 1) {
     document.body.style.overflow = "hidden";
-    getLenis()?.stop();
   }
 }
 
@@ -22,6 +20,5 @@ export function releaseScrollLock() {
   lockCount = Math.max(0, lockCount - 1);
   if (lockCount === 0) {
     document.body.style.overflow = "";
-    getLenis()?.start();
   }
 }

@@ -2,6 +2,7 @@ import React from "react";
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
+  section?: string;
 }
 
 interface ErrorBoundaryState {
@@ -35,9 +36,9 @@ class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex flex-col items-center justify-center gap-6 bg-background text-foreground px-6 text-center">
+        <div className={`${this.props.section ? "py-12" : "min-h-screen"} flex flex-col items-center justify-center gap-6 bg-background text-foreground px-6 text-center`}>
           <p className="font-funnel text-3xl font-bold">
-            Something went wrong.
+            {this.props.section ? this.props.section + " is temporarily unavailable." : "Something went wrong."}
           </p>
           <p className="text-muted-foreground max-w-sm">
             This section hit an unexpected error. Reloading usually fixes it.
