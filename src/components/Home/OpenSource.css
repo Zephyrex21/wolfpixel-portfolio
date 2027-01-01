@@ -3,7 +3,7 @@
 .oss-stat { background:var(--portfolio-raised); padding:clamp(16px,2.5vw,28px); display:flex; flex-direction:column; gap:6px; min-width:0; }
 .oss-stat svg { color:var(--t-muted); margin-bottom:7px; }
 .oss-stat strong { font-family:"Funnel Sans",system-ui,sans-serif; font-size:clamp(2rem,4vw,3.3rem); line-height:1; font-weight:700; letter-spacing:-.06em; }
-.oss-stat span { color:var(--t-muted); font-size:.88rem; line-height:1.3; }
+.oss-stat > span { color:var(--t-muted); font-size:.88rem; line-height:1.3; }
 .oss-toolbar { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; margin-top:24px; }
 .oss-filters { display:flex; gap:6px; flex-wrap:wrap; }
 .oss-filters button { min-height:44px; padding:8px 13px; border:1px solid var(--t-border); border-radius:999px; font-size:.85rem; color:var(--t-fg); display:inline-flex; gap:7px; align-items:center; }
@@ -87,6 +87,4 @@
 @media(prefers-reduced-motion:reduce) { .oss-repo { transition:none; } .oss-repo:hover { transform:none; } .oss-dialog[open] { animation:none; } }
 
 .oss-stat strong { font-variant-numeric:tabular-nums; }
-.oss-stat { transition:background .2s ease; }
-@media(hover:hover) { .oss-stat:hover { background:var(--portfolio-surface); } }
-@media(prefers-reduced-motion:reduce) { .oss-stat { transition:none; } }
+

@@ -4,12 +4,12 @@ import { Brain, ChartNoAxesCombined, Code2, Globe, Server, Package, ArrowUpRight
 import ProjectDialog from "./ProjectDialog";
 
 const areas = [
-  { icon: Brain, title: "Applied AI & agents", detail: "Grounded reasoning and practical agent workflows.", focus:["Retrieval-augmented generation with citations","Structured tool execution and verifiable responses","Conversational interfaces and evidence grounding"], projects:["Agentic Knowledge Engine","ECHO","AI Data Analyst Agent"] },
-  { icon: ChartNoAxesCombined, title: "Data science", detail: "Trustworthy analysis and explainable machine learning.", focus:["Deterministic SQL and numerical verification","Feature engineering and explainable predictions","Research evaluation with explicit limitations"], projects:["AI Data Analyst Agent","Urban Heat Mitigation","PulseLab"] },
-  { icon: Globe, title: "Full-stack products", detail: "Usable interfaces connected to real application workflows.", focus:["Responsive React and Next.js interfaces","Authentication and persistent application data","Accessible interaction and practical deployment"], projects:["ChatSite AI","Mind Forge","Roséa"] },
-  { icon: Code2, title: "Algorithms & visualization", detail: "Interactive software for computational concepts.", focus:["Finite automata and state transitions","Grammars, parsing and derivations","Constraint satisfaction and search"], projects:["Automata Lab","CFG Studio","CSP Playground"] },
-  { icon: Server, title: "Backend engineering", detail: "Reliable APIs, storage and application infrastructure.", focus:["API design and input validation","Data persistence and secure file workflows","Integration and deployment testing"], projects:["CRYPTEX","ChatSite AI","Agentic Knowledge Engine"] },
-  { icon: Package, title: "Developer tooling", detail: "Focused utilities that reduce everyday engineering friction.", focus:["Context selection and compression","Browser-based developer utilities","Debugging and open-source contribution workflows"], projects:["SYNTRA","Context Engineering Toolkit","CORS Toolkit"] },
+  { icon: Brain, title: "Applied AI & agents", detail: "RAG, tool calling and source-grounded AI.", focus:["Retrieval-augmented generation with citations","Structured tool execution and verifiable responses","Conversational interfaces and evidence grounding"], projects:["Agentic Knowledge Engine","ECHO","AI Data Analyst Agent"] },
+  { icon: ChartNoAxesCombined, title: "Data science", detail: "Verified analytics and explainable ML.", focus:["Deterministic SQL and numerical verification","Feature engineering and explainable predictions","Research evaluation with explicit limitations"], projects:["AI Data Analyst Agent","Urban Heat Mitigation","PulseLab"] },
+  { icon: Globe, title: "Full-stack products", detail: "Responsive apps with APIs and persistent data.", focus:["Responsive React and Next.js interfaces","Authentication and persistent application data","Accessible interaction and practical deployment"], projects:["ChatSite AI","Mind Forge","Roséa"] },
+  { icon: Code2, title: "Algorithms & visualization", detail: "Interactive automata, parsing and constraint solvers.", focus:["Finite automata and state transitions","Grammars, parsing and derivations","Constraint satisfaction and search"], projects:["Automata Lab","CFG Studio","CSP Playground"] },
+  { icon: Server, title: "Backend engineering", detail: "Secure APIs, storage and reliable workflows.", focus:["API design and input validation","Data persistence and secure file workflows","Integration and deployment testing"], projects:["CRYPTEX","ChatSite AI","Agentic Knowledge Engine"] },
+  { icon: Package, title: "Developer tooling", detail: "Context toolkits, browser utilities and debugging.", focus:["Context selection and compression","Browser-based developer utilities","Debugging and open-source contribution workflows"], projects:["SYNTRA","Context Engineering Toolkit","CORS Toolkit"] },
 ];
 
 function Services() {
@@ -23,9 +23,9 @@ function Services() {
         <p>Engineering areas I explore through real projects.</p>
       </motion.header>
       <motion.div className="capability-rail" {...reveal}>
-        {areas.map(area => <button type="button" key={area.title} className="capability-node" aria-haspopup="dialog" onClick={() => setSelected(area)}>
+        {areas.map((area,index) => <button type="button" key={area.title} className="capability-node" aria-labelledby={`capability-title-${index}`} aria-describedby={`capability-detail-${index}`} aria-haspopup="dialog" onClick={() => setSelected(area)}>
           <span className="capability-node-icon"><area.icon size={25} strokeWidth={1.7} aria-hidden="true" /></span>
-          <span className="capability-node-title">{area.title}</span><ArrowUpRight className="capability-node-arrow" size={15} aria-hidden="true" />
+          <span id={`capability-title-${index}`} className="capability-node-title">{area.title}</span><span id={`capability-detail-${index}`} className="capability-node-detail">{area.detail}</span><ArrowUpRight className="capability-node-arrow" size={15} aria-hidden="true" />
         </button>)}
       </motion.div>
       <ProjectDialog title={selected?.title ?? null} onClose={() => setSelected(null)}>

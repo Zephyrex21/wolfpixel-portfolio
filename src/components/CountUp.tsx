@@ -5,6 +5,7 @@ interface CountUpProps {
   target: number;
   suffix?: string;
   duration?: number; // seconds
+  startRatio?: number;
 }
 
 /**
@@ -17,15 +18,16 @@ const CountUp: React.FC<CountUpProps> = ({
   target,
   suffix = "",
   duration = 2.6,
+  startRatio = .65,
 }) => {
   const ref = useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true, amount: 0.6 });
   const reduced = useReducedMotion();
-  const [display, setDisplay] = useState(() => Math.floor(target * .65));
+  const [display, setDisplay] = useState(() => Math.floor(target * startRatio));
 
   // Start a new interpolation when live data changes rather than freezing
   // on the initial fallback value. Keep the latest displayed value in a ref.
-  const displayedRef = useRef(Math.floor(target * .65));
+  const displayedRef = useRef(Math.floor(target * startRatio));
 
   useEffect(() => {
     if (!isInView || reduced) return;
@@ -53,7 +55,7 @@ const CountUp: React.FC<CountUpProps> = ({
   }, [isInView, duration, target, reduced]);
 
   return (
-    <span ref={ref}><span className="sr-only">{target}{suffix}</span><span aria-hidden="true">{reduced ? target : display}{suffix}</span></span>
+    <span ref={ref} data-count-started={isInView} data-counting={isInView && !reduced && display !== target} data-count-target={target}><span className="sr-only">{target}{suffix}</span><span aria-hidden="true">{reduced ? target : display}{suffix}</span></span>
   );
 };
 
