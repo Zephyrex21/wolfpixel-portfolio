@@ -152,6 +152,12 @@ try {
       assert.ok(Math.abs(boxes[3].height-boxes[4].height)<2 && Math.abs(boxes[4].height-boxes[5].height)<2);
     }
 
+    const reducedSkill=page.getByRole("button",{name:"React",exact:true});
+    await reducedSkill.hover();
+    assert.equal(await reducedSkill.locator("span").first().evaluate(el=>getComputedStyle(el).animationName),"none","Reduced motion disables icon animation");
+    assert.equal(await reducedSkill.evaluate(el=>getComputedStyle(el).transform),"none","Reduced motion disables icon lift");
+    assert.equal(await reducedSkill.locator(".skill-tooltip").evaluate(el=>getComputedStyle(el).visibility),"visible");
+    await page.mouse.move(0,0);
     assert.equal(await page.locator(".capability-node-detail").count(),6);
     assert.equal(await page.locator(".tool-row").count(), 4);
     const toolRow=page.locator(".tool-row").first();

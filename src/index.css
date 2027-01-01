@@ -755,3 +755,79 @@ html.theme-circular-reveal::view-transition-new(root) { animation:theme-circle .
   .capability-rail[data-rail-revealed="true"]::before,.capability-rail[data-rail-revealed="true"] .capability-node { animation:none; }
   .capability-rail::before { transform:none; }
 }
+
+/* Skills: restrained, local motion. Only the active card and icon respond. */
+.skill-atlas .skill-cluster {
+  --cluster-accent: #a7a7a7;
+  position:relative;
+  transition:translate .25s cubic-bezier(.22,1,.36,1), border-color .2s, box-shadow .25s;
+}
+.skill-atlas .skill-cluster:nth-child(1) { --cluster-accent:#a98b36; }
+.skill-atlas .skill-cluster:nth-child(2) { --cluster-accent:#438da5; }
+.skill-atlas .skill-cluster:nth-child(3) { --cluster-accent:#538f70; }
+.skill-atlas .skill-cluster:nth-child(4) { --cluster-accent:#588b75; }
+.skill-atlas .skill-cluster:nth-child(5) { --cluster-accent:#8b76c4; }
+.skill-atlas .skill-cluster:nth-child(6) { --cluster-accent:#738eab; }
+
+.skill-atlas .skill-cluster:focus-within {
+  z-index:3;
+  border-color:color-mix(in srgb,var(--cluster-accent) 50%,var(--t-border));
+}
+.skill-token {
+  transition:transform .24s cubic-bezier(.22,1,.36,1),border-color .2s,background .2s,box-shadow .22s;
+}
+.skill-token > span:first-child {
+  display:grid;
+  place-items:center;
+  transform-origin:center;
+  transition:color .18s;
+}
+.skill-token:focus-visible {
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--skill-accent) 24%,transparent);
+}
+.skill-tooltip { transition:opacity .16s,transform .18s,visibility .16s; transform:translate(-50%,3px); }
+.skill-token:hover .skill-tooltip,.skill-token:focus-visible .skill-tooltip,.skill-token[aria-pressed="true"] .skill-tooltip { transform:translate(-50%,0); }
+
+@media (hover:hover) and (pointer:fine) {
+  .skill-atlas .skill-cluster:hover {
+    z-index:3;
+    translate:0 -2px;
+    border-color:color-mix(in srgb,var(--cluster-accent) 55%,var(--t-border));
+    box-shadow:0 8px 24px -18px var(--cluster-accent),0 0 0 1px color-mix(in srgb,var(--cluster-accent) 13%,transparent);
+  }
+  .skill-cluster:hover .skill-cluster-heading svg {
+    color:color-mix(in srgb,var(--cluster-accent) 65%,var(--t-fg));
+  }
+  .skill-token:hover {
+    transform:translateY(-3px);
+    box-shadow:0 5px 12px -5px color-mix(in srgb,var(--skill-accent) 60%,transparent);
+  }
+  .skill-token:active { transform:translateY(-1px) scale(.97); }
+  .skill-token:hover > span:first-child { animation:skill-icon-nudge .48s cubic-bezier(.22,1,.36,1); }
+  .skill-token[aria-label="React"]:hover > span:first-child { animation-name:skill-icon-orbit; }
+  .skill-token[aria-label="Gemini"]:hover > span:first-child,
+  .skill-token[aria-label="GSAP"]:hover > span:first-child,
+  .skill-token[aria-label="FastAPI"]:hover > span:first-child,
+  .skill-token[aria-label="Supabase"]:hover > span:first-child { animation-name:skill-icon-spark; }
+}
+.skill-token:focus-visible > span:first-child { animation:skill-icon-nudge .48s cubic-bezier(.22,1,.36,1); }
+@keyframes skill-icon-nudge {
+  0%,100% { transform:none; }
+  38% { transform:translateY(-2px) rotate(-9deg) scale(1.11); }
+  70% { transform:rotate(4deg) scale(1.04); }
+}
+@keyframes skill-icon-orbit {
+  0%,100% { transform:none; }
+  45% { transform:rotate(32deg) scale(1.12); }
+}
+@keyframes skill-icon-spark {
+  0%,100% { transform:none; }
+  35% { transform:translateY(-3px) scale(1.16); }
+  68% { transform:translateY(1px) scale(.98); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .skill-atlas .skill-cluster,.skill-token,.skill-token > span:first-child,.skill-tooltip { transition:none; }
+  .skill-atlas .skill-cluster:hover { translate:none; }
+  .skill-token:hover > span:first-child,.skill-token:focus-visible > span:first-child { animation:none!important; }
+  .skill-tooltip { transform:translateX(-50%); }
+}
