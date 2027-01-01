@@ -67,16 +67,16 @@ const ContactForm: React.FC = () => {
         aria-live="polite"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col items-center justify-center text-center gap-3 py-10 text-background"
+        className="flex flex-col items-start gap-4 rounded-2xl border border-background/20 bg-background/[0.06] p-6 sm:p-8 text-background"
       >
-        <CheckCircle2 size={32} />
-        <p className="font-semibold text-lg">Message sent.</p>
-        <p className="text-sm text-background/70 max-w-xs">
-          Thanks for reaching out — I'll get back to you soon.
-        </p>
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-background/10"><CheckCircle2 size={25} aria-hidden="true" /></div>
+        <div>
+          <p className="font-semibold text-xl">Message sent.</p>
+          <p className="mt-2 text-sm text-background/70 max-w-md leading-relaxed">Thanks for reaching out to Saurabh Raj Shekhar. Your inquiry has been submitted.</p>
+        </div>
         <button
           onClick={() => setStatus("idle")}
-          className="mt-2 text-xs underline text-background/70 hover:text-background transition-colors cursor-pointer"
+          className="mt-1 rounded-full border border-background/30 px-5 py-2.5 text-sm font-medium text-background hover:bg-background/10 transition-colors cursor-pointer"
         >
           Send another message
         </button>

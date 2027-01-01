@@ -164,12 +164,16 @@ test("contact sends a safe Brevo request, accepts Gmail only, handles provider a
       assert.equal(options.headers.Authorization, undefined);
       assert.equal(options.method, "POST");
       const body = JSON.parse(options.body);
-      assert.deepEqual(body.sender, { name: "WolfPixel · Portfolio", email: "sender@example.com" });
+      assert.deepEqual(body.sender, { name: "Saurabh Raj Shekhar", email: "sender@example.com" });
       assert.deepEqual(body.to, [{ email: "recipient@example.com" }]);
       assert.deepEqual(body.replyTo, { email: "qa.user+project@gmail.com" });
       assert.ok(body.htmlContent.includes("&lt;script&gt;"));
       assert.ok(!body.htmlContent.includes("<script>"));
-      assert.equal(body.tags[0], "wolfpixel-contact");
+      assert.equal(body.tags[0], "portfolio-contact");
+      assert.equal(body.subject, "Portfolio inquiry from Test User");
+      for (const fragment of ["Saurabh Raj Shekhar", "New portfolio inquiry", "Contact details", "Email address", "Received", "IST", "Message", "Reply to sender", "mailto:qa.user+project@gmail.com", "saurabhraj.is-a.dev"]) assert.ok(body.htmlContent.includes(fragment), fragment);
+      assert.ok(!body.htmlContent.includes("WolfPixel"));
+      assert.ok(body.htmlContent.includes('role="presentation"'));
       return { ok: true, status: 201, json: async () => ({ messageId: "mock-id" }) };
     };
     for (const email of ["invalid", "user@example.com", "user@temp-mail.org", "user@gmail.com.evil.test", "x".repeat(255) + "@gmail.com"]) {
