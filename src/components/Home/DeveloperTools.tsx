@@ -54,11 +54,8 @@ const stagger: Variants = {
 
 /* ===================== Tool Row ===================== */
 
-const TILT_MAX_DEG = 5;
-
 const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
   const rowRef = useRef<HTMLDivElement>(null);
-  const rectCache = useRef<DOMRect | null>(null);
   const isInView = useInView(rowRef, { once: true, amount: 0.6 });
 
   const reduced = useReducedMotion();
@@ -66,8 +63,7 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const copyTimer = useRef<number>(0);
-  const tiltFrame = useRef<number>(0);
-  useEffect(() => () => { clearTimeout(copyTimer.current); cancelAnimationFrame(tiltFrame.current); }, []);
+  useEffect(() => () => { clearTimeout(copyTimer.current); }, []);
 
   // One-time typewriter effect when the row scrolls into view.
   useEffect(() => {
@@ -81,36 +77,6 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
     }, 32);
     return () => clearInterval(id);
   }, [isInView, tool.name, reduced]);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = rowRef.current;
-    if (!el || reduced) return;
-    const rect = rectCache.current ?? el.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    const rotateY = (x / rect.width - 0.5) * TILT_MAX_DEG * 2;
-    const rotateX = (y / rect.height - 0.5) * -TILT_MAX_DEG * 2;
-
-    cancelAnimationFrame(tiltFrame.current);
-    tiltFrame.current = requestAnimationFrame(() => {
-      el.style.setProperty("--x", `${x}px`);
-      el.style.setProperty("--y", `${y}px`);
-      el.style.transform = `perspective(700px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.015)`;
-    });
-  };
-
-  const handleMouseEnter = () => {
-    rectCache.current = rowRef.current?.getBoundingClientRect() ?? null;
-  };
-
-  const handleMouseLeave = () => {
-    const el = rowRef.current;
-    if (!el) return;
-    cancelAnimationFrame(tiltFrame.current);
-    el.style.transform = "perspective(700px) rotateX(0deg) rotateY(0deg) scale(1)";
-    rectCache.current = null;
-  };
 
   const handleCopy = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -132,12 +98,8 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
     <motion.div
       ref={rowRef}
       variants={fadeUp}
-      onMouseEnter={handleMouseEnter}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
       className="
-        tool-row-tilt
-        group
+        tool-row
         relative
         overflow-hidden
         rounded-xl
@@ -149,12 +111,6 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
         gap-5
       "
     >
-      {/* Cursor-tracked spotlight */}
-      <div
-        className="tool-spotlight pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        aria-hidden="true"
-      />
-
       <div className="relative">
         <div className="flex items-center gap-3">
           <Terminal size={14} className="shrink-0" />
@@ -202,7 +158,6 @@ const ToolRow: React.FC<{ tool: toolItem }> = ({ tool }) => {
           text-background
           transition-all duration-300
           hover:bg-background/20
-          hover:scale-[1.03]
           self-start shrink-0
         "
         aria-label={`View Repo: ${tool.name} on GitHub`}

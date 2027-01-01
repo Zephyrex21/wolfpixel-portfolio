@@ -12,7 +12,6 @@ export function useModalFocus(open: boolean, ref: RefObject<HTMLElement>, initia
       .filter(el => el.tabIndex >= 0 && el.getClientRects().length > 0);
     const focusFirst = () => (initial && dialog.querySelector<HTMLElement>(initial) || tabbables()[0] || dialog).focus({ preventScroll: true });
     const isTop = () => Array.from(document.querySelectorAll("[data-dialog-active]")).at(-1) === dialog;
-    const frame = requestAnimationFrame(focusFirst);
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Tab" || !isTop()) return;
       const items = tabbables();
@@ -28,8 +27,9 @@ export function useModalFocus(open: boolean, ref: RefObject<HTMLElement>, initia
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("focusin", onFocus);
+    // Focus immediately after the dialog is committed; a deferred frame can steal focus from a fast keyboard interaction.
+    if (isTop() && !dialog.contains(document.activeElement)) focusFirst();
     return () => {
-      cancelAnimationFrame(frame);
       delete dialog.dataset.dialogActive;
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("focusin", onFocus);
