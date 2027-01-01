@@ -14,7 +14,7 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
     });
     await page.route("**/api/contact",route=>route.fulfill({status:200,contentType:"application/json",body:'{"success":true}'}));
     await page.goto(base);
-    await page.locator("#contact").waitFor();
+    await page.locator("#contact").waitFor().catch(async error => { console.error("Page errors:", errors, "Body:", (await page.locator("body").innerText()).slice(-2500)); throw error; });
     assert.equal(pullCalls,0,"Offscreen open-source section does not fetch PR statuses on load");
     const orbit=page.locator(".portrait-orbit");
     await page.waitForFunction(()=>document.querySelector(".portrait-orbit")?.getAttribute("data-orbit-running")==="true");

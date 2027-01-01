@@ -16,8 +16,10 @@ try {
     page.on("pageerror", error => errors.push(error.message));
     await page.route("**/api/contact", route => route.fulfill({ status: 503, contentType: "application/json", body: '{"error":"not-configured"}' }));
     await page.route("https://api.github.com/repos/**/pulls/**", route => route.fulfill({ status: 503, body: "{}" }));
+    await page.route("https://api.github.com/users/Zephyrex21", route => route.fulfill({ status: 200, json: { public_repos: 62 } }));
     await page.goto(base);
-    await page.locator("#contact").waitFor();
+    await page.locator("#contact").waitFor().catch(async error => { console.error("Page errors:", errors, "Body:", (await page.locator("body").innerText()).slice(-2500)); throw error; });
+    await page.waitForFunction(() => Array.from(document.querySelectorAll(".hero-stat [data-count-target]")).some(el => el.getAttribute("data-count-target") === "62"));
     assert.equal(await page.locator(".work-card").count(), 6);
     assert.equal(await page.locator(".portrait-orbit-track").evaluate(el=>getComputedStyle(el).animationName),"none","Reduced motion disables portrait orbit");
     assert.equal(await page.locator(".portrait-orbit-control,.role-pause").count(),0);
@@ -198,6 +200,9 @@ try {
     const projectDialog = page.getByRole("dialog", { name: "AI Data Analyst Agent" , exact: true });
     await projectDialog.waitFor();
     assert.match(await projectDialog.locator(".project-detail-preview img").getAttribute("src"), /current-dark\.webp/);
+    assert.match(await projectDialog.locator(".project-detail-preview img").getAttribute("srcset"), /current-dark-640\.webp 640w/);
+    await page.waitForFunction(() => document.querySelector(".project-detail-dialog[open] .project-detail-preview img")?.naturalWidth > 0);
+    assert.match(await projectDialog.locator(".project-detail-preview img").evaluate(el=>el.currentSrc), /current-dark-640\.webp$/,"Normal-DPR modal loads the smaller identical screenshot");
     assert.equal(await projectDialog.locator(".architecture-layer").count(),4);
     assert.equal(await projectDialog.getByRole("link",{name:"Architecture documentation"}).count(),1);
     assert.ok(await projectDialog.locator(".architecture-diagram").evaluate(el=>el.scrollWidth<=el.clientWidth+1),"Architecture diagram fits");
@@ -205,6 +210,7 @@ try {
     assert.deepEqual(modalAxe.violations.map(v => v.id), [], "Project overview modal accessibility");
     await projectDialog.getByRole("button", { name: "Enlarge AI Data Analyst Agent screenshot" }).click();
     assert.ok(await page.getByRole("dialog", { name: "AI Data Analyst Agent screenshot" }).isVisible());
+    assert.match(await page.getByRole("dialog", { name: "AI Data Analyst Agent screenshot" }).locator("img").getAttribute("src"), /current-dark\.webp$/,"Enlarged screenshot retains full resolution");
     await page.keyboard.press("Escape");
     await page.getByRole("dialog", { name: "AI Data Analyst Agent screenshot" }).waitFor({ state: "hidden" });
     await projectDialog.getByRole("button", {name:"Close project details"}).click();

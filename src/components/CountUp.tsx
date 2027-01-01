@@ -28,7 +28,6 @@ const CountUp: React.FC<CountUpProps> = ({
   }, [enabled, isInView, started]);
   const initialDisplay = Math.floor(target * startRatio);
   const displayedRef = useRef(initialDisplay);
-  const initialText = useRef(initialDisplay);
   useLayoutEffect(() => {
     const root = ref.current, valueNode = numeral.current;
     if (!root || !valueNode) return;
@@ -44,6 +43,7 @@ const CountUp: React.FC<CountUpProps> = ({
     }
     if (!started) { write(displayedRef.current); return; }
     const initialValue = displayedRef.current;
+    write(initialValue);
     if (initialValue === target || duration <= 0) {
       write(target);
       root.dataset.counting = "false";
@@ -64,7 +64,7 @@ const CountUp: React.FC<CountUpProps> = ({
     return () => { cancelAnimationFrame(raf); root.dataset.counting = "false"; };
   }, [started, reduced, target, duration, suffix]);
 
-  return <span ref={ref} data-count-started={started} data-counting="false" data-count-target={target}><span className="sr-only">{target}{suffix}</span><span ref={numeral} aria-hidden="true">{initialText.current}{suffix}</span></span>;
+  return <span ref={ref} data-count-started={started} data-counting="false" data-count-target={target}><span className="sr-only">{target}{suffix}</span><span ref={numeral} aria-hidden="true" /></span>;
 };
 
 export default CountUp;
