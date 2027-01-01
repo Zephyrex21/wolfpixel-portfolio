@@ -15,6 +15,18 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
     await nav.getByRole("link",{name:"Contributions"}).click();
     await page.waitForFunction(()=>document.querySelector('nav[aria-label="Main navigation"] [aria-current]')?.textContent==="Contributions");
     assert.match(page.url(),/#contributions$/);
+    await page.locator('[data-oss-featured="pytorch/pytorch"]').click();
+    const ossDetails=page.getByRole("dialog",{name:"PyTorch",exact:true});
+    await ossDetails.waitFor();
+    assert.equal(await ossDetails.locator('[data-contribution-status]').count(),1);
+    await page.keyboard.press("Escape");
+    await ossDetails.waitFor({state:"hidden"});
+    await page.locator("#contributions").getByRole("button",{name:/Show more/}).click();
+    const history=page.getByRole("dialog",{name:"Contribution history",exact:true});
+    await history.waitFor();
+    assert.ok(await history.locator("[data-oss-repository]").count()>6);
+    await history.getByRole("button",{name:"Close contribution details"}).click();
+    await history.waitFor({state:"hidden"});
     await nav.getByRole("link",{name:"Contact"}).click();
     await page.waitForFunction(()=>document.querySelector('nav[aria-label="Main navigation"] [aria-current]')?.textContent==="Contact");
     await page.locator("#cf-name").fill("QA Tester");
