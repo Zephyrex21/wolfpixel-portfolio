@@ -398,8 +398,8 @@ body::after { mix-blend-mode: normal; opacity: .018; }
 .nav-active-indicator { position: absolute; inset: 0; border-radius: 11px; background: var(--portfolio-surface); z-index: -1; }
 .nav-link-label { position: relative; }
 .hero-name-line { display: block; overflow: hidden; padding-block: .055em; margin-block: -.055em; }
-.hero-name-line > span { display: block; animation: name-arrive .85s cubic-bezier(.22,1,.36,1) both; }
-.hero-name-line + .hero-name-line > span { animation-delay: .09s; }
+.hero-name-line > span { display: block; animation: name-arrive .42s cubic-bezier(.22,1,.36,1) both; }
+.hero-name-line + .hero-name-line > span { animation-delay: .04s; }
 .hero-enter { animation: hero-arrive .48s cubic-bezier(.22,1,.36,1) both; }
 .hero-role { display: flex; align-items: center; gap: 7px; }
 .role-pause { flex: none; min-width: 28px; min-height: 28px; border-radius: 7px; font-size: .72rem; color: var(--t-muted); cursor: pointer; }

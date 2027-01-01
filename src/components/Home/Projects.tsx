@@ -7,16 +7,6 @@ import { projectTracks, projectEvidence, type ProjectTrack, type CaseStudy } fro
 import { evidenceReviewedOn, validationFor, type ProjectValidation } from "../../data/projectValidation";
 import ProjectDialog from "./ProjectDialog";
 
-// Warm the matching alternative only after the visible lazy image loads.
-const warmedPreviews = new Set<string>();
-function warmPreview(src: string | undefined) {
-  if (!src || warmedPreviews.has(src)) return;
-  warmedPreviews.add(src);
-  const image = new Image();
-  image.src = src;
-  void image.decode().catch(() => warmedPreviews.delete(src));
-}
-
 interface Preview {
   title: string;
   src: string;
@@ -27,7 +17,7 @@ function ProjectPreview({ project, theme }: { project: projectItem; theme: Theme
   const [failedSrc, setFailedSrc] = useState<string>();
   if (src && failedSrc !== src) return (
     <div className="work-preview work-preview-button">
-      <picture className="contents">{responsive && <source media="(max-width: 767px)" srcSet={src.replace(".webp", "-640.webp")} />}<img src={src} alt={`${project.title} application screenshot`} loading="lazy" decoding="async" onLoad={() => { warmedPreviews.add(src); if (window.innerWidth >= 960) { window.setTimeout(() => warmPreview(project.image?.[theme === "dark" ? "light" : "dark"]), 2000); } }} onError={() => setFailedSrc(src)} /></picture>
+      <picture className="contents">{responsive && <source media="(max-width: 767px)" srcSet={src.replace(".webp", "-640.webp")} />}<img src={src} alt={`${project.title} application screenshot`} loading="lazy" decoding="async" onError={() => setFailedSrc(src)} /></picture>
       <span className="work-enlarge"><ArrowUpRight size={16} aria-hidden="true" /></span>
     </div>
   );
@@ -193,7 +183,7 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
                 <span className="work-status"><span aria-hidden="true" />{project.status === "completed" ? "Shipped" : "In development"}</span>
               </div>
               <p className="work-description">{project.description}</p>
-              <button type="button" className="project-card-trigger" onClick={() => openProject(project)} aria-label={`View details: ${project.title}`}>Project details <ArrowUpRight size={16} aria-hidden="true" /></button>
+              <button type="button" className="project-card-trigger" onClick={() => openProject(project)} aria-label={`Project details: ${project.title}`}>Project details <ArrowUpRight size={16} aria-hidden="true" /></button>
             </div>
           </motion.article>
         ))}

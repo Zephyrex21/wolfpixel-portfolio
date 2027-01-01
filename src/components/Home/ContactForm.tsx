@@ -5,11 +5,12 @@ import { profile } from "../../data/profile";
 import { fadeUp } from "../../utils/animations";
 import { isGmailAddress } from "../../utils/contactEmail";
 
-type Status = "idle" | "sending" | "success" | "error" | "not-configured";
+type Status = "idle" | "sending" | "success" | "error" | "not-configured" | "limited" | "duplicate" | "uncertain";
 
 const ContactForm: React.FC = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState("");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [attempted, setAttempted] = useState(false);
@@ -37,10 +38,13 @@ const ContactForm: React.FC = () => {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), email: email.trim(), message: message.trim() }),
-        signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({ name: name.trim(), email: email.trim(), message: message.trim(), website }),
+        signal: AbortSignal.timeout(18000),
       });
 
+      if (res.status === 429) { setStatus("limited"); return; }
+      if (res.status === 409) { setStatus("duplicate"); return; }
+      if (res.status === 504) { setStatus("uncertain"); return; }
       if (res.status === 503) {
         setStatus("not-configured");
         return;
@@ -56,7 +60,7 @@ const ContactForm: React.FC = () => {
       setEmail("");
       setMessage("");
     } catch {
-      setStatus("error");
+      setStatus("uncertain");
     }
   };
 
@@ -71,7 +75,7 @@ const ContactForm: React.FC = () => {
       >
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-background/10"><CheckCircle2 size={25} aria-hidden="true" /></div>
         <div>
-          <p className="font-semibold text-xl">Message sent.</p>
+          <p className="font-semibold text-xl">Message submitted.</p>
           <p className="mt-2 text-sm text-background/70 max-w-md leading-relaxed">Thanks for reaching out to Saurabh Raj Shekhar. Your inquiry has been submitted.</p>
         </div>
         <button
@@ -91,6 +95,7 @@ const ContactForm: React.FC = () => {
       className="space-y-4"
       noValidate
     >
+      <div hidden aria-hidden="true"><label htmlFor="cf-website">Leave blank</label><input id="cf-website" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} /></div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label htmlFor="cf-name" className="contact-field-label">
@@ -148,7 +153,7 @@ const ContactForm: React.FC = () => {
         {attempted && errors.message && <p id="cf-message-error" className="contact-field-error">{errors.message}</p>}
       </div>
 
-      {(status === "error" || status === "not-configured") && (
+      {(["error", "not-configured", "limited", "duplicate", "uncertain"].includes(status)) && (
         <div
           role="alert"
           aria-live="assertive"
@@ -156,7 +161,10 @@ const ContactForm: React.FC = () => {
         >
           <AlertCircle size={14} className="shrink-0 mt-0.5" />
           <span>
-            {status === "not-configured"
+            {status === "limited" ? "Too many messages. Please wait before trying again or use an email draft."
+              : status === "duplicate" ? "This message was recently submitted. Please wait before retrying."
+              : status === "uncertain" ? "Delivery could not be confirmed. Please wait before retrying to avoid a duplicate."
+              : status === "not-configured"
               ? "Direct delivery is unavailable. You can open an email draft instead."
               : "Your message could not be delivered. Try again or open an email draft."}
           </span>
@@ -172,7 +180,7 @@ const ContactForm: React.FC = () => {
         {status === "sending" ? "Sending..." : "Send message"}
         <Send size={15} />
       </button>
-      {isValidEmail && (status === "error" || status === "not-configured") && <a className="contact-email-draft" href={mailto}>Open email draft instead</a>}
+      {isValidEmail && (["error", "not-configured", "limited", "duplicate", "uncertain"].includes(status)) && <a className="contact-email-draft" href={mailto}>Open email draft instead</a>}
     </motion.form>
   );
 };

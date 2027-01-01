@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp } from "lucide-react";
-import { getLenis } from "../utils/smoothScroll";
+import { scrollToTarget } from "../utils/smoothScroll";
 import { EASE_PREMIUM } from "../utils/animations";
 
 const SHOW_AFTER_PX = 800;
@@ -24,15 +24,7 @@ const BackToTop: React.FC = () => {
   }, []);
 
   const handleClick = () => {
-    const lenis = getLenis();
-    if (lenis) {
-      lenis.scrollTo(0, { duration: 1.4 });
-      return;
-    }
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+    scrollToTarget("#home");
   };
 
   return (

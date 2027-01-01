@@ -2,9 +2,10 @@ import { useEffect, useLayoutEffect, useState, useCallback, useRef, lazy, Suspen
 import AppRoutes from "./routes/AppRoutes";
 import { MotionConfig } from "framer-motion";
 import { Theme } from "./utils/constants";
-import { initSmoothScroll, destroySmoothScroll, scrollToTarget } from "./utils/smoothScroll";
+import { scrollToTarget } from "./utils/smoothScroll";
 import { printConsoleEasterEgg } from "./utils/consoleEasterEgg";
-import CommandPalette from "./components/CommandPalette";
+import ErrorBoundary from "./components/ErrorBoundary";
+const CommandPalette = lazy(() => import("./components/CommandPalette"));
 import ScrollProgress from "./components/ScrollProgress";
 import BackToTop from "./components/BackToTop";
 import EchoLauncher from "./components/EchoLauncher";
@@ -28,6 +29,21 @@ function App() {
   usePortfolioReveal();
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [sortRequested, setSortRequested] = useState(false);
+  const [commandsRequested, setCommandsRequested] = useState(false);
+  useEffect(() => {
+    if (commandsRequested) return;
+    const open = () => setCommandsRequested(true);
+    const key = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k" &&
+          !document.querySelector('[data-dialog-active][aria-label="Sort visualizer"]')) {
+        event.preventDefault();
+        open();
+      }
+    };
+    window.addEventListener("open-command-palette", open);
+    window.addEventListener("keydown", key);
+    return () => { window.removeEventListener("open-command-palette", open); window.removeEventListener("keydown", key); };
+  }, [commandsRequested]);
   useEffect(() => {
     const requestSort = () => setSortRequested(true);
     window.addEventListener("open-sort-visualizer", requestSort);
@@ -75,14 +91,10 @@ function App() {
     };
   }, [theme]);
 
-  // Smooth scroll (Lenis) + a single delegated handler so every
+  // Native smooth scroll + a single delegated handler so every
   // `href="#section"` link sitewide (navbar, footer, mobile menu)
   // routes through it consistently.
   useEffect(() => {
-    initSmoothScroll();
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onMotionChange = () => { destroySmoothScroll(); initSmoothScroll(); };
-    motionPreference.addEventListener("change", onMotionChange);
 
     // A direct section or case-study URL may arrive before a lazy section exists.
     let anchorFrame = 0;
@@ -95,12 +107,20 @@ function App() {
       anchorFrame = requestAnimationFrame(() => element.scrollIntoView({ behavior: "instant", block: "start" }));
       return true;
     };
-    if (!scrollInitialAnchor()) {
+    const syncAnchor = () => {
+      anchorObserver?.disconnect();
+      cancelAnimationFrame(anchorFrame);
+      if (window.location.hash) window.dispatchEvent(new Event("portfolio-reveal-sections"));
+      if (!scrollInitialAnchor()) {
       anchorObserver = new MutationObserver(() => {
         if (scrollInitialAnchor()) anchorObserver?.disconnect();
       });
       anchorObserver.observe(document.body, { childList: true, subtree: true });
-    }
+      }
+    };
+    syncAnchor();
+    window.addEventListener("popstate", syncAnchor);
+    window.addEventListener("hashchange", syncAnchor);
 
     const handleAnchorClick = (e: MouseEvent) => {
       const anchor = (e.target as HTMLElement)?.closest?.(
@@ -111,9 +131,9 @@ function App() {
       const hash = anchor.getAttribute("href");
       if (!hash || hash === "#") return;
       const el = document.getElementById(hash.slice(1));
-      if (!el) return;
+      if (!el) { window.dispatchEvent(new Event("portfolio-reveal-sections")); return; }
       e.preventDefault();
-      scrollToTarget(el, -90);
+      scrollToTarget(el);
       if (e.detail === 0) {
         if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
         el.focus({ preventScroll: true });
@@ -124,10 +144,11 @@ function App() {
 
     return () => {
       document.removeEventListener("click", handleAnchorClick);
-      motionPreference.removeEventListener("change", onMotionChange);
+      window.removeEventListener("popstate", syncAnchor);
+      window.removeEventListener("hashchange", syncAnchor);
       cancelAnimationFrame(anchorFrame);
       anchorObserver?.disconnect();
-      destroySmoothScroll();
+
     };
   }, []);
 
@@ -139,11 +160,11 @@ function App() {
     <MotionConfig reducedMotion="user">
       <div ref={themeVeil} className="theme-veil" aria-hidden="true" />
       <ScrollProgress />
-      <CommandPalette theme={theme} onToggleTheme={toggleTheme} />
-      {sortRequested && <Suspense fallback={null}><SortVisualizer /></Suspense>}
+      {commandsRequested && <ErrorBoundary section="Command palette"><Suspense fallback={null}><CommandPalette theme={theme} onToggleTheme={toggleTheme} /></Suspense></ErrorBoundary>}
+      {sortRequested && <ErrorBoundary section="Sort visualizer"><Suspense fallback={null}><SortVisualizer /></Suspense></ErrorBoundary>}
       <AppRoutes theme={theme} onToggleTheme={toggleTheme} />
       <BackToTop />
-      {window.location.pathname === "/" && <EchoLauncher />}
+      {window.location.pathname === "/" && <ErrorBoundary section="ECHO"><EchoLauncher /></ErrorBoundary>}
     </MotionConfig>
   );
 }

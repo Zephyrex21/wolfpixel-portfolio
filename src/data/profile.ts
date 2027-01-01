@@ -12,6 +12,6 @@ export const profile = {
   email: "shekharsaurabhraj@gmail.com",
   resumeHref: "/assets/resume.pdf?v=20270101",
   resumeFileName: "Saurabh_Raj_Shekhar_Master_Resume.pdf",
-  portfolio: "https://wolfpixel-portfolio.vercel.app",
+  portfolio: "https://saurabhraj.is-a.dev",
   echo: "https://echo-ai-portfolio.vercel.app",
 } as const;

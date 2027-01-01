@@ -1,6 +1,6 @@
 // Dated, source-linked snapshot. Personal-repository and mirror-sync PRs are excluded from upstream totals.
 export const contributionReviewedAt = "2027-01-01";
-export const contributionStatuses = ["merged", "open", "discussion", "related"] as const;
+export const contributionStatuses = ["merged", "open", "closed", "discussion", "related"] as const;
 export type ContributionStatus = typeof contributionStatuses[number];
 export type ContributionFilter = "all" | ContributionStatus;
 export interface Contribution {
@@ -230,12 +230,12 @@ export const contributions: readonly Contribution[] = [
     "summary": "Reproduced the issue, shared a proposed fix and tests on a personal fork, and requested maintainer guidance. Not an upstream merge."
   }
 ];
-export function contributionCount(status: ContributionFilter) {
-  return contributions.filter(item => status === "all" || item.status === status).length;
+export function contributionCount(status: ContributionFilter, records: readonly Contribution[] = contributions) {
+  return records.filter(item => status === "all" || item.status === status).length;
 }
-export function contributionGroups(status: ContributionFilter) {
+export function contributionGroups(status: ContributionFilter, records: readonly Contribution[] = contributions) {
   const groups = new Map<string, Contribution[]>();
-  for (const item of contributions) {
+  for (const item of records) {
     if (status !== "all" && item.status !== status) continue;
     const group = groups.get(item.repository) ?? [];
     group.push(item);

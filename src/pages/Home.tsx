@@ -1,14 +1,11 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import ErrorBoundary from "../components/ErrorBoundary";
 import Hero from "../components/Home/Hero";
 import Projects from "../components/Home/Projects";
 import type { Theme } from "../utils/constants";
 import { flagshipProjects, moreProjects } from "../data/projects";
 
-// Below-the-fold sections are code-split — Hero and Projects (the
-// first thing anyone sees) load eagerly; everything the person only
-// reaches by scrolling loads in parallel right after, cutting initial
-// JS parse/execute time without the person ever noticing a loading
-// state in practice.
+// Below-fold components mount near the viewport or after a short delay.
 const MoreProjects = lazy(() => import("../components/Home/MoreProjects"));
 const OpenSource = lazy(() => import("../components/Home/OpenSource"));
 const DeveloperTools = lazy(() => import("../components/Home/DeveloperTools"));
@@ -17,36 +14,48 @@ const About = lazy(() => import("../components/Home/About"));
 const Services = lazy(() => import("../components/Home/Services"));
 const Contact = lazy(() => import("../components/Home/Contact"));
 
-// Minimal-height placeholder — prevents a jarring layout jump while a
-// chunk loads, without needing to hand-tune a skeleton per section.
-const SectionFallback = () => <div className="min-h-[50vh]" />;
+const SectionFallback = () => <div className="min-h-[50vh]" aria-hidden="true" />;
+function DeferredSection({ name, children }: { name: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(() => !!window.location.hash);
+  useEffect(() => {
+    if (ready) return;
+    const reveal = () => setReady(true);
+    const timer = window.setTimeout(reveal, 2500);
+    const observer = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) reveal(); }, { rootMargin: "700px" });
+    if (ref.current) observer.observe(ref.current);
+    window.addEventListener("portfolio-reveal-sections", reveal);
+    return () => { observer.disconnect(); clearTimeout(timer); window.removeEventListener("portfolio-reveal-sections", reveal); };
+  }, [ready]);
+  return <div ref={ref}><ErrorBoundary section={name}><Suspense fallback={<SectionFallback />}>{ready ? children : <SectionFallback />}</Suspense></ErrorBoundary></div>;
+}
 
 const Home: React.FC<{ theme: Theme }> = ({ theme }) => {
   return (
     <>
       <Hero />
-      <Projects projects={flagshipProjects} theme={theme} />
-      <Suspense fallback={<SectionFallback />}>
+      <ErrorBoundary section="Featured projects"><Projects projects={flagshipProjects} theme={theme} /></ErrorBoundary>
+      <DeferredSection name="More projects">
         <MoreProjects projects={moreProjects} />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
+      </DeferredSection>
+      <DeferredSection name="Open source">
         <OpenSource />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
+      </DeferredSection>
+      <DeferredSection name="Developer tools">
         <DeveloperTools />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
+      </DeferredSection>
+      <DeferredSection name="Skills">
         <Skills />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
+      </DeferredSection>
+      <DeferredSection name="About">
         <About />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
+      </DeferredSection>
+      <DeferredSection name="Services">
         <Services />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
+      </DeferredSection>
+      <DeferredSection name="Contact">
         <Contact />
-      </Suspense>
+      </DeferredSection>
     </>
   );
 };

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://wolfpixel-portfolio.vercel.app/sitemap.xml
+Sitemap: https://saurabhraj.is-a.dev/sitemap.xml

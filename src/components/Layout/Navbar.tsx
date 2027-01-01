@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Github, Moon, Sun, Command, Menu, X, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import type { Theme } from "../../utils/constants";
+import { SECTION_OFFSET } from "../../utils/smoothScroll";
 import { profile } from "../../data/profile";
 
 const links = ["Projects", "Contributions", "Tools", "Skills", "About", "Contact"];
@@ -16,24 +17,31 @@ export default function Navbar({ theme, onToggleTheme }: { theme: Theme; onToggl
   const reduced = useReducedMotion();
   useEffect(() => {
     let frame = 0;
+    let positions: { id: string; top: number }[] = [];
+    function measure() {
+      positions = sectionIds.flatMap(id => {
+        const el = document.getElementById(id);
+        return el ? [{ id, top: el.getBoundingClientRect().top + window.scrollY }] : [];
+      });
+      queue();
+    }
     function update() {
       frame = 0;
       setScrolled(previous => previous ? window.scrollY > 12 : window.scrollY > 26);
       let current = "home";
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= Math.min(160, window.innerHeight * .3)) current = id;
-      }
+      for (const { id, top } of positions) { if (top <= window.scrollY + SECTION_OFFSET + 20) current = id; }
       setActive(current);
       if (sectionIds.every(id => document.getElementById(id))) observer.disconnect();
     }
     function queue() { if (!frame) frame = requestAnimationFrame(update); }
-    const observer = new MutationObserver(queue);
+    const observer = new MutationObserver(measure);
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(document.body);
     observer.observe(document.getElementById("root") ?? document.body, { childList: true, subtree: true });
     window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
-    update();
-    return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener("scroll", queue); window.removeEventListener("resize", queue); };
+    window.addEventListener("resize", measure);
+    measure();
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); resizeObserver.disconnect(); window.removeEventListener("scroll", queue); window.removeEventListener("resize", measure); };
   }, []);
   useEffect(() => {
     if (!menuOpen) return;
@@ -54,7 +62,7 @@ export default function Navbar({ theme, onToggleTheme }: { theme: Theme; onToggl
   return (
     <header ref={header} className={`portfolio-nav ${scrolled ? "portfolio-nav-scrolled" : ""}`}>
       <div className="portfolio-nav-inner">
-        <a className="portfolio-wordmark font-funnel" href="#home" onClick={() => setMenuOpen(false)} aria-label="Saurabh — Home">Saurabh<span>.</span></a>
+        <a className="portfolio-wordmark font-funnel" href="#home" onClick={() => setMenuOpen(false)} aria-label="Saurabh. — Home">Saurabh<span>.</span></a>
         <nav className="portfolio-desktop-nav" aria-label="Main navigation">
           {links.map(label => {
             const id = label.toLowerCase();

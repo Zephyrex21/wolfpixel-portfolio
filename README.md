@@ -1,6 +1,6 @@
 # WolfPixel — Saurabh Raj Shekhar
 
-[Live portfolio](https://wolfpixel-portfolio.vercel.app/) · [ECHO AI portfolio](https://echo-ai-portfolio.vercel.app/) · [GitHub](https://github.com/Zephyrex21)
+[Live portfolio](https://saurabhraj.is-a.dev/) · [ECHO AI portfolio](https://echo-ai-portfolio.vercel.app/) · [GitHub](https://github.com/Zephyrex21)
 
 A monochromatic, developer-focused portfolio for Saurabh Raj Shekhar, a Computer Science and Data Science undergraduate at NSUT Delhi. The site presents selected applied AI, data and software engineering projects, developer tools, skills and a career timeline.
 
@@ -79,3 +79,11 @@ The production site self-hosts the Latin variable fonts with their OFL licenses,
 ### Project evidence and guided demonstrations
 
 Project cards open accessible, shareable detail dialogs rather than expanding inline. Featured dialogs separate overview, measured evidence and guided demonstrations. The [project evidence review](docs/project-evidence.md) records source runs, benchmark scope, release snapshots and the update policy. Synthetic demo inputs live in `public/demo/`; they are not real user records.
+
+### Contact protection and deployment checks
+
+The contact endpoint rejects missing/cross-site origins, uses a honeypot, and applies a bounded per-instance rate limit and duplicate window. For distributed limits across Vercel instances, configure both `PORTFOLIO_REDIS_URL` and `PORTFOLIO_REDIS_TOKEN` (Upstash REST). These are server-side variables, never VITE_ variables. Redis keys use an application-specific prefix and HMAC identifiers, and expire automatically. A configured Redis failure returns a safe 503 and preserves the mail draft fallback. Without these variables the protection is per instance only, not a global quota. No paid resources are required for the code itself. Prefer a separate database; do not reuse an unrelated project database without approval.
+
+The API returns 409 for recently submitted identical messages, 429 for rate limits, and 504 for uncertain delivery; request IDs can correlate provider failures without logging message content. Provider acceptance is not proof of mailbox delivery.
+
+The CI checks the full app dependency tree, TypeScript API and frontend, browser regression suite and Lighthouse thresholds. CSP is in report-only mode initially; frame protection is enforced independently with X-Frame-Options.
