@@ -6,6 +6,7 @@ import {
 } from "../../data/contributions";
 import { acquireScrollLock, releaseScrollLock } from "../../utils/scrollLock";
 import "./OpenSource.css";
+import { useDialogMorph } from "../../utils/useDialogMorph";
 import CountUp from "../CountUp";
 
 const filters: { id: ContributionFilter; label: string }[] = [
@@ -70,15 +71,16 @@ export default function OpenSource() {
   const [view, setView] = useState<DialogView | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
+  const { remember, open, close } = useDialogMorph();
   const titleId = useId();
   const dialogOpen = view !== null;
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialogOpen || !dialog) return;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) { remember(openerRef.current); open(dialog); }
     acquireScrollLock();
     return releaseScrollLock;
-  }, [dialogOpen]);
+  }, [dialogOpen, remember, open]);
   useEffect(() => {
     if (!view) return;
     dialogRef.current?.querySelector<HTMLElement>(".oss-dialog-content")?.scrollTo(0, 0);
@@ -159,8 +161,8 @@ export default function OpenSource() {
       </div>
       {sortedHistory.length > 6 && <button type="button" className="oss-show-more" aria-haspopup="dialog" onClick={event => { openerRef.current = event.currentTarget; setView({type:"history"}); }}>Show more <span>({sortedHistory.length - 6})</span><ChevronRight size={16} aria-hidden="true" /></button>}
       <dialog ref={dialogRef} className="oss-dialog" data-lenis-prevent aria-labelledby={view ? titleId : undefined}
-        aria-label={view ? undefined : "Contribution details"} onClose={closeDetails}
-        onClick={event => { if (event.target === event.currentTarget) dialogRef.current?.close(); }}>
+        aria-label={view ? undefined : "Contribution details"} onClose={closeDetails} onCancel={event => {event.preventDefault();close(event.currentTarget);}}
+        onClick={event => { if (event.target === event.currentTarget) close(event.currentTarget); }}>
         {view && <div className="oss-dialog-inner">
           <header className="oss-dialog-header">
             <div className="oss-dialog-identity">
@@ -171,7 +173,7 @@ export default function OpenSource() {
                 <div className="oss-dialog-meta"><RepositoryStars repository={selectedRepo} /><span>{selectedEntries.length} {selectedEntries.length === 1 ? "record" : "records"}</span></div>
               </> : <p className="oss-dialog-meta">{count(filter)} records across {groups.length} repositories · {filters.find(item => item.id === filter)?.label}</p>}
             </div>
-            <button type="button" className="oss-dialog-close" aria-label="Close contribution details" onClick={() => dialogRef.current?.close()}><X size={22} aria-hidden="true" /></button>
+            <button type="button" className="oss-dialog-close" aria-label="Close contribution details" onClick={() => {if(dialogRef.current) close(dialogRef.current);}}><X size={22} aria-hidden="true" /></button>
           </header>
           <div className="oss-dialog-content">
             {view.type === "history" ? <div className="oss-repo-grid oss-modal-grid" data-oss-all-history>

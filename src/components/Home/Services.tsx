@@ -1,5 +1,5 @@
-import { memo, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { memo, useState, useRef } from "react";
+import { motion, useReducedMotion, useInView } from "framer-motion";
 import { Brain, ChartNoAxesCombined, Code2, Globe, Server, Package, ArrowUpRight } from "lucide-react";
 import ProjectDialog from "./ProjectDialog";
 
@@ -14,6 +14,9 @@ const areas = [
 
 function Services() {
   const reduced = useReducedMotion();
+  const rail = useRef<HTMLDivElement>(null);
+  const railVisible = useInView(rail, { once: true, amount: .25 });
+  const origin = useRef<HTMLElement | null>(null);
   const [selected, setSelected] = useState<typeof areas[number] | null>(null);
   const reveal = { initial: reduced ? false as const : { y: 16, opacity: 1 }, whileInView: { y: 0, opacity: 1 }, viewport: { once: true, amount: .12 }, transition: { duration: .6, ease: [.22, 1, .36, 1] as [number, number, number, number] } };
   return (
@@ -22,13 +25,13 @@ function Services() {
         <h2 className="font-funnel">What I <span>build.</span></h2>
         <p>Engineering areas I explore through real projects.</p>
       </motion.header>
-      <motion.div className="capability-rail" {...reveal}>
-        {areas.map((area,index) => <button type="button" key={area.title} className="capability-node" aria-labelledby={`capability-title-${index}`} aria-describedby={`capability-detail-${index}`} aria-haspopup="dialog" onClick={() => setSelected(area)}>
+      <div ref={rail} className="capability-rail" data-rail-revealed={railVisible || !!reduced}>
+        {areas.map((area,index) => <button type="button" key={area.title} className="capability-node" style={{ "--node-delay": `${.55 + index * .10}s` } as React.CSSProperties} aria-labelledby={`capability-title-${index}`} aria-describedby={`capability-detail-${index}`} aria-haspopup="dialog" onClick={event => { origin.current = event.currentTarget; setSelected(area); }}>
           <span className="capability-node-icon"><area.icon size={25} strokeWidth={1.7} aria-hidden="true" /></span>
           <span id={`capability-title-${index}`} className="capability-node-title">{area.title}</span><span id={`capability-detail-${index}`} className="capability-node-detail">{area.detail}</span><ArrowUpRight className="capability-node-arrow" size={15} aria-hidden="true" />
         </button>)}
-      </motion.div>
-      <ProjectDialog title={selected?.title ?? null} onClose={() => setSelected(null)}>
+      </div>
+      <ProjectDialog origin={origin.current} title={selected?.title ?? null} onClose={() => setSelected(null)}>
         {selected && <div className="project-detail-content">
           <p>{selected.detail}</p><h3>Engineering focus</h3><ul className="mini-feature-list">{selected.focus.map(item => <li key={item}>{item}</li>)}</ul>
           <h3>Related work</h3><ul className="work-tech">{selected.projects.map(item => <li key={item}>{item}</li>)}</ul>

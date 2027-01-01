@@ -99,6 +99,7 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
   }
   const visibleProjects = projects.filter(project => track === "All projects" || projectEvidence(project.codeLink)?.tracks.includes(track));
   const matchHash = () => projects.find(p => window.location.hash === "#" + projectAnchor(p.codeLink)) ?? null;
+  const origin = useRef<HTMLElement | null>(null);
   const [selected, setSelected] = useState<projectItem | null>(matchHash);
   const [detailSection, setDetailSection] = useState<DetailSection>("Overview");
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -162,13 +163,13 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
               </div>
               <p className="work-description">{project.description}</p>
               <ul className="work-tech work-card-tech" aria-label="Key technologies">{project.tech.slice(0,3).map(tech => <li key={tech}>{tech}</li>)}{project.tech.length > 3 && <li>+{project.tech.length - 3}</li>}</ul>
-              <button type="button" className="project-card-trigger" onClick={() => openProject(project)} aria-label={`Project details: ${project.title}`}>Project details <ArrowUpRight size={16} aria-hidden="true" /></button>
+              <button type="button" className="project-card-trigger" onClick={event => { origin.current = event.currentTarget.closest<HTMLElement>(".work-card"); openProject(project); }} aria-label={`Project details: ${project.title}`}>Project details <ArrowUpRight size={16} aria-hidden="true" /></button>
             </div>
           </motion.article>
         ))}
       </div>
       <p className="work-proof-note">Evidence reviewed {evidenceReviewedOn}. All six live project destinations returned HTTP 200 during this review; this is a reachability check, not end-to-end product validation.</p>
-      <ProjectDialog title={selected?.title ?? null} onClose={closeProject} expanded>
+      <ProjectDialog origin={origin.current} title={selected?.title ?? null} onClose={closeProject} expanded>
         {selected && <>
           <div className="project-detail-tabs" role="group" aria-label="Project information">
             {(["Overview", "Evidence", "Demo"] as const).map(section => <button key={section} type="button" aria-pressed={detailSection === section} onClick={() => setDetailSection(section)}>{section}</button>)}

@@ -72,7 +72,7 @@ export default function Navbar({ theme, onToggleTheme }: { theme: Theme; onToggl
         <div className="portfolio-nav-actions">
           <a className="portfolio-nav-icon portfolio-nav-github" href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Github size={18} /></a>
           <button type="button" className="portfolio-nav-icon" onClick={openCommands} aria-label="Open command palette" title="Open command palette (Ctrl/⌘ + K)"><Command size={17} /></button>
-          <button type="button" className="portfolio-nav-icon" onClick={onToggleTheme} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Light mode" : "Dark mode"}>
+          <button type="button" className="portfolio-nav-icon" data-theme-toggle onClick={onToggleTheme} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Light mode" : "Dark mode"}>
             <span className="theme-toggle-icon" key={theme} aria-hidden="true">
               {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
             </span>

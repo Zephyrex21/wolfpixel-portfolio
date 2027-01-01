@@ -716,3 +716,42 @@ html:has(.project-detail-dialog[open]) { overflow:hidden; scrollbar-gutter:stabl
 .tool-row:focus-within { border-color:color-mix(in srgb,var(--color-background) 70%,transparent); box-shadow:0 0 0 1px color-mix(in srgb,var(--color-background) 25%,transparent),0 0 18px color-mix(in srgb,var(--color-background) 13%,transparent); }
 @media(hover:hover) { .tool-row:hover { border-color:color-mix(in srgb,var(--color-background) 68%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--color-background) 22%,transparent),0 0 20px color-mix(in srgb,var(--color-background) 14%,transparent); } }
 @media(prefers-reduced-motion:reduce) { .tool-row { transition:none; } .contact-parallax-panel,.contact-parallax-content { transform:none!important; } }
+
+/* Native-dialog morphs preserve the top layer, real focus and keyboard dismissal. */
+.project-detail-dialog[data-morph][open], .oss-dialog[data-morph][open] { animation:none; }
+.project-detail-dialog[data-morph][open]::backdrop, .oss-dialog[data-morph][open]::backdrop { animation:modal-backdrop-in .24s ease-out both; }
+.project-detail-dialog[data-morph-closing][open]::backdrop, .oss-dialog[data-morph-closing][open]::backdrop { animation:modal-backdrop-in .24s ease-in reverse both; }
+@keyframes modal-backdrop-in { from { opacity:0; } to { opacity:1; } }
+
+/* Illustrative data-flow, not a live processing indicator. Runs only in view. */
+.architecture-pulse { position:absolute; width:6px; height:6px; border-radius:50%; background:var(--t-fg); box-shadow:0 0 6px var(--t-muted); opacity:0; pointer-events:none; left:0; top:50%; }
+.architecture-diagram[data-flow-active="true"] .architecture-layer { animation:flow-layer 3.8s var(--flow-delay) ease-in-out 2; }
+.architecture-diagram[data-flow-active="true"] .architecture-pulse { animation:flow-pulse 3.8s var(--flow-delay) linear 2; }
+@keyframes flow-layer { 0%, 27%, 100% { border-color:var(--t-border); } 8%,18% { border-color:var(--t-fg); } }
+@keyframes flow-pulse { 0%,12% { opacity:0; transform:translate(0,-50%); } 15% { opacity:1; } 24% { opacity:1; transform:translate(21px,-50%); } 27%,100% { opacity:0; transform:translate(21px,-50%); } }
+@media(max-width:760px) {
+  .architecture-pulse { left:50%; top:0; }
+  .architecture-diagram[data-flow-active="true"] .architecture-pulse { animation-name:flow-pulse-vertical; }
+}
+@keyframes flow-pulse-vertical { 0%,12% { opacity:0; transform:translate(-50%,0); } 15% { opacity:1; } 24% { opacity:1; transform:translate(-50%,26px); } 27%,100% { opacity:0; transform:translate(-50%,26px); } }
+
+/* Scroll entry: draw the connecting rail, then reveal nodes in order. */
+.capability-rail::before { transform-origin:left center; transform:scaleX(0); }
+.capability-rail[data-rail-revealed="true"]::before { animation:rail-draw .65s cubic-bezier(.22,1,.36,1) both; }
+.capability-rail[data-rail-revealed="true"] .capability-node { animation:rail-node .42s var(--node-delay) cubic-bezier(.22,1,.36,1) both; }
+@keyframes rail-draw { to { transform:scaleX(1); } }
+@keyframes rail-node { from { opacity:.15; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+/* Native theme snapshot: reveal the new palette from the theme switch. */
+html.theme-circular-reveal::view-transition-old(root) { animation:none; mix-blend-mode:normal; }
+html.theme-circular-reveal::view-transition-new(root) { animation:theme-circle .55s cubic-bezier(.22,1,.36,1) both; mix-blend-mode:normal; }
+@keyframes theme-circle {
+  from { clip-path:circle(0px at var(--theme-reveal-origin)); }
+  to { clip-path:circle(var(--theme-reveal-radius) at var(--theme-reveal-origin)); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .project-detail-dialog[data-morph][open]::backdrop,.oss-dialog[data-morph][open]::backdrop,
+  .architecture-diagram[data-flow-active="true"] .architecture-layer,.architecture-diagram[data-flow-active="true"] .architecture-pulse,
+  .capability-rail[data-rail-revealed="true"]::before,.capability-rail[data-rail-revealed="true"] .capability-node { animation:none; }
+  .capability-rail::before { transform:none; }
+}

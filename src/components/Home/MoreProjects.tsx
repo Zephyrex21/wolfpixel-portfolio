@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useState, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Github, FlaskConical, Layers, Workflow, ArrowRight, BookOpen } from "lucide-react";
 import type { miniProjectItem } from "../../utils/constants";
@@ -10,6 +10,7 @@ const slug = (project: miniProjectItem) => project.codeLink.split("/").pop()!;
 
 function MoreProjects({ projects }: { projects: miniProjectItem[] }) {
   const reduced = useReducedMotion();
+  const origin = useRef<HTMLElement | null>(null);
   const [selected, setSelected] = useState<miniProjectItem | null>(() => projects.find(p => location.hash === "#" + projectAnchor(p.codeLink)) ?? null);
   useEffect(() => {
     const sync = () => setSelected(projects.find(p => location.hash === "#" + projectAnchor(p.codeLink)) ?? null);
@@ -39,14 +40,14 @@ function MoreProjects({ projects }: { projects: miniProjectItem[] }) {
             <div className="collection-items">{group.ids.map(id => {
               const project = projects.find(p => slug(p) === id);
               if (!project) return null;
-              return <button className="collection-project" id={projectAnchor(project.codeLink)} key={id} type="button" aria-haspopup="dialog" aria-label={`Project details: ${project.title}`} onClick={() => openProject(project)}>
+              return <button className="collection-project" id={projectAnchor(project.codeLink)} key={id} type="button" aria-haspopup="dialog" aria-label={`Project details: ${project.title}`} onClick={event => { origin.current = event.currentTarget; openProject(project); }}>
                 <span><strong>{project.title}</strong><small>{miniProjectDetails[id].topic}</small></span><ArrowUpRight size={17} aria-hidden="true" />
               </button>;
             })}</div>
           </motion.article>;
         })}
       </div>
-      <ProjectDialog title={selected?.title ?? null} onClose={closeProject} expanded>
+      <ProjectDialog origin={origin.current} title={selected?.title ?? null} onClose={closeProject} expanded>
         {selected && <>
           <div className="project-detail-content">
             <h3>Overview</h3><p>{miniProjectDetails[slug(selected)]?.overview ?? selected.description}</p>

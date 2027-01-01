@@ -1,4 +1,4 @@
-import React, { memo, useState } from "react";
+import React, { memo, useEffect, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Download, Github, Linkedin, Mail, Code2 } from "lucide-react";
 import YourImg from "/assets/photo-cutout.webp";
 import CountUp from "../CountUp";
@@ -14,19 +14,27 @@ const socials = [
   { href: `mailto:${profile.email}`, icon: Mail, label: "Email" },
 ];
 
-function HeroMetric({ target, duration, suffix, label, href }: {target:number; duration:number; suffix?:string; label:string; href?:string}) {
-  const [hovered,setHovered] = useState(false);
+function HeroMetric({ target, duration, suffix, label, href, enabled }: {target:number; duration:number; suffix?:string; label:string; href?:string; enabled:boolean}) {
   const Tag = href ? "a" : "div";
-  return <Tag className="hero-stat" href={href} target={href ? "_blank" : undefined} rel={href ? "noopener noreferrer" : undefined}
-    onPointerEnter={event=>{if(event.pointerType==="mouse" || event.pointerType==="pen") setHovered(true);}}
-    onPointerLeave={()=>setHovered(false)} onPointerCancel={()=>setHovered(false)}>
-    <strong><CountUp target={target} suffix={suffix} duration={duration} trigger="hover" hovered={hovered} startRatio={0} /></strong>
+  return <Tag className="hero-stat" href={href} target={href ? "_blank" : undefined} rel={href ? "noopener noreferrer" : undefined}>
+    <strong><CountUp target={target} suffix={suffix} duration={duration} enabled={enabled} startRatio={0} /></strong>
     <span>{label}{href && <> <ArrowUpRight size={12} aria-hidden="true" /></>}</span>
   </Tag>;
 }
 
 const Hero: React.FC = () => {
   const { repoCount, isLive } = useGithubStats();
+  const [hasScrolled,setHasScrolled] = useState(false);
+  useEffect(() => {
+    const initialY = window.scrollY;
+    const onScroll = () => {
+      if (Math.abs(window.scrollY - initialY) < 2) return;
+      setHasScrolled(true);
+      window.removeEventListener("scroll",onScroll);
+    };
+    window.addEventListener("scroll",onScroll,{passive:true});
+    return () => window.removeEventListener("scroll",onScroll);
+  }, []);
   return (
     <section id="home" className="portfolio-shell hero-section scroll-mt-24">
       <div className="hero-grid">
@@ -58,9 +66,9 @@ const Hero: React.FC = () => {
       </div>
 
       <div className="hero-stats hero-enter" style={{ animationDelay: ".48s" }} aria-label="Portfolio statistics">
-        <HeroMetric target={showcasedProjectCount} duration={.85} label="Projects showcased" />
-        <HeroMetric target={repoCount} suffix={isLive ? "" : "+"} duration={1} href={profile.github} label="Public GitHub repos" />
-        <HeroMetric target={profile.dsaSolved} suffix="+" duration={1.1} href={profile.codolio} label="DSA problems" />
+        <HeroMetric enabled={hasScrolled} target={showcasedProjectCount} duration={.85} label="Projects showcased" />
+        <HeroMetric enabled={hasScrolled} target={repoCount} suffix={isLive ? "" : "+"} duration={1} href={profile.github} label="Public GitHub repos" />
+        <HeroMetric enabled={hasScrolled} target={profile.dsaSolved} suffix="+" duration={1.1} href={profile.codolio} label="DSA problems" />
       </div>
     </section>
   );

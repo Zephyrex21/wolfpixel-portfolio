@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { useEffect, useLayoutEffect, useState, useCallback, useRef, lazy, Suspense } from "react";
 import AppRoutes from "./routes/AppRoutes";
 import { MotionConfig } from "framer-motion";
@@ -50,6 +51,7 @@ function App() {
     return () => window.removeEventListener("open-sort-visualizer", requestSort);
   }, []);
   const themeVeil = useRef<HTMLDivElement>(null);
+  const themeBusy = useRef(false);
 
   // Fun touch for anyone who actually opens devtools — a meaningful
   // chunk of this site's real audience.
@@ -71,7 +73,7 @@ function App() {
     if (!changed) return;
 
     const veil = themeVeil.current;
-    const animation = !reduced && veil && typeof veil.animate === "function"
+    const animation = !themeBusy.current && !reduced && veil && typeof veil.animate === "function"
       ? veil.animate([{ opacity: 0.18 }, { opacity: 0 }], {
           duration: 240, easing: "cubic-bezier(.2,.7,.25,1)"
         })
@@ -153,7 +155,36 @@ function App() {
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setTheme(current => current === "dark" ? "light" : "dark");
+    if (themeBusy.current) return;
+    const update = () => setTheme(current => current === "dark" ? "light" : "dark");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !document.startViewTransition) {
+      update();
+      return;
+    }
+    const button = document.querySelector<HTMLElement>("[data-theme-toggle]");
+    const box = button?.getBoundingClientRect();
+    const x = box ? box.x + box.width / 2 : innerWidth / 2;
+    const y = box ? box.y + box.height / 2 : innerHeight / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const root = document.documentElement;
+    root.style.setProperty("--theme-reveal-origin", `${x}px ${y}px`);
+    root.style.setProperty("--theme-reveal-radius", `${radius}px`);
+    root.classList.add("theme-circular-reveal");
+    themeBusy.current = true;
+    const finish = () => {
+      themeBusy.current = false;
+      root.classList.remove("theme-circular-reveal");
+      root.style.removeProperty("--theme-reveal-origin");
+      root.style.removeProperty("--theme-reveal-radius");
+    };
+    try {
+      const transition = document.startViewTransition(() => flushSync(update));
+      void transition.ready.catch(() => {});
+      void transition.finished.then(finish, finish);
+    } catch {
+      finish();
+      update();
+    }
   }, []);
 
   return (

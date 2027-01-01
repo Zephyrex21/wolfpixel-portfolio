@@ -6,12 +6,11 @@ interface CountUpProps {
   suffix?: string;
   duration?: number; // seconds
   startRatio?: number;
-  trigger?: "viewport" | "hover";
-  hovered?: boolean;
+  enabled?: boolean;
 }
 
 /**
- * Counts up on viewport entry or, when explicitly configured, on hover while visible.
+ * Counts up once the number is in view and its optional scroll gate is enabled.
  * Uses a plain rAF loop with an ease-out cubic curve rather than a
  * spring, since a monotonically-increasing counter reads better
  * without overshoot/bounce.
@@ -21,14 +20,20 @@ const CountUp: React.FC<CountUpProps> = ({
   suffix = "",
   duration = 2.6,
   startRatio = .65,
-  trigger = "viewport",
-  hovered = false,
+  enabled = true,
 }) => {
   const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: trigger === "viewport", amount: 0.6 });
+  const isInView = useInView(ref, { amount: 0.6 });
   const reduced = useReducedMotion();
-  const active = isInView && !reduced && (trigger === "viewport" || hovered);
-  const initialDisplay = trigger === "hover" ? target : Math.floor(target * startRatio);
+  const [started, setStarted] = useState(false);
+  useEffect(() => {
+    if (!enabled || !isInView || started) return;
+    const box = ref.current?.getBoundingClientRect();
+    // A fast scroll can move the stat offscreen before the intersection callback updates.
+    if (box && box.bottom > 0 && box.top < window.innerHeight) setStarted(true);
+  }, [enabled, isInView, started]);
+  const active = started && !reduced;
+  const initialDisplay = Math.floor(target * startRatio);
   const [display, setDisplay] = useState(initialDisplay);
 
   // Start a new interpolation when live data changes rather than freezing
@@ -36,15 +41,11 @@ const CountUp: React.FC<CountUpProps> = ({
   const displayedRef = useRef(initialDisplay);
 
   useEffect(() => {
-    if (!active) {
-      if (trigger === "hover") { displayedRef.current = target; setDisplay(target); }
-      return;
-    }
+    if (!active) return;
 
     let start: number | null = null;
     let raf: number;
-    const initialValue = trigger === "hover" ? Math.floor(target * startRatio) : displayedRef.current;
-    if (trigger === "hover") { displayedRef.current = initialValue; setDisplay(initialValue); }
+    const initialValue = displayedRef.current;
     const finalTarget = target;
 
     const step = (ts: number) => {
@@ -62,10 +63,10 @@ const CountUp: React.FC<CountUpProps> = ({
 
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [active, duration, target, trigger, startRatio]);
+  }, [active, duration, target]);
 
   return (
-    <span ref={ref} data-count-started={trigger === "hover" ? active : isInView} data-counting={active && display !== target} data-count-target={target}><span className="sr-only">{target}{suffix}</span><span aria-hidden="true">{reduced || (trigger === "hover" && !active) ? target : display}{suffix}</span></span>
+    <span ref={ref} data-count-started={started} data-counting={active && display !== target} data-count-target={target}><span className="sr-only">{target}{suffix}</span><span aria-hidden="true">{reduced ? target : display}{suffix}</span></span>
   );
 };
 
