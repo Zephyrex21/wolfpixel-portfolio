@@ -205,7 +205,7 @@ test("contact sends a safe Brevo request, accepts Gmail only, handles provider a
 });
 
 test("contact guard canonicalizes Gmail aliases, hashes personal data, and limits duplicates", async () => {
-  const {contactKeys,reserveContact}=await import("../server/contactGuard.ts");
+  const {contactKeys,reserveContact}=await import("../api/contact.ts");
   const a=contactKeys("secret","127.0.0.1","qa.user+tag@gmail.com","Tester","A useful message");
   const b=contactKeys("secret","127.0.0.1","qauser@gmail.com","Tester","A useful message");
   assert.deepEqual(a,b);
