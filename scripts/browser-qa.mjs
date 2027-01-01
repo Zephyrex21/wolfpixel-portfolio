@@ -120,13 +120,12 @@ try {
     await page.mouse.move(0,0);
     await firstProject.scrollIntoViewIfNeeded();
     await firstProject.hover();
-    const hoverPreview = page.locator(".work-hover-preview");
-    await hoverPreview.waitFor({state:"visible"});
-    assert.match(await hoverPreview.locator("img").getAttribute("src"), /current-dark-640\.webp/);
-    await page.waitForFunction(() => document.querySelector(".work-hover-preview img")?.naturalWidth > 0);
-    assert.ok(await hoverPreview.evaluate(el => {const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight;}));
+    assert.equal(await page.locator(".work-hover-preview").count(), 0, "Hover must not load an overlay");
     await page.mouse.move(0,0);
-    await hoverPreview.waitFor({state:"hidden"});
+    const stat = oss.locator(".oss-stat").first();
+    await stat.hover();
+    assert.equal(await stat.getAttribute("data-counting"), "false", "Reduced-motion counter stays static");
+    await page.mouse.move(0,0);
     assert.equal(await page.locator(".tech-category-card").count(), 6);
     assert.equal(await page.locator(".tech-stack-item").count(), 30);
     assert.equal(await page.locator(".tool-row").count(), 4);
@@ -138,6 +137,7 @@ try {
     await page.getByRole("button", { name: "Project details: AI Data Analyst Agent" }).click();
     const projectDialog = page.getByRole("dialog", { name: "AI Data Analyst Agent" , exact: true });
     await projectDialog.waitFor();
+    assert.match(await projectDialog.locator(".project-detail-preview img").getAttribute("src"), /current-dark\.webp/);
     const modalAxe = await new AxeBuilder({page}).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     assert.deepEqual(modalAxe.violations.map(v => v.id), [], "Project overview modal accessibility");
     await projectDialog.getByRole("button", { name: "Enlarge AI Data Analyst Agent screenshot" }).click();
@@ -146,11 +146,33 @@ try {
     await page.getByRole("dialog", { name: "AI Data Analyst Agent screenshot" }).waitFor({ state: "hidden" });
     await projectDialog.getByRole("button", {name:"Close project details"}).click();
     await projectDialog.waitFor({state:"hidden"});
+    await page.getByRole("button", {name:"Project details: Relay Download Manager"}).click();
+    const relayDialog=page.getByRole("dialog", {name:"Relay Download Manager", exact:true});
+    await relayDialog.waitFor();
+    assert.equal(await relayDialog.locator(".project-detail-preview img").getAttribute("src"), "/screenshots/relay-dark.png");
+    await page.waitForFunction(() => document.querySelector(".project-detail-dialog[open] .project-detail-preview img")?.naturalWidth > 0);
+    await relayDialog.getByRole("button",{name:"Close project details"}).click();
+    await relayDialog.waitFor({state:"hidden"});
+    assert.equal(await page.locator(".collection-panel").count(),3);
+    assert.equal(await page.locator(".collection-project").count(),9);
     await page.getByRole("button", {name:"Project details: Urban Heat Mitigation"}).click();
     const miniDialog=page.getByRole("dialog", {name:"Urban Heat Mitigation", exact:true});
     await miniDialog.waitFor();
+    assert.equal(await miniDialog.getByRole("heading",{name:"Key capabilities"}).count(),1);
+    assert.equal(await miniDialog.getByRole("link",{name:"Documentation"}).count(),1);
     await page.keyboard.press("Escape");
     await miniDialog.waitFor({state:"hidden"});
+    const jsSkill = page.getByRole("button",{name:"JavaScript",exact:true});
+    await jsSkill.click();
+    assert.equal(await jsSkill.getAttribute("aria-pressed"),"true");
+    await jsSkill.locator(".skill-tooltip").waitFor({state:"visible"});
+    assert.ok(await noOverflow(), "Skill tooltip overflow");
+    await page.getByRole("button",{name:"Applied AI & agents",exact:true}).click();
+    const area = page.getByRole("dialog",{name:"Applied AI & agents",exact:true});
+    await area.waitFor();
+    assert.equal(await area.getByRole("heading",{name:"Engineering focus"}).count(),1);
+    await page.keyboard.press("Escape");
+    await area.waitFor({state:"hidden"});
     await page.getByRole("button", { name: "Open command palette" }).click();
     await page.waitForFunction(() => document.querySelector("[data-dialog-active]")?.contains(document.querySelector("[aria-label=\"Search commands\"]")));
     await page.getByRole("combobox", { name: "Search commands" }).focus();
@@ -225,4 +247,5 @@ try {
   writeFileSync("qa-results/accessibility.json", JSON.stringify(reports, null, 2));
   await browser.close();
 }
+
 

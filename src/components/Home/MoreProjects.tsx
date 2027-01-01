@@ -1,9 +1,12 @@
 import { memo, useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Github } from "lucide-react";
+import { ArrowUpRight, Github, FlaskConical, Layers, Workflow, ArrowRight, BookOpen } from "lucide-react";
 import type { miniProjectItem } from "../../utils/constants";
 import { projectAnchor } from "../../utils/projectLinks";
 import ProjectDialog from "./ProjectDialog";
+import { miniProjectDetails, projectCollections } from "../../data/moreProjectDetails";
+const collectionIcons = [FlaskConical, Layers, Workflow];
+const slug = (project: miniProjectItem) => project.codeLink.split("/").pop()!;
 
 function MoreProjects({ projects }: { projects: miniProjectItem[] }) {
   const reduced = useReducedMotion();
@@ -28,24 +31,36 @@ function MoreProjects({ projects }: { projects: miniProjectItem[] }) {
         <h2 id="more-projects-heading" className="font-funnel">Also <span>built.</span></h2>
         <p>Research, visualizations, experiments and additional software projects.</p>
       </motion.div>
-      <div className="more-projects-grid">
-        {projects.map((project, i) => (
-          <motion.article className="more-project-card" id={projectAnchor(project.codeLink)} key={project.codeLink} {...reveal} transition={{ ...reveal.transition, delay: reduced ? 0 : (i % 3) * .07 }}>
-            <h3 className="font-funnel">{project.title}</h3>
-            <p>{project.description}</p>
-            <button type="button" className="project-card-trigger" onClick={() => openProject(project)} aria-label={`Project details: ${project.title}`}>Project details <ArrowUpRight size={15} aria-hidden="true" /></button>
-          </motion.article>
-        ))}
+      <div className="project-collection">
+        {projectCollections.map((group, i) => {
+          const Icon = collectionIcons[i];
+          return <motion.article className="collection-panel" key={group.title} {...reveal}>
+            <header><span className="collection-icon"><Icon size={21} aria-hidden="true" /></span><div><h3>{group.title}</h3><p>{group.caption}</p></div><span className="collection-total">{group.ids.length}</span></header>
+            <div className="collection-items">{group.ids.map(id => {
+              const project = projects.find(p => slug(p) === id);
+              if (!project) return null;
+              return <button className="collection-project" id={projectAnchor(project.codeLink)} key={id} type="button" aria-haspopup="dialog" aria-label={`Project details: ${project.title}`} onClick={() => openProject(project)}>
+                <span><strong>{project.title}</strong><small>{miniProjectDetails[id].topic}</small></span><ArrowUpRight size={17} aria-hidden="true" />
+              </button>;
+            })}</div>
+          </motion.article>;
+        })}
       </div>
-      <ProjectDialog title={selected?.title ?? null} onClose={closeProject}>
+      <ProjectDialog title={selected?.title ?? null} onClose={closeProject} expanded>
         {selected && <>
           <div className="project-detail-content">
-            <h3>Overview</h3><p>{selected.description}</p>
-            <h3>Technologies</h3><p>{selected.stack}</p>
+            <h3>Overview</h3><p>{miniProjectDetails[slug(selected)]?.overview ?? selected.description}</p>
+            <ul className="work-tech" aria-label="Technologies">{selected.stack.split(" · ").map(tech => <li key={tech}>{tech}</li>)}</ul>
+            {miniProjectDetails[slug(selected)] && <>
+              <h3>Key capabilities</h3><ul className="mini-feature-list">{miniProjectDetails[slug(selected)].features.map(feature => <li key={feature}>{feature}</li>)}</ul>
+              <h3>How it works</h3><ol className="mini-flow" aria-label="Project workflow">{miniProjectDetails[slug(selected)].flow.map((step,i,all) => <li key={step}>{step}{i < all.length - 1 && <ArrowRight size={14} aria-hidden="true" />}</li>)}</ol>
+              <h3>Scope &amp; limitations</h3><p>{miniProjectDetails[slug(selected)].limitation}</p>
+            </>}
           </div>
           <footer className="project-detail-actions">
             {selected.link !== selected.codeLink && <a href={selected.link} target="_blank" rel="noopener noreferrer" className="work-link work-link-primary">View project <ArrowUpRight size={15} aria-hidden="true" /></a>}
             <a href={selected.codeLink} target="_blank" rel="noopener noreferrer" className="work-link work-link-secondary"><Github size={15} aria-hidden="true" /> Source code</a>
+            <a href={selected.codeLink + "#readme"} target="_blank" rel="noopener noreferrer" className="work-link work-link-secondary"><BookOpen size={15} aria-hidden="true" /> Documentation</a>
           </footer>
         </>}
       </ProjectDialog>
@@ -53,3 +68,4 @@ function MoreProjects({ projects }: { projects: miniProjectItem[] }) {
   );
 }
 export default memo(MoreProjects);
+

@@ -15,6 +15,12 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
     await nav.getByRole("link",{name:"Contributions"}).click();
     await page.waitForFunction(()=>document.querySelector('nav[aria-label="Main navigation"] [aria-current]')?.textContent==="Contributions");
     assert.match(page.url(),/#contributions$/);
+    const counter = page.locator(".oss-stat").first();
+    const total = await counter.locator("strong").textContent();
+    await counter.hover();
+    await page.waitForFunction(() => document.querySelector(".oss-stat")?.getAttribute("data-counting") === "true");
+    await page.waitForFunction(() => document.querySelector(".oss-stat")?.getAttribute("data-counting") === "false");
+    assert.equal(await counter.locator("strong").textContent(),total);
     await page.locator('[data-oss-featured="pytorch/pytorch"]').click();
     const ossDetails=page.getByRole("dialog",{name:"PyTorch",exact:true});
     await ossDetails.waitFor();
@@ -39,3 +45,4 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
     console.log("PASS full-motion browser",name);
   } finally { await browser.close(); }
 }
+

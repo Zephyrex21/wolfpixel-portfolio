@@ -85,3 +85,8 @@
 @media(max-width:900px) { .oss-featured-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .oss-repo-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:560px) { .oss-overview { grid-template-columns:repeat(2,minmax(0,1fr)); } .oss-featured-grid, .oss-repo-grid { grid-template-columns:minmax(0,1fr); } .oss-dialog { max-height:90dvh; } .oss-dialog-inner { max-height:90dvh; } }
 @media(prefers-reduced-motion:reduce) { .oss-repo { transition:none; } .oss-repo:hover { transform:none; } .oss-dialog[open] { animation:none; } }
+
+.oss-stat strong { font-variant-numeric:tabular-nums; }
+.oss-stat { transition:background .2s ease; }
+@media(hover:hover) { .oss-stat:hover { background:var(--portfolio-surface); } }
+@media(prefers-reduced-motion:reduce) { .oss-stat { transition:none; } }

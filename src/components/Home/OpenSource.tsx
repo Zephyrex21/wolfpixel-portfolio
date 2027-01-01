@@ -32,6 +32,40 @@ function RepositoryStars({ repository }: { repository: string }) {
   </span>;
 }
 
+function ContributionStat({ value, label, icon: Icon }: { value: number; label: string; icon: typeof GitMerge }) {
+  const [display, setDisplay] = useState(value);
+  const [counting, setCounting] = useState(false);
+  const frame = useRef(0);
+  useEffect(() => {
+    cancelAnimationFrame(frame.current);
+    setDisplay(value);
+    setCounting(false);
+    return () => cancelAnimationFrame(frame.current);
+  }, [value]);
+  function stop() {
+    cancelAnimationFrame(frame.current);
+    setDisplay(value);
+    setCounting(false);
+  }
+  function start() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || value === 0) return;
+    cancelAnimationFrame(frame.current);
+    setDisplay(0);
+    setCounting(true);
+    const startTime = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - startTime) / 620);
+      setDisplay(Math.round(value * (1 - Math.pow(1 - progress, 3))));
+      if (progress < 1) frame.current = requestAnimationFrame(tick);
+      else setCounting(false);
+    };
+    frame.current = requestAnimationFrame(tick);
+  }
+  return <div className="oss-stat" data-counting={counting} onPointerEnter={event => { if (event.pointerType === "mouse") start(); }} onPointerLeave={stop}>
+    <Icon size={20} aria-hidden="true" /><strong aria-hidden="true">{display}</strong><span className="sr-only">{value}</span><span>{label}</span>
+  </div>;
+}
+
 type DialogView = { type: "history" } | { type: "repository"; repository: string; fromHistory: boolean };
 const repositoryName = (repository: string) => featuredNames[repository] ?? repository.split("/")[1];
 const statuses = ["merged", "open", "closed", "discussion", "related"] as const;
@@ -120,10 +154,10 @@ export default function OpenSource() {
         <p>Public contributions to developer tools, scientific software and AI infrastructure. Explore every linked pull request and issue.</p>
       </div>
       <div className="oss-overview">
-        <div className="oss-stat"><GitMerge size={20} aria-hidden="true" /><strong>{count("merged")}</strong><span>Merged upstream PRs</span></div>
-        <div className="oss-stat"><GitFork size={20} aria-hidden="true" /><strong>{upstreamCount}</strong><span>Upstream PRs submitted</span></div>
-        <div className="oss-stat"><GitPullRequest size={20} aria-hidden="true" /><strong>{count("open")}</strong><span>Open upstream PRs</span></div>
-        <div className="oss-stat"><MessageSquare size={20} aria-hidden="true" /><strong>{count("discussion")}</strong><span>Issue discussions</span></div>
+        <ContributionStat icon={GitMerge} value={count("merged")} label="Merged upstream PRs" />
+        <ContributionStat icon={GitFork} value={upstreamCount} label="Upstream PRs submitted" />
+        <ContributionStat icon={GitPullRequest} value={count("open")} label="Open upstream PRs" />
+        <ContributionStat icon={MessageSquare} value={count("discussion")} label="Issue discussions" />
       </div>
       <div className="oss-spotlight">
         <div className="oss-subheading"><h3 className="font-funnel">Featured contributions</h3></div>
@@ -195,3 +229,4 @@ export default function OpenSource() {
     </section>
   );
 }
+
