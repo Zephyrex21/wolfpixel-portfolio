@@ -6,6 +6,8 @@ import { flagshipProjects, moreProjects, showcasedProjectCount } from "../src/da
 import { projectTracks, projectEvidence } from "../src/data/caseStudies.ts";
 import { validationFor, projectValidation } from "../src/data/projectValidation.ts";
 import { projectAnchor, projectShareUrl, readProjectTrack, updateTrackUrl } from "../src/utils/projectLinks.ts";
+import { contributions, contributionCount, contributionGroups, mergedRepositoryCount } from "../src/data/contributions.ts";
+import { profile } from "../src/data/profile.ts";
 import contact from "../api/contact.ts";
 
 const origin = "https://wolfpixel-portfolio.vercel.app";
@@ -95,6 +97,29 @@ test("SEO and downloadable assets exist in production output", () => {
   assert.match(html, /name="description"/);
   assert.match(html, /"affiliation"/);
   assert.ok(readFileSync("dist/sitemap.xml", "utf8").includes(origin + "/"));
+});
+test("contribution explorer has unique sourced records and accurate grouped totals", () => {
+  assert.equal(new Set(contributions.map(item => item.url)).size, contributions.length);
+  assert.equal(contributionCount("all"), contributions.length);
+  assert.equal(mergedRepositoryCount, new Set(contributions.filter(item => item.status === "merged").map(item => item.repository)).size);
+  for (const status of ["merged", "open", "discussion", "related"]) {
+    const grouped = contributionGroups(status).flatMap(([, items]) => items);
+    assert.equal(grouped.length, contributionCount(status));
+    for (const item of grouped) {
+      assert.equal(item.status, status);
+      assert.equal(new URL(item.url).hostname, "github.com");
+      assert.ok(item.url.includes("/" + item.repository + "/"));
+      assert.match(item.url, status === "discussion" ? /\/issues\/\d+/ : /\/pull\/\d+/);
+      assert.ok(item.title && item.summary && /^\d{4}-\d{2}-\d{2}$/.test(item.date));
+    }
+  }
+});
+test("master resume is a real PDF copied unchanged into production", () => {
+  const pdf = readFileSync("public/assets/resume.pdf");
+  assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+  assert.deepEqual(readFileSync("dist/assets/resume.pdf"), pdf);
+  assert.match(profile.resumeHref, /^\/assets\/resume\.pdf\?v=\d+$/);
+  assert.equal(profile.resumeFileName, "Saurabh_Raj_Shekhar_Master_Resume.pdf");
 });
 test("initial bundle stays below 135 KiB gzip", () => {
   const file = readdirSync("dist/assets").find(name => /^index-.*\.js$/.test(name));

@@ -28,13 +28,14 @@ The Vite dev server does not execute the Vercel contact function; use Vercel loc
 - `src/components/Home/About.tsx`: education, certifications and journey.
 - `src/components/Home/DeveloperTools.tsx`: developer tools, including SYNTRA.
 - `public/screenshots/`: theme-specific project previews. Analyst, Agentic Knowledge Engine, ECHO and ChatSite use current desktop screenshots captured from their public deployments on 28 December 2026, in both themes. Relay uses a screenshot from its repository. Versioned filenames avoid serving stale images.
-- `public/assets/resume.pdf`: downloadable CV; replace only with the current approved public version.
+- `public/assets/resume.pdf`: approved master résumé; update the version query in `src/data/profile.ts` when replacing it. Both download actions share this URL.
+- `src/data/contributions.ts`: dated, source-linked contributions snapshot; separate merged upstream PRs, open PRs, issue discussions and related work. Do not count fork-only or mirrored work as upstream merges.
 - `index.html`, `public/robots.txt`, `public/sitemap.xml`: canonical metadata. Keep these aligned with the production domain.
 - `public/og-image.png`: social preview asset; refresh when branding or profile data changes.
 
 ## Features
 
-Persistent light/dark theme, responsive project cards, role filters, expandable evidence-led engineering case studies, keyboard-accessible screenshot lightbox, command palette (Ctrl/Cmd+K), live GitHub public repository statistics, sorting visualizer, and a contact form with direct email fallback.
+Persistent light/dark theme, responsive project cards, role filters, expandable evidence-led engineering case studies, keyboard-accessible screenshot lightbox, filterable open-source contribution explorer, command palette (Ctrl/Cmd+K), live GitHub public repository statistics, sorting visualizer, and a contact form with direct email fallback.
 
 ## Contact API
 

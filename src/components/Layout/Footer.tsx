@@ -137,6 +137,7 @@ const Footer: React.FC = () => {
               >
                 Projects
               </a>
+              <a href="#contributions" className="hover:text-foreground transition-colors">Open source</a>
               <a
                 href="#tools"
                 className="hover:text-foreground transition-colors"

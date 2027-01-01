@@ -33,7 +33,7 @@
       ]
     },
     {
-      "source": "/assets/(.*).(webp|pdf|png|jpg|jpeg|svg)",
+      "source": "/assets/(.*).(webp|png|jpg|jpeg|svg)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -56,6 +56,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/assets/resume.pdf",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
         }
       ]
     }

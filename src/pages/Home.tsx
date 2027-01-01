@@ -10,6 +10,7 @@ import { flagshipProjects, moreProjects } from "../data/projects";
 // JS parse/execute time without the person ever noticing a loading
 // state in practice.
 const MoreProjects = lazy(() => import("../components/Home/MoreProjects"));
+const OpenSource = lazy(() => import("../components/Home/OpenSource"));
 const DeveloperTools = lazy(() => import("../components/Home/DeveloperTools"));
 const Skills = lazy(() => import("../components/Home/Skills"));
 const About = lazy(() => import("../components/Home/About"));
@@ -27,6 +28,9 @@ const Home: React.FC<{ theme: Theme }> = ({ theme }) => {
       <Projects projects={flagshipProjects} theme={theme} />
       <Suspense fallback={<SectionFallback />}>
         <MoreProjects projects={moreProjects} />
+      </Suspense>
+      <Suspense fallback={<SectionFallback />}>
+        <OpenSource />
       </Suspense>
       <Suspense fallback={<SectionFallback />}>
         <DeveloperTools />
