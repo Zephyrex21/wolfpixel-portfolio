@@ -28,6 +28,13 @@ try {
     assert.equal(await page.locator(".contact-parallax-panel").evaluate(el=>getComputedStyle(el).transform),"none","Reduced motion disables parallax");
     const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
     assert.ok(await noOverflow(), "Initial horizontal overflow at " + viewport.width);
+    await page.evaluate(async () => { await document.fonts.ready; });
+    assert.deepEqual(await page.locator(".hero-name-line > span").allTextContents(), ["Saurabh", "Raj Shekhar"]);
+    assert.ok(await page.locator(".hero-name-line > span").evaluateAll(nodes => nodes.every(el => {
+      const range = document.createRange(); range.selectNodeContents(el);
+      const rects = range.getClientRects();
+      return rects.length === 1 && rects[0].width <= el.clientWidth + 1;
+    })), "Hero name fits exactly two lines at " + viewport.width);
     const echo = page.getByRole("button", { name: "Ask ECHO", exact: true });
     await echo.waitFor();
     await echo.focus();

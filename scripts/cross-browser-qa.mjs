@@ -24,7 +24,7 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
     assert.equal(await orbitTrack.evaluate(el=>getComputedStyle(el).animationPlayState),"running");
     assert.equal(await orbit.textContent(),"");
     assert.equal(await page.locator(".portrait-orbit-control,.role-pause").count(),0);
-    assert.equal(await page.locator(".hero-name").textContent(),"Saurabh RajShekhar");
+    assert.deepEqual(await page.locator(".hero-name-line > span").allTextContents(),["Saurabh","Raj Shekhar"]);
     assert.equal(await page.locator(".portfolio-wordmark").textContent(),"Saurabh");
     const role=page.locator(".role-rotation-current");
     const initialRole=await role.textContent();
