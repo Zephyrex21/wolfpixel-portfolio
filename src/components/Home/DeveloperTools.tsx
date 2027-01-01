@@ -213,7 +213,7 @@ const DeveloperTools: React.FC = () => {
         </motion.div>
       </motion.div>
       <ProjectDialog title={selected?.title ?? null} onClose={()=>setSelected(null)}>
-        {selected && <><div className="project-detail-content">
+        {selected && <><div className="project-detail-content" tabIndex={0} role="region" aria-label="Tool information">
           <p>{selected.description}</p>
           <ul className="work-tech" aria-label="Technologies">{selected.stack.map(tech=><li key={tech}>{tech}</li>)}</ul>
           <h3>Key capabilities</h3><ul className="mini-feature-list">{selected.capabilities.map(item=><li key={item}>{item}</li>)}</ul>
