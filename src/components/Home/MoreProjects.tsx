@@ -4,11 +4,13 @@ import { ArrowUpRight, Github, FlaskConical, Layers, Workflow, ArrowRight, BookO
 import type { miniProjectItem } from "../../utils/constants";
 import { projectAnchor } from "../../utils/projectLinks";
 import ProjectDialog from "./ProjectDialog";
-import { miniProjectDetails, projectCollections } from "../../data/moreProjectDetails";
+import { miniProjectDetails } from "../../data/moreProjectDetails";
+import { projectCollections } from "../../data/projectCollections";
+import { moreProjects as projects } from "../../data/moreProjects";
 const collectionIcons = [Sparkles, FlaskConical, Layers, Workflow];
 const slug = (project: miniProjectItem) => project.codeLink.split("/").pop()!;
 
-function MoreProjects({ projects }: { projects: miniProjectItem[] }) {
+function MoreProjects() {
   const reduced = useReducedMotion();
   const origin = useRef<HTMLElement | null>(null);
   const [selected, setSelected] = useState<miniProjectItem | null>(() => projects.find(p => location.hash === "#" + projectAnchor(p.codeLink)) ?? null);
@@ -16,7 +18,7 @@ function MoreProjects({ projects }: { projects: miniProjectItem[] }) {
     const sync = () => setSelected(projects.find(p => location.hash === "#" + projectAnchor(p.codeLink)) ?? null);
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
-  }, [projects]);
+  }, []);
   function openProject(project: miniProjectItem) {
     setSelected(project);
     history.replaceState(null, "", "#" + projectAnchor(project.codeLink));

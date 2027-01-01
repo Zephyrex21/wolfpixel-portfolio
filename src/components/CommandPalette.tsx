@@ -211,7 +211,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   const filtered = useMemo(() => {
     if (!query.trim()) return commands;
-    const q = query.toLowerCase();
+    const q = query.trim().toLowerCase();
     return commands.filter(
       (c) =>
         c.label.toLowerCase().includes(q) ||
@@ -233,14 +233,14 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        if (document.querySelector('[data-dialog-active][aria-label="Sort visualizer"]')) return;
+        if (document.querySelector('dialog[open], [data-dialog-active][aria-label="Sort visualizer"]')) return;
         e.preventDefault();
         setOpen((prev) => !prev);
       } else if (e.key === "Escape") {
         setOpen(false);
       }
     };
-    const openHandler = () => setOpen(true);
+    const openHandler = () => { if (!document.querySelector("dialog[open]")) setOpen(true); };
 
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("open-command-palette", openHandler);

@@ -305,6 +305,19 @@ try {
     await page.getByRole("button", { name: "Send message" }).click();
     await page.getByText("Direct delivery is unavailable.", { exact: false }).waitFor();
     assert.ok(await page.getByRole("link", { name: "Open email draft instead" }).isVisible());
+    if(viewport.width>=960){
+      let attempts=0;
+      await page.unroute("**/api/contact");
+      await page.route("**/api/contact",async route=>{
+        attempts++;
+        await new Promise(resolve=>setTimeout(resolve,150));
+        await route.fulfill({status:200,contentType:"application/json",body:"{}"});
+      });
+      await page.locator("#cf-message").evaluate(el=>{el.form.requestSubmit();el.form.requestSubmit();});
+      await page.getByText("Delivery could not be confirmed.",{exact:false}).waitFor();
+      assert.equal(attempts,1,"Double-submit is prevented synchronously");
+      assert.equal(await page.locator("#cf-message").inputValue(),"Testing local fallback behavior only.","Malformed success response retains draft");
+    }
     for (const section of await page.locator("main section").all()) await section.scrollIntoViewIfNeeded();
     assert.ok(await noOverflow(), "Page overflow after reveals at " + viewport.width);
     assert.deepEqual(errors, []);

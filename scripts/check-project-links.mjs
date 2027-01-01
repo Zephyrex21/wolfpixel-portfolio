@@ -1,4 +1,5 @@
-import { flagshipProjects, moreProjects } from "../src/data/projects.ts";
+import { flagshipProjects } from "../src/data/projects.ts";
+import { moreProjects } from "../src/data/moreProjects.ts";
 const targets = [...new Set([...flagshipProjects, ...moreProjects].map(p => p.link))];
 for (const url of targets) {
   try {

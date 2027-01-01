@@ -17,23 +17,29 @@ export default function Navbar({ theme, onToggleTheme }: { theme: Theme; onToggl
   const reduced = useReducedMotion();
   useEffect(() => {
     let frame = 0;
+    let dirty = true;
+    let current = "home";
+    let scrolledNow = false;
     let positions: { id: string; top: number }[] = [];
-    function measure() {
-      positions = sectionIds.flatMap(id => {
-        const el = document.getElementById(id);
-        return el ? [{ id, top: el.getBoundingClientRect().top + window.scrollY }] : [];
-      });
-      queue();
-    }
+    const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const measure = () => { dirty = true; queue(); };
     function update() {
       frame = 0;
-      setScrolled(previous => previous ? window.scrollY > 12 : window.scrollY > 26);
-      let current = "home";
-      for (const { id, top } of positions) { if (top <= window.scrollY + SECTION_OFFSET + 20) current = id; }
-      setActive(current);
-      if (sectionIds.every(id => document.getElementById(id))) observer.disconnect();
+      const y = window.scrollY;
+      if (dirty) {
+        dirty = false;
+        positions = sectionIds.flatMap(id => {
+          const el = document.getElementById(id);
+          return el ? [{ id, top: el.getBoundingClientRect().top + y }] : [];
+        });
+        if (positions.length === sectionIds.length) observer.disconnect();
+      }
+      const nextScrolled = scrolledNow ? y > 12 : y > 26;
+      if (nextScrolled !== scrolledNow) { scrolledNow = nextScrolled; setScrolled(nextScrolled); }
+      let next = "home";
+      for (const { id, top } of positions) { if (top <= y + SECTION_OFFSET + 20) next = id; }
+      if (next !== current) { current = next; setActive(next); }
     }
-    function queue() { if (!frame) frame = requestAnimationFrame(update); }
     const observer = new MutationObserver(measure);
     const resizeObserver = new ResizeObserver(measure);
     resizeObserver.observe(document.body);

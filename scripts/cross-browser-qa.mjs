@@ -7,10 +7,15 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
     const page=await browser.newPage({viewport:{width:1366,height:900},reducedMotion:"no-preference"});
     const errors=[];
     page.on("pageerror",error=>errors.push(error.message));
-    await page.route("https://api.github.com/**",route=>route.fulfill({status:503,body:"{}"}));
+    let pullCalls=0;
+    await page.route("https://api.github.com/**",route=>{
+      if(route.request().url().includes("/pulls/")) pullCalls++;
+      return route.fulfill({status:503,body:"{}"});
+    });
     await page.route("**/api/contact",route=>route.fulfill({status:200,contentType:"application/json",body:'{"success":true}'}));
     await page.goto(base);
     await page.locator("#contact").waitFor();
+    assert.equal(pullCalls,0,"Offscreen open-source section does not fetch PR statuses on load");
     const orbit=page.locator(".portrait-orbit");
     await page.waitForFunction(()=>document.querySelector(".portrait-orbit")?.getAttribute("data-orbit-running")==="true");
     assert.equal(await orbit.locator(".orbit-chip").count(),8);
@@ -45,6 +50,8 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
     const project=page.getByRole("dialog",{name:"AI Data Analyst Agent",exact:true});
     await project.waitFor();
     assert.equal(await project.getAttribute("data-morph"),"true");
+    await page.keyboard.press("Control+k");
+    assert.equal(await page.getByRole("dialog",{name:"Command palette"}).count(),0,"Command palette must not open behind native modal");
     const diagram=project.locator(".architecture-diagram");
     await diagram.scrollIntoViewIfNeeded();
     await page.waitForFunction(()=>document.querySelector(".architecture-diagram")?.getAttribute("data-flow-active")==="true");

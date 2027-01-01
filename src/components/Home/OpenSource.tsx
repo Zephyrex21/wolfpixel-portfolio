@@ -8,6 +8,7 @@ import { acquireScrollLock, releaseScrollLock } from "../../utils/scrollLock";
 import "./OpenSource.css";
 import { useDialogMorph } from "../../utils/useDialogMorph";
 import CountUp from "../CountUp";
+import { refreshContributions } from "../../utils/contributionRefresh";
 
 const filters: { id: ContributionFilter; label: string }[] = [
   { id: "all", label: "All activity" }, { id: "merged", label: "Merged PRs" },
@@ -80,6 +81,7 @@ function RepositoryCard({ repository, entries, featured = false, onOpen }: {
 }
 
 export default function OpenSource() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [filter, setFilter] = useState<ContributionFilter>("all");
   const [records, setRecords] = useState<readonly Contribution[]>(contributions);
   const [checked, setChecked] = useState(false);
@@ -110,29 +112,39 @@ export default function OpenSource() {
     setView({type:"repository", repository, fromHistory});
   };
   useEffect(() => {
-    let active = true;
+    const section = sectionRef.current;
+    if (!section) return;
     const controller = new AbortController();
-    const refresh = async () => {
-      const tracked = contributions.filter(item => item.status === "open");
-      const states = await Promise.allSettled(tracked.map(async item => {
-        const response = await fetch(`https://api.github.com/repos/${item.repository}/pulls/${item.number}`, {signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)])});
-        if (!response.ok) throw new Error("GitHub unavailable");
-        const result = await response.json();
-        if (result.state !== "open" && result.state !== "closed") throw new Error("Invalid state");
-        const status: ContributionStatus = result.merged === true || result.merged_at ? "merged" : result.state === "closed" ? "closed" : "open";
-        const rawTime = status === "merged" ? result.merged_at : status === "closed" ? result.closed_at : result.created_at;
-        const activityAt = typeof rawTime === "string" && Number.isFinite(Date.parse(rawTime))
-          ? new Date(rawTime).toISOString().replace(".000Z","Z") : status === item.status ? item.activityAt : null;
-        if (!activityAt) throw new Error("Unverified status timestamp");
-        return {...item, status, date: activityAt.slice(0,10), activityAt};
-      }));
-      if (!active) return;
-      const updates = states.flatMap(state => state.status === "fulfilled" ? [state.value] : []);
-      setRecords(contributions.map(item => updates.find(update => update.url === item.url) ?? item));
-      setChecked(states.every(state => state.status === "fulfilled"));
+    let nearby = false;
+    let started = false;
+    let timer: number | undefined;
+    const schedule = () => {
+      if (started || timer !== undefined || !nearby || document.hidden) return;
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        if (!nearby || document.hidden || controller.signal.aborted) return;
+        started = true;
+        void refreshContributions(controller.signal).then(result => {
+          if (!controller.signal.aborted) {
+            setRecords(result.records);
+            setChecked(result.checked);
+          }
+        });
+      }, 500);
     };
-    const timer = window.setTimeout(() => void refresh(), 1500);
-    return () => {active=false; clearTimeout(timer); controller.abort();};
+    const observer = new IntersectionObserver(entries => {
+      nearby = entries.some(entry => entry.isIntersecting);
+      if (!nearby) { clearTimeout(timer); timer = undefined; }
+      schedule();
+    }, { rootMargin: "300px" });
+    observer.observe(section);
+    document.addEventListener("visibilitychange", schedule);
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", schedule);
+      controller.abort();
+    };
   }, []);
   const count = (status: ContributionFilter) => contributionCount(status, records);
   const groups = contributionGroups(filter, records);
@@ -142,7 +154,7 @@ export default function OpenSource() {
   const selectedRepo = view?.type === "repository" ? view.repository : null;
   const selectedEntries = selectedRepo ? contributionGroups("all", records).find(([repo]) => repo === selectedRepo)?.[1] ?? [] : [];
   return (
-    <section id="contributions" className="portfolio-shell work-section oss-section scroll-mt-24" aria-labelledby="oss-heading">
+    <section ref={sectionRef} id="contributions" className="portfolio-shell work-section oss-section scroll-mt-24" aria-labelledby="oss-heading">
       <div className="portfolio-section-heading">
         <h2 id="oss-heading" className="font-funnel">Open source<span>.</span></h2>
         <p>Public contributions to developer tools, scientific software and AI infrastructure. Explore every linked pull request and issue.</p>
