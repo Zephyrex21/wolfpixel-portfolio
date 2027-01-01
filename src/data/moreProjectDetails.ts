@@ -14,9 +14,3 @@ export const miniProjectDetails: Record<string, MiniDetail> = {
   "rosea-product-landing": {topic:"Creative frontend",overview:"An interactive product presentation built around a scroll-scrubbed canvas sequence and responsive motion.",features:["240-frame product sequence","GSAP ScrollTrigger choreography","Responsive layout and asset preloading"],flow:["Frame assets","Canvas renderer","ScrollTrigger","Product experience"],limitation:"Frontend demonstration; newsletter and pincode interfaces are not transaction integrations."},
   "csp-playground": {topic:"Constraint solving",overview:"A browser-based exploration of constraint satisfaction through familiar problem examples.",features:["Sudoku solving","N-Queens constraints","Timetable generation"],flow:["Problem","Define constraints","Search","Solution"],limitation:"Educational examples; broader solver benchmarking is not claimed."},
 };
-export const projectCollections = [
-  { title:"Highlighted builds", caption:"Latest additions to the portfolio", ids:["vision-interpretability-studio","dev-tools-suite","frost-bloom","routelab-network-routing-simulator"] },
-  { title:"Research & models", caption:"Scientific computing", ids:["urban-heat-mitigation","pulselab-rough-fuzzy-ecg","smart-city-fuzzy-platform"] },
-  { title:"Applications & experience", caption:"Product engineering", ids:["mind-forge","github-contribution-radar","rosea-product-landing"] },
-  { title:"Interactive CS labs", caption:"Computational learning", ids:["automata-visualizer","cfg-studio","csp-playground"] },
-];

@@ -54,7 +54,7 @@ function ProjectDetails({ project, theme, evidence, validation, section, onPrevi
   return (
     <div className="project-detail-content">
       <div className="project-detail-overview">
-        {src && <button type="button" className="project-detail-preview" onClick={() => onPreview({title:project.title,src})} aria-label={`Enlarge ${project.title} screenshot`}><img src={src} decoding="async" alt={`${project.title} application screenshot`} /><span className="work-enlarge"><Maximize2 size={16} aria-hidden="true" /></span></button>}
+        {src && <button type="button" className="project-detail-preview" onClick={() => onPreview({title:project.title,src})} aria-label={`Enlarge ${project.title} screenshot`}><img src={src} srcSet={src.endsWith(".webp") ? `${src.replace(/\.webp$/, "-640.webp")} 640w, ${src} 1280w` : undefined} sizes="(max-width: 640px) calc(100vw - 64px), (max-width: 950px) 43vw, 400px" decoding="async" alt={`${project.title} application screenshot`} /><span className="work-enlarge"><Maximize2 size={16} aria-hidden="true" /></span></button>}
         <div className="project-detail-intro">
           <p>{project.description}</p>
           <ul className="work-tech" aria-label="Technologies">{project.tech.map(t => <li key={t}>{t}</li>)}</ul>

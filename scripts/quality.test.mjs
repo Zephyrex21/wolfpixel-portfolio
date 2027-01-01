@@ -2,8 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { flagshipProjects, moreProjects, showcasedProjectCount } from "../src/data/projects.ts";
-import { miniProjectDetails, projectCollections } from "../src/data/moreProjectDetails.ts";
+import { flagshipProjects, showcasedProjectCount } from "../src/data/projects.ts";
+import { miniProjectDetails } from "../src/data/moreProjectDetails.ts";
+import { projectCollections } from "../src/data/projectCollections.ts";
+import { moreProjects } from "../src/data/moreProjects.ts";
 import { developerTools } from "../src/data/developerTools.ts";
 import { architectureFor } from "../src/data/projectArchitectures.ts";
 import { projectTracks, projectEvidence } from "../src/data/caseStudies.ts";
@@ -11,6 +13,8 @@ import { validationFor, projectValidation } from "../src/data/projectValidation.
 import { projectAnchor, projectShareUrl, readProjectTrack, updateTrackUrl } from "../src/utils/projectLinks.ts";
 import { contributions, contributionCount, contributionGroups, mergedRepositoryCount, repositoryStars, featuredContributionGroups, isUpstreamPR } from "../src/data/contributions.ts";
 import { profile } from "../src/data/profile.ts";
+import { requestSignal } from "../src/utils/requestSignal.ts";
+import { refreshContributions } from "../src/utils/contributionRefresh.ts";
 import contact, { isGmailAddress as isServerGmailAddress } from "../api/contact.ts";
 import { isGmailAddress } from "../src/utils/contactEmail.ts";
 
@@ -260,3 +264,62 @@ test("honeypot and missing origin fail before sending", async () => {
 });
 
 
+
+test("request timeout supports parent cancellation and cleanup", async () => {
+  const parent = new AbortController();
+  const child = requestSignal(1000,parent.signal);
+  parent.abort("cancelled");
+  assert.equal(child.signal.aborted,true);
+  child.dispose();
+  const timeout = requestSignal(5);
+  await new Promise(resolve => timeout.signal.addEventListener("abort",resolve,{once:true}));
+  assert.equal(timeout.signal.aborted,true);
+  timeout.dispose();
+});
+
+test("PR refresh bounds network concurrency, caches verified data and preserves fallback on rate limit", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalStorage = Object.getOwnPropertyDescriptor(globalThis,"sessionStorage");
+  const cache = new Map();
+  Object.defineProperty(globalThis, "sessionStorage", {configurable:true,value:{
+    getItem: key => cache.get(key) ?? null,
+    setItem: (key,value) => cache.set(key,value),
+  }});
+  const tracked = contributions.filter(item => item.status === "open");
+  let calls = 0, active = 0, peak = 0;
+  try {
+    globalThis.fetch = async url => {
+      calls++;
+      peak = Math.max(peak, ++active);
+      await new Promise(resolve => setTimeout(resolve,2));
+      active--;
+      const item = tracked.find(pr => url.endsWith(`/repos/${pr.repository}/pulls/${pr.number}`));
+      assert.ok(item);
+      return new Response(JSON.stringify({state:"open",created_at:item.activityAt}),{status:200});
+    };
+    const fresh = await refreshContributions(new AbortController().signal);
+    assert.equal(fresh.checked,true);
+    assert.equal(calls,tracked.length);
+    assert.ok(peak <= 3);
+    assert.equal(fresh.records.length, contributions.length);
+    const fromCache = await refreshContributions(new AbortController().signal);
+    assert.equal(fromCache.checked,true);
+    assert.equal(calls,tracked.length,"fresh cache avoids all duplicate requests");
+    cache.clear();
+    calls = 0;
+    globalThis.fetch = async () => { calls++; return new Response("{}",{status:429}); };
+    const limited = await refreshContributions(new AbortController().signal);
+    assert.equal(limited.checked,false);
+    assert.deepEqual(limited.records,contributions);
+    assert.ok(calls <= 3,"stop scheduling after the rate-limit response");
+    const aborted = new AbortController();
+    aborted.abort();
+    calls = 0;
+    await refreshContributions(aborted.signal);
+    assert.equal(calls,0);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalStorage) Object.defineProperty(globalThis,"sessionStorage",originalStorage);
+    else delete globalThis.sessionStorage;
+  }
+});

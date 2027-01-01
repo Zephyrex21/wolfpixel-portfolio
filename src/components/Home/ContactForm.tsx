@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Send, CheckCircle2, AlertCircle } from "lucide-react";
 import { profile } from "../../data/profile";
 import { fadeUp } from "../../utils/animations";
+import { requestSignal } from "../../utils/requestSignal";
 import { isGmailAddress } from "../../utils/contactEmail";
 
 type Status = "idle" | "sending" | "success" | "error" | "not-configured" | "limited" | "duplicate" | "uncertain";
@@ -13,6 +14,7 @@ const ContactForm: React.FC = () => {
   const [website, setWebsite] = useState("");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<Status>("idle");
+  const submitting = useRef(false);
   const [attempted, setAttempted] = useState(false);
 
   const isValidEmail = isGmailAddress(email);
@@ -26,6 +28,7 @@ const ContactForm: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting.current) return;
     setAttempted(true);
     if (!canSubmit) {
       const key = (["name", "email", "message"] as const).find(field => errors[field]);
@@ -33,13 +36,15 @@ const ContactForm: React.FC = () => {
       return;
     }
 
+    submitting.current = true;
     setStatus("sending");
+    const request = requestSignal(18000);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: name.trim(), email: email.trim(), message: message.trim(), website }),
-        signal: AbortSignal.timeout(18000),
+        signal: request.signal,
       });
 
       if (res.status === 429) { setStatus("limited"); return; }
@@ -54,6 +59,8 @@ const ContactForm: React.FC = () => {
         return;
       }
 
+      const data = await res.json();
+      if (data?.success !== true) { setStatus("uncertain"); return; }
       setStatus("success");
       setAttempted(false);
       setName("");
@@ -61,6 +68,9 @@ const ContactForm: React.FC = () => {
       setMessage("");
     } catch {
       setStatus("uncertain");
+    } finally {
+      request.dispose();
+      submitting.current = false;
     }
   };
 
@@ -103,6 +113,7 @@ const ContactForm: React.FC = () => {
           </label>
           <input
             id="cf-name"
+            readOnly={status === "sending"}
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -121,6 +132,7 @@ const ContactForm: React.FC = () => {
           </label>
           <input
             id="cf-email"
+            readOnly={status === "sending"}
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -141,6 +153,7 @@ const ContactForm: React.FC = () => {
         </label>
         <textarea
           id="cf-message"
+            readOnly={status === "sending"}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="What would you like to talk about?"

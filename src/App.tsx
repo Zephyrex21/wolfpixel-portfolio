@@ -36,7 +36,7 @@ function App() {
     const open = () => setCommandsRequested(true);
     const key = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k" &&
-          !document.querySelector('[data-dialog-active][aria-label="Sort visualizer"]')) {
+          !document.querySelector('dialog[open], [data-dialog-active][aria-label="Sort visualizer"]')) {
         event.preventDefault();
         open();
       }
@@ -101,6 +101,7 @@ function App() {
     // A direct section or case-study URL may arrive before a lazy section exists.
     let anchorFrame = 0;
     let anchorObserver: MutationObserver | undefined;
+    let anchorTimeout = 0;
     const scrollInitialAnchor = () => {
       const id = window.location.hash.slice(1);
       if (!id) return true;
@@ -111,13 +112,15 @@ function App() {
     };
     const syncAnchor = () => {
       anchorObserver?.disconnect();
+      clearTimeout(anchorTimeout);
       cancelAnimationFrame(anchorFrame);
       if (window.location.hash) window.dispatchEvent(new Event("portfolio-reveal-sections"));
       if (!scrollInitialAnchor()) {
       anchorObserver = new MutationObserver(() => {
-        if (scrollInitialAnchor()) anchorObserver?.disconnect();
+        if (scrollInitialAnchor()) { anchorObserver?.disconnect(); clearTimeout(anchorTimeout); }
       });
       anchorObserver.observe(document.body, { childList: true, subtree: true });
+      anchorTimeout = window.setTimeout(() => anchorObserver?.disconnect(), 8000);
       }
     };
     syncAnchor();
@@ -150,6 +153,7 @@ function App() {
       window.removeEventListener("hashchange", syncAnchor);
       cancelAnimationFrame(anchorFrame);
       anchorObserver?.disconnect();
+      clearTimeout(anchorTimeout);
 
     };
   }, []);

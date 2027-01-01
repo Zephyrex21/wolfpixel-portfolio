@@ -18,7 +18,8 @@ export function usePortfolioReveal() {
     }, { threshold: .12 });
     function register(node: Node) {
       if (!(node instanceof Element)) return;
-      const candidates = node.matches(selector) ? [node] : Array.from(node.querySelectorAll(selector));
+      const candidates = Array.from(node.querySelectorAll(selector));
+      if (node.matches(selector)) candidates.unshift(node);
       for (const candidate of candidates) {
         if (seen.has(candidate)) continue;
         seen.add(candidate);

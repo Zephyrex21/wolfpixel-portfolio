@@ -3,7 +3,7 @@ import ErrorBoundary from "../components/ErrorBoundary";
 import Hero from "../components/Home/Hero";
 import Projects from "../components/Home/Projects";
 import type { Theme } from "../utils/constants";
-import { flagshipProjects, moreProjects } from "../data/projects";
+import { flagshipProjects } from "../data/projects";
 
 // Below-fold components mount near the viewport or after a short delay.
 const MoreProjects = lazy(() => import("../components/Home/MoreProjects"));
@@ -36,7 +36,7 @@ const Home: React.FC<{ theme: Theme }> = ({ theme }) => {
       <Hero />
       <ErrorBoundary section="Featured projects"><Projects projects={flagshipProjects} theme={theme} /></ErrorBoundary>
       <DeferredSection name="More projects">
-        <MoreProjects projects={moreProjects} />
+        <MoreProjects />
       </DeferredSection>
       <DeferredSection name="Open source">
         <OpenSource />
