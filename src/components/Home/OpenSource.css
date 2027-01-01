@@ -50,3 +50,5 @@
 .oss-footnote { margin-top:18px; color:var(--t-muted); font-size:.82rem; line-height:1.55; max-width:85ch; }
 @media(max-width:700px) { .oss-overview { grid-template-columns:repeat(2,minmax(0,1fr)); } .oss-repo-grid { grid-template-columns:minmax(0,1fr); } .oss-repo summary { padding:13px; } .oss-records { padding-inline:13px; } }
 @media(prefers-reduced-motion:reduce) { .oss-chevron { transition:none; } }
+
+.oss-closed { color:var(--t-muted); }

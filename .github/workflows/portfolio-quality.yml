@@ -21,9 +21,7 @@ jobs:
       - run: npm test
       - name: Full dependency audit
         run: npm audit --audit-level=high
-      - name: Install browser QA tools
-        run: npm install --no-save --package-lock=false playwright@1.56.1 @axe-core/playwright@4.10.2 lighthouse@12
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - name: Start preview
         id: preview
         run: |
@@ -33,6 +31,8 @@ jobs:
           exit 1
       - name: Responsive and accessibility regression tests
         run: node scripts/browser-qa.mjs
+      - name: Cross-browser full-motion smoke tests
+        run: node scripts/cross-browser-qa.mjs
       - name: Lighthouse mobile and desktop baselines
         if: always() && steps.preview.outcome == 'success'
         run: |

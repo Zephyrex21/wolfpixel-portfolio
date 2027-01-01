@@ -15,6 +15,7 @@ try {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.route("**/api/contact", route => route.fulfill({ status: 503, contentType: "application/json", body: '{"error":"not-configured"}' }));
+    await page.route("https://api.github.com/repos/**/pulls/**", route => route.fulfill({ status: 503, body: "{}" }));
     await page.goto(base);
     await page.locator("#contact").waitFor();
     assert.equal(await page.locator(".work-card").count(), 6);
