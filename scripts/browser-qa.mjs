@@ -114,7 +114,27 @@ try {
     assert.equal((await resume.body()).subarray(0, 5).toString(), "%PDF-");
     await page.getByRole("button", { name: "Switch to dark mode" }).click();
     assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
-    assert.match(await page.locator(".work-card img").first().getAttribute("src"), /current-dark\.webp/);
+    assert.equal(await page.locator(".work-card img").count(), 0, "No inline thumbnails");
+    assert.equal(await page.locator(".work-hover-preview").count(), 0);
+    const firstProject = page.locator(".work-card").first();
+    await page.mouse.move(0,0);
+    await firstProject.scrollIntoViewIfNeeded();
+    await firstProject.hover();
+    const hoverPreview = page.locator(".work-hover-preview");
+    await hoverPreview.waitFor({state:"visible"});
+    assert.match(await hoverPreview.locator("img").getAttribute("src"), /current-dark-640\.webp/);
+    await page.waitForFunction(() => document.querySelector(".work-hover-preview img")?.naturalWidth > 0);
+    assert.ok(await hoverPreview.evaluate(el => {const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight;}));
+    await page.mouse.move(0,0);
+    await hoverPreview.waitFor({state:"hidden"});
+    assert.equal(await page.locator(".tech-category-card").count(), 6);
+    assert.equal(await page.locator(".tech-stack-item").count(), 30);
+    assert.equal(await page.locator(".tool-row").count(), 4);
+    const toolRow=page.locator(".tool-row").first();
+    await toolRow.scrollIntoViewIfNeeded();
+    await toolRow.hover();
+    assert.equal(await toolRow.evaluate(el=>el.style.transform.includes("rotate")),false);
+    assert.equal(await page.locator(".tool-spotlight").count(),0);
     await page.getByRole("button", { name: "Project details: AI Data Analyst Agent" }).click();
     const projectDialog = page.getByRole("dialog", { name: "AI Data Analyst Agent" , exact: true });
     await projectDialog.waitFor();
@@ -195,6 +215,9 @@ try {
   assert.equal(await touchEcho.getAttribute("aria-expanded"), "true");
   await touchPage.getByRole("button", {name:"Close ECHO preview"}).tap();
   assert.equal(await touchEcho.getAttribute("aria-expanded"), "false");
+  await touchPage.getByRole("button",{name:"Project details: AI Data Analyst Agent"}).tap();
+  await touchPage.getByRole("dialog",{name:"AI Data Analyst Agent",exact:true}).waitFor();
+  assert.equal(await touchPage.locator(".work-hover-preview").count(),0);
   await touchContext.close();
   assert.ok(reports.every(report => report.violations.length === 0), "WCAG axe regression; inspect accessibility.json");
 } finally {
