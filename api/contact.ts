@@ -29,59 +29,68 @@ function escapeHtml(input: string): string {
 }
 
 /**
- * Inline-styled on purpose — email clients (Gmail included) strip or
- * unreliably support <style> blocks, so every rule has to travel with
- * its element to render consistently. Kept deliberately close to the
- * portfolio's own look: plain black/white, thin borders, no color.
+ * Table-based structure and inline styles keep the notification readable
+ * in Gmail, Outlook and on narrow screens. Never interpolate raw visitor input.
  */
-function buildEmailHtml(name: string, email: string, message: string): string {
+function buildEmailHtml(name: string, email: string, message: string, receivedAt: Date): string {
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email);
-  const safeMessage = escapeHtml(message).replace(/\n/g, "<br />");
+  const safeMessage = escapeHtml(message).replace(/\r\n|\r|\n/g, "<br />");
+  const received = escapeHtml(new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata",
+  }).format(receivedAt) + " IST");
 
-  return `
-<div style="background:#f6f5f2;padding:40px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
-  <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e3e1dc;border-radius:16px;overflow:hidden;">
-    <div style="padding:28px 32px;border-bottom:1px solid #e3e1dc;">
-      <p style="margin:0;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8a8780;">
-        Portfolio Contact Form
-      </p>
-      <h1 style="margin:8px 0 0;font-size:22px;font-weight:800;color:#141414;">
-        New message from ${safeName}
-      </h1>
-    </div>
-
-    <div style="padding:24px 32px 8px;">
-      <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
-        <tr>
-          <td style="padding:4px 0;font-size:12px;color:#8a8780;width:70px;">From</td>
-          <td style="padding:4px 0;font-size:14px;color:#141414;font-weight:600;">${safeName}</td>
-        </tr>
-        <tr>
-          <td style="padding:4px 0;font-size:12px;color:#8a8780;">Email</td>
-          <td style="padding:4px 0;font-size:14px;">
-            <a href="mailto:${safeEmail}" style="color:#141414;text-decoration:underline;">${safeEmail}</a>
-          </td>
-        </tr>
+  return `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>New portfolio inquiry</title></head>
+<body style="margin:0;padding:0;background:#f4f2ee;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#171717;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;color:#f4f2ee;">New contact form inquiry from ${safeName}. Reply directly to the visitor.</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f2ee;">
+    <tr><td align="center" style="padding:28px 12px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border:1px solid #ddd9d1;border-radius:18px;border-collapse:separate;">
+        <tr><td style="padding:22px 26px;border-bottom:1px solid #e3e0da;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td width="44" height="44" align="center" valign="middle" style="background:#171717;color:white;border-radius:11px;font-size:16px;font-weight:bold;letter-spacing:-1px;">SR</td>
+            <td style="padding-left:13px;"><p style="margin:0;color:#171717;font-size:16px;font-weight:700;">Saurabh Raj Shekhar</p><p style="margin:4px 0 0;color:#615e58;font-size:12px;">Personal portfolio</p></td>
+          </tr></table>
+        </td></tr>
+        <tr><td style="padding:26px 26px 18px;">
+          <p style="margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#615e58;">Contact notification</p>
+          <h1 style="margin:0;font-size:29px;line-height:1.22;letter-spacing:-0.8px;color:#171717;font-weight:750;">New portfolio inquiry</h1>
+          <p style="margin:10px 0 0;font-size:15px;line-height:1.5;color:#615e58;">A visitor has sent you a message through your portfolio.</p>
+        </td></tr>
+        <tr><td style="padding:0 26px 22px;">
+          <h2 style="margin:0 0 10px;font-size:14px;line-height:1.4;color:#171717;font-weight:700;">Contact details</h2>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e3e0da;border-radius:12px;border-collapse:separate;background:#faf9f7;">
+            <tr><td style="padding:14px 15px;border-bottom:1px solid #e3e0da;">
+              <p style="margin:0 0 4px;font-size:12px;color:#615e58;">Name</p><p style="margin:0;font-size:15px;font-weight:600;line-height:1.5;overflow-wrap:anywhere;word-break:break-word;">${safeName}</p>
+            </td></tr>
+            <tr><td style="padding:14px 15px;border-bottom:1px solid #e3e0da;">
+              <p style="margin:0 0 4px;font-size:12px;color:#615e58;">Email address</p><a href="mailto:${safeEmail}" style="color:#171717;font-size:15px;line-height:1.5;text-decoration:underline;overflow-wrap:anywhere;word-break:break-word;">${safeEmail}</a>
+            </td></tr>
+            <tr><td style="padding:14px 15px;">
+              <p style="margin:0 0 4px;font-size:12px;color:#615e58;">Received</p><p style="margin:0;font-size:14px;line-height:1.5;">${received}</p>
+            </td></tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding:0 26px 24px;">
+          <h2 style="margin:0 0 10px;font-size:14px;line-height:1.4;color:#171717;font-weight:700;">Message</h2>
+          <div style="border:1px solid #e3e0da;background:#f4f2ee;border-radius:12px;padding:18px 16px;">
+            <p style="margin:0;font-size:15px;line-height:1.7;color:#171717;overflow-wrap:anywhere;word-break:break-word;">${safeMessage}</p>
+          </div>
+        </td></tr>
+        <tr><td style="padding:0 26px 26px;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#171717" style="border-radius:10px;"><a href="mailto:${safeEmail}" style="display:inline-block;padding:13px 22px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;">Reply to sender &#8599;</a></td></tr></table>
+          <p style="margin:12px 0 0;color:#615e58;font-size:12px;line-height:1.6;">You can also use your email client's Reply action. The reply address was entered by the visitor and is not independently verified.</p>
+        </td></tr>
+        <tr><td style="padding:18px 26px;border-top:1px solid #e3e0da;">
+          <p style="margin:0;color:#615e58;font-size:12px;line-height:1.6;">Automated notification from <a href="https://saurabhraj.is-a.dev/" style="color:#171717;text-decoration:underline;">saurabhraj.is-a.dev</a>.</p>
+        </td></tr>
       </table>
-
-      <div style="background:#f6f5f2;border:1px solid #e3e1dc;border-radius:12px;padding:18px 20px;margin-bottom:24px;">
-        <p style="margin:0;font-size:14px;line-height:1.7;color:#141414;white-space:pre-wrap;">${safeMessage}</p>
-      </div>
-
-      <a href="mailto:${safeEmail}" style="display:inline-block;background:#141414;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;padding:11px 22px;border-radius:999px;">
-        Reply to ${safeName}
-      </a>
-    </div>
-
-    <div style="padding:16px 32px;border-top:1px solid #e3e1dc;">
-      <p style="margin:0;font-size:11px;color:#a5a29b;">
-        Sent via your WolfPixel contact form. Reply-to is the visitor-supplied Gmail address (${safeEmail}).
-      </p>
-    </div>
-  </div>
-</div>
-`.trim();
+    </td></tr>
+  </table>
+</body>
+</html>`.trim();
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -143,12 +152,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       },
       signal: AbortSignal.timeout(12000),
       body: JSON.stringify({
-        sender: { name: "WolfPixel · Portfolio", email: fromEmail },
+        sender: { name: "Saurabh Raj Shekhar", email: fromEmail },
         to: [{ email: toEmail }],
         replyTo: { email: visitorEmail },
-        subject: `New portfolio message from ${visitorName}`,
-        htmlContent: buildEmailHtml(visitorName, visitorEmail, message.trim()),
-        tags: ["wolfpixel-contact"],
+        subject: `Portfolio inquiry from ${visitorName}`,
+        htmlContent: buildEmailHtml(visitorName, visitorEmail, message.trim(), new Date()),
+        tags: ["portfolio-contact"],
       }),
     });
 
