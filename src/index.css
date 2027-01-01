@@ -611,18 +611,17 @@ html:has(.project-detail-dialog[open]) { overflow:hidden; scrollbar-gutter:stabl
 .mini-flow svg { color:var(--t-muted); }
 
 /* Technology atlas: compact, staggered symbolic tiles with focus and touch labels. */
-.skill-atlas { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:10px; }
-.skill-atlas .skill-cluster { grid-column:span 4; padding:14px; border-radius:16px; min-width:0; display:flex; flex-direction:column; gap:14px; justify-content:center; background:var(--portfolio-raised); }
-.skill-atlas .skill-cluster:nth-child(3) { grid-column:span 3; }
-.skill-atlas .skill-cluster:nth-child(2) { grid-column:span 5; }
-.skill-atlas .skill-cluster:nth-child(5) { grid-column:span 4; }
-.skill-atlas .skill-cluster:nth-child(6) { grid-column:span 4; }
+.skill-atlas { display:grid; grid-template-columns:repeat(24,minmax(0,1fr)); gap:10px; }
+.skill-atlas .skill-cluster { grid-column:span 9; padding:14px; border-radius:16px; min-width:0; display:flex; flex-direction:column; gap:14px; justify-content:flex-start; background:var(--portfolio-raised); container-type:inline-size; }
+.skill-atlas .skill-cluster:nth-child(3) { grid-column:span 6; }
+.skill-atlas .skill-cluster:nth-child(4),.skill-atlas .skill-cluster:nth-child(6) { grid-column:span 7; }
+.skill-atlas .skill-cluster:nth-child(5) { grid-column:span 10; }
 .skill-cluster-heading { display:flex; align-items:center; gap:8px; }
 .skill-cluster-heading svg { width:17px;height:17px;color:var(--t-muted); }
 .skill-cluster-heading h3 { font-size:.86rem; font-weight:650; }
-.skill-symbols { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding-bottom:4px; }
+.skill-symbols { display:grid; grid-template-columns:repeat(var(--skill-count),minmax(0,45px)); gap:clamp(4px,.7vw,8px); align-items:center; padding-bottom:4px; }
 .skill-atlas .skill-symbol { background:transparent; padding:0; display:block; overflow:visible; }
-.skill-token { position:relative; width:45px;height:45px;display:grid;place-items:center; border:1px solid var(--t-border); border-radius:13px; background:var(--portfolio-surface); color:var(--t-fg); transition:transform .18s,border-color .18s,background .18s; }
+.skill-token { position:relative; width:100%;max-width:45px;height:auto;aspect-ratio:1;display:grid;place-items:center; border:1px solid var(--t-border); border-radius:13px; background:var(--portfolio-surface); color:var(--t-fg); transition:transform .18s,border-color .18s,background .18s; }
 .skill-token > span:first-child { color:var(--skill-accent); font-weight:800; font-size:1rem; letter-spacing:-.035em; }
 .skill-token svg { width:24px;height:24px;stroke-width:2; }
 .skill-token:hover,.skill-token:focus-visible,.skill-token[aria-pressed="true"] { border-color:var(--skill-accent); background:color-mix(in srgb,var(--skill-accent) 11%,var(--portfolio-surface)); z-index:2; }
@@ -638,8 +637,8 @@ html:has(.project-detail-dialog[open]) { overflow:hidden; scrollbar-gutter:stabl
 .capability-node-title { font-size:.88rem; font-weight:650; line-height:1.35; }
 .capability-node-arrow { color:var(--t-muted); }
 .capability-node:hover .capability-node-icon,.capability-node:focus-visible .capability-node-icon { background:var(--portfolio-surface);border-color:var(--t-muted);transform:translateY(-3px); }
+@media(max-width:1000px) { .skill-atlas .skill-cluster,.skill-atlas .skill-cluster:nth-child(n) { grid-column:span 12; } }
 @media(max-width:900px) {
-  .skill-atlas .skill-cluster,.skill-atlas .skill-cluster:nth-child(n) { grid-column:span 6; }
   .project-collection { grid-template-columns:minmax(0,1fr); }
   .collection-panel:first-child { grid-row:auto; }
   .collection-panel:first-child .collection-items { grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -648,7 +647,7 @@ html:has(.project-detail-dialog[open]) { overflow:hidden; scrollbar-gutter:stabl
   .capability-rail::before { display:none; }
 }
 @media(max-width:560px) {
-  .skill-atlas .skill-cluster,.skill-atlas .skill-cluster:nth-child(n) { grid-column:span 12; }
+  .skill-atlas .skill-cluster,.skill-atlas .skill-cluster:nth-child(n) { grid-column:span 24; }
   .skill-atlas .skill-cluster { padding:12px; gap:9px; }
   .collection-panel { padding:12px; }
   .collection-panel .collection-items,.collection-panel:first-child .collection-items { grid-template-columns:minmax(0,1fr); }
@@ -660,9 +659,8 @@ html:has(.project-detail-dialog[open]) { overflow:hidden; scrollbar-gutter:stabl
 @media(prefers-reduced-motion:reduce) { .skill-token,.capability-node-icon,.collection-project { transition:none; transform:none!important; } }
 .skill-token > span:first-child { color:color-mix(in srgb,var(--t-fg) 67%,var(--skill-accent)); }
 
-/* Keep all five DevOps tools on one line, even in a compact cluster. */
-.skill-cluster:last-child .skill-symbols { display:grid; grid-template-columns:repeat(5,minmax(0,45px)); gap:clamp(4px,.7vw,8px); }
-.skill-cluster:last-child .skill-token { width:100%; max-width:45px; height:auto; aspect-ratio:1; }
+/* Seven icons stay in one row whenever the card has enough space; otherwise use a balanced 4 + 3 arrangement. */
+@container(max-width: 320px) { .skill-symbols[aria-label="AI & ML"] { grid-template-columns:repeat(4,minmax(0,45px)); } }
 .capability-node-title { min-height:2.7em; display:flex; align-items:center; justify-content:center; }
 .capability-node-detail { font-size:.76rem; line-height:1.5; color:var(--t-muted); max-width:19ch; flex:1; }
 .capability-node-arrow { margin-top:auto; }

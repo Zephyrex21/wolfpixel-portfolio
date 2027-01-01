@@ -29,7 +29,7 @@ function Skills() {
         <p>{total} technologies across {groups.length} domains, used across my projects and engineering work.</p>
       </header>
       <div className="skill-atlas" onKeyDown={event=>{if(event.key==="Escape") setPinned(null);}}>
-        {groups.map((group)=><article className="tech-category-card skill-cluster" key={group.label}>
+        {groups.map((group)=><article className="tech-category-card skill-cluster" key={group.label} data-skill-count={group.items.length} style={{"--skill-count":group.items.length} as CSSProperties}>
           <div className="skill-cluster-heading"><span aria-hidden="true">{group.icon}</span><h3>{group.label}</h3></div>
           <ul className="skill-symbols" aria-label={group.label}>
             {group.items.map(item=><li className="tech-stack-item skill-symbol" key={item.name}>
