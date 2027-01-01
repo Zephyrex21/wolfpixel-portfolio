@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Home,
   FolderGit2,
+  GitPullRequest,
   Terminal,
   Sparkles,
   User,
@@ -25,6 +26,7 @@ import { scrollToTarget } from "../utils/smoothScroll";
 import { acquireScrollLock, releaseScrollLock } from "../utils/scrollLock";
 import { Theme } from "../utils/constants";
 import { useModalFocus } from "../utils/useModalFocus";
+import { profile } from "../data/profile";
 import { EASE_PREMIUM } from "../utils/animations";
 
 interface CommandPaletteProps {
@@ -77,6 +79,14 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
         group: "Navigate",
         icon: <FolderGit2 size={16} />,
         action: () => scrollToTarget("#projects"),
+      },
+      {
+        id: "nav-contributions",
+        label: "Go to Open Source Contributions",
+        group: "Navigate",
+        icon: <GitPullRequest size={16} />,
+        keywords: "github prs merged pull requests issues oss",
+        action: () => scrollToTarget("#contributions"),
       },
       {
         id: "nav-tools",
@@ -172,8 +182,8 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
         keywords: "cv pdf download",
         action: () => {
           const a = document.createElement("a");
-          a.href = "/assets/resume.pdf";
-          a.download = "Saurabh_Raj_Shekhar_Resume.pdf";
+          a.href = profile.resumeHref;
+          a.download = profile.resumeFileName;
           a.click();
         },
       },

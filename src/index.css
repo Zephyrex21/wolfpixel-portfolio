@@ -562,3 +562,14 @@ html:has(.project-detail-dialog[open]) { overflow:hidden; scrollbar-gutter:stabl
   html:has(.project-detail-dialog[open]) { scrollbar-gutter:auto; }
   .project-detail-expanded { height:92dvh; }
 }
+
+/* Keep the expanded navigation comfortable after adding Contributions. */
+@media (min-width:960px) {
+  .portfolio-nav-scrolled .portfolio-nav-inner { width: min(100%, clamp(860px, 84vw, 1100px)); }
+  .portfolio-desktop-nav { gap:3px; }
+  .portfolio-desktop-nav a { padding-inline:10px; }
+}
+@media (min-width:960px) and (max-width:1099px) {
+  .portfolio-desktop-nav a { padding-inline:7px; font-size:.86rem; }
+  .portfolio-nav-inner { gap:12px; }
+}

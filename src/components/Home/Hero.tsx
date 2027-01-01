@@ -2,7 +2,6 @@ import React, { memo } from "react";
 import { motion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, Download, Github, Linkedin, Mail, Code2 } from "lucide-react";
 import YourImg from "/assets/photo-cutout.webp";
-import CVPDF from "/assets/resume.pdf";
 import CountUp from "../CountUp";
 import { profile } from "../../data/profile";
 import { showcasedProjectCount } from "../../data/projects";
@@ -32,7 +31,7 @@ const Hero: React.FC = () => {
 
           <div className="hero-actions hero-enter" style={{ animationDelay: ".37s" }}>
             <a href="#projects" className="portfolio-button portfolio-button-primary">Explore projects <ArrowDownRight size={17} aria-hidden="true" /></a>
-            <a href={CVPDF} download="Saurabh_Raj_Shekhar_Resume.pdf" className="portfolio-button portfolio-button-secondary">Download CV <Download size={16} aria-hidden="true" /></a>
+            <a href={profile.resumeHref} download={profile.resumeFileName} className="portfolio-button portfolio-button-secondary">Download CV <Download size={16} aria-hidden="true" /></a>
           </div>
           <div className="hero-socials hero-enter" style={{ animationDelay: ".43s" }}>
             {socials.map(({ href, icon: Icon, label }) => (

@@ -4,7 +4,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import type { Theme } from "../../utils/constants";
 import { profile } from "../../data/profile";
 
-const links = ["Projects", "Tools", "Skills", "About", "Contact"];
+const links = ["Projects", "Contributions", "Tools", "Skills", "About", "Contact"];
 const sectionIds = ["home", ...links.map(x => x.toLowerCase())];
 
 export default function Navbar({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () => void }) {
