@@ -1,6 +1,7 @@
-import React, { memo, useEffect, useState } from "react";
+import React, { memo, useEffect, useRef, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Download, Github, Linkedin, Mail, Code2 } from "lucide-react";
 import YourImg from "/assets/photo-cutout.webp";
+import { useInView, useReducedMotion } from "framer-motion";
 import CountUp from "../CountUp";
 import { profile } from "../../data/profile";
 import { showcasedProjectCount } from "../../data/projects";
@@ -20,6 +21,28 @@ function HeroMetric({ target, duration, suffix, label, href, enabled }: {target:
     <strong><CountUp target={target} suffix={suffix} duration={duration} enabled={enabled} startRatio={0} /></strong>
     <span>{label}{href && <> <ArrowUpRight size={12} aria-hidden="true" /></>}</span>
   </Tag>;
+}
+
+function PortraitOrbit() {
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useInView(ref);
+  const reduced = useReducedMotion();
+  const [paused, setPaused] = useState(false);
+  return <>
+    <div ref={ref} className="portrait-orbit" data-orbit-running={visible && !paused && !reduced} aria-hidden="true">
+      <div className="portrait-orbit-inner" />
+      <div className="portrait-orbit-track">
+        <span className="orbit-chip orbit-chip-code"><span><Code2 size={16} /></span></span>
+        <span className="orbit-chip orbit-chip-ai"><span>AI</span></span>
+        <span className="orbit-chip orbit-chip-ts"><span>TS</span></span>
+        <span className="orbit-chip orbit-chip-py"><span>Py</span></span>
+        <i className="orbit-dot orbit-dot-top" /><i className="orbit-dot orbit-dot-right" />
+        <i className="orbit-dot orbit-dot-bottom" /><i className="orbit-dot orbit-dot-left" />
+      </div>
+      <div className="portrait-orbit-arc" />
+    </div>
+    {!reduced && <button className="portrait-orbit-control" type="button" aria-label={paused ? "Resume portrait orbit" : "Pause portrait orbit"} title={paused ? "Resume orbit" : "Pause orbit"} onClick={() => setPaused(value => !value)}>{paused ? "▶" : "Ⅱ"}</button>}
+  </>;
 }
 
 const Hero: React.FC = () => {
@@ -58,6 +81,7 @@ const Hero: React.FC = () => {
 
         <div className="hero-portrait">
           <div className="portrait-halo" aria-hidden="true" />
+          <PortraitOrbit />
           <picture className="contents"><source media="(max-width: 767px)" srcSet="/assets/photo-cutout-640.webp" /><img src={YourImg} alt="Saurabh Raj Shekhar" width={1254} height={1254} fetchPriority="high" loading="eager" decoding="async" className="hero-photo" /></picture>
           <div className="portrait-caption">
             <span>NSUT · B.Tech CSDS</span><span>2024–2028</span>

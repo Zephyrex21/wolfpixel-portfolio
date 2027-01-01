@@ -127,6 +127,9 @@ test("contribution explorer has unique sourced records and accurate grouped tota
       assert.ok(item.url.includes("/" + item.repository + "/"));
       assert.match(item.url, status === "discussion" ? /\/issues\/\d+/ : /\/pull\/\d+/);
       assert.ok(item.title && item.summary && /^\d{4}-\d{2}-\d{2}$/.test(item.date));
+      assert.match(item.activityAt,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+      assert.ok(Number.isFinite(Date.parse(item.activityAt)));
+      assert.equal(item.date,item.activityAt.slice(0,10));
     }
   }
 });

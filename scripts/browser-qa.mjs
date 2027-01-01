@@ -19,6 +19,8 @@ try {
     await page.goto(base);
     await page.locator("#contact").waitFor();
     assert.equal(await page.locator(".work-card").count(), 6);
+    assert.equal(await page.locator(".portrait-orbit-track").evaluate(el=>getComputedStyle(el).animationName),"none","Reduced motion disables portrait orbit");
+    assert.equal(await page.getByRole("button",{name:"Pause portrait orbit"}).count(),0);
     assert.ok(await page.locator(".hero-stat [data-count-target]").evaluateAll(nodes=>nodes.every(el=>el.getAttribute("data-counting")==="false")));
     assert.equal(await page.locator(".contact-parallax-panel").evaluate(el=>getComputedStyle(el).transform),"none","Reduced motion disables parallax");
     const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
@@ -152,6 +154,12 @@ try {
       assert.ok(Math.abs(boxes[3].height-boxes[4].height)<2 && Math.abs(boxes[4].height-boxes[5].height)<2);
     }
 
+    const reducedSkill=page.getByRole("button",{name:"React",exact:true});
+    await reducedSkill.hover();
+    assert.equal(await reducedSkill.locator("span").first().evaluate(el=>getComputedStyle(el).animationName),"none","Reduced motion disables icon animation");
+    assert.equal(await reducedSkill.evaluate(el=>getComputedStyle(el).transform),"none","Reduced motion disables icon lift");
+    assert.equal(await reducedSkill.locator(".skill-tooltip").evaluate(el=>getComputedStyle(el).visibility),"visible");
+    await page.mouse.move(0,0);
     assert.equal(await page.locator(".capability-node-detail").count(),6);
     assert.equal(await page.locator(".tool-row").count(), 4);
     const toolRow=page.locator(".tool-row").first();

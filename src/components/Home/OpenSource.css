@@ -88,3 +88,6 @@
 
 .oss-stat strong { font-variant-numeric:tabular-nums; }
 
+
+.oss-repo-time { grid-column:1/-1; font-size:.72rem; color:var(--t-muted); line-height:1.35; }
+.oss-repo-time time { font-variant-numeric:tabular-nums; }
