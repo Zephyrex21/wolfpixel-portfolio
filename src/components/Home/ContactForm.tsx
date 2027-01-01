@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Send, CheckCircle2, AlertCircle } from "lucide-react";
 import { profile } from "../../data/profile";
 import { fadeUp } from "../../utils/animations";
+import { isGmailAddress } from "../../utils/contactEmail";
 
 type Status = "idle" | "sending" | "success" | "error" | "not-configured";
 
@@ -13,10 +14,10 @@ const ContactForm: React.FC = () => {
   const [status, setStatus] = useState<Status>("idle");
   const [attempted, setAttempted] = useState(false);
 
-  const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const isValidEmail = isGmailAddress(email);
   const errors = {
     name: name.trim().length < 2 ? "Enter at least 2 characters." : "",
-    email: !isValidEmail ? "Enter a valid email address." : "",
+    email: !isValidEmail ? "Use a valid @gmail.com address." : "",
     message: message.trim().length < 8 ? "Enter at least 8 characters." : "",
   };
   const canSubmit = !Object.values(errors).some(Boolean) && status !== "sending";
@@ -111,14 +112,14 @@ const ContactForm: React.FC = () => {
         </div>
         <div>
           <label htmlFor="cf-email" className="contact-field-label">
-            Your email
+            Your Gmail address
           </label>
           <input
             id="cf-email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Your email"
+            placeholder="you@gmail.com"
             autoComplete="email"
             required maxLength={254}
             aria-invalid={attempted && !!errors.email}
@@ -171,7 +172,7 @@ const ContactForm: React.FC = () => {
         {status === "sending" ? "Sending..." : "Send message"}
         <Send size={15} />
       </button>
-      <a className="contact-email-draft" href={mailto}>Open email draft instead</a>
+      {isValidEmail && (status === "error" || status === "not-configured") && <a className="contact-email-draft" href={mailto}>Open email draft instead</a>}
     </motion.form>
   );
 };
