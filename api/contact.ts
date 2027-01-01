@@ -1,6 +1,13 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 
-import { isGmailAddress } from "../src/utils/contactEmail.ts";
+// Keep the Vercel entrypoint self-contained: the runtime transpiler may
+// exclude frontend TS files. Tests exercise the same address matrix in both.
+export function isGmailAddress(value: unknown): value is string {
+  if (typeof value !== "string" || value.length > 254) return false;
+  // Match the entire address, not a suffix or substring. Gmail aliases remain valid.
+  const address = value.trim();
+  return /^[a-z0-9]+(?:\.[a-z0-9]+)*(?:\+[a-z0-9._+-]+)?@gmail\.com$/i.test(address);
+}
 
 /** Server-only Brevo transactional email. See README and .env.example for setup. */
 

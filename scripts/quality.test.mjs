@@ -8,7 +8,7 @@ import { validationFor, projectValidation } from "../src/data/projectValidation.
 import { projectAnchor, projectShareUrl, readProjectTrack, updateTrackUrl } from "../src/utils/projectLinks.ts";
 import { contributions, contributionCount, contributionGroups, mergedRepositoryCount } from "../src/data/contributions.ts";
 import { profile } from "../src/data/profile.ts";
-import contact from "../api/contact.ts";
+import contact, { isGmailAddress as isServerGmailAddress } from "../api/contact.ts";
 import { isGmailAddress } from "../src/utils/contactEmail.ts";
 
 const origin = "https://wolfpixel-portfolio.vercel.app";
@@ -139,8 +139,8 @@ test("contact rejects cross-site submissions", async () => {
   assert.equal(res.code, 403);
 });
 test("Gmail-only policy rejects other domains and malformed addresses", () => {
-  for (const address of ["qa.user@gmail.com", "QA.User+project@GMAIL.COM", "someone@gmail.com"]) assert.ok(isGmailAddress(address), address);
-  for (const address of ["qa@example.com", "x@mailinator.com", "x@googlemail.com", "x@gmail.com.evil.test", "a@@gmail.com", "a @gmail.com", "a..b@gmail.com", ".a@gmail.com", "a.@gmail.com", "a@gmail.com/evil", "", null, 123]) assert.equal(isGmailAddress(address), false, String(address));
+  for (const address of ["qa.user@gmail.com", "QA.User+project@GMAIL.COM", "someone@gmail.com"]) { assert.ok(isGmailAddress(address), address); assert.ok(isServerGmailAddress(address), address); }
+  for (const address of ["qa@example.com", "x@mailinator.com", "x@googlemail.com", "x@gmail.com.evil.test", "a@@gmail.com", "a @gmail.com", "a..b@gmail.com", ".a@gmail.com", "a.@gmail.com", "a@gmail.com/evil", "", null, 123]) { assert.equal(isGmailAddress(address), false, String(address)); assert.equal(isServerGmailAddress(address), false, String(address)); }
 });
 
 test("contact sends a safe Brevo request, accepts Gmail only, handles provider and config failures", async () => {
