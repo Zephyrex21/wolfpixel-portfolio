@@ -26,7 +26,7 @@ const stagger: Variants = {
 
 /* ===================== Tool Row ===================== */
 
-const ToolRow: React.FC<{ tool: DeveloperTool; onOpen: () => void }> = ({ tool, onOpen }) => {
+const ToolRow: React.FC<{ tool: DeveloperTool; onOpen: (origin: HTMLElement | null) => void }> = ({ tool, onOpen }) => {
   const rowRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(rowRef, { once: true, amount: 0.6 });
 
@@ -83,7 +83,7 @@ const ToolRow: React.FC<{ tool: DeveloperTool; onOpen: () => void }> = ({ tool, 
         gap-5
       "
     >
-      <button type="button" className="tool-detail-trigger" aria-label={`Tool details: ${tool.name}`} aria-haspopup="dialog" onClick={onOpen} />
+      <button type="button" className="tool-detail-trigger" aria-label={`Tool details: ${tool.name}`} aria-haspopup="dialog" onClick={() => onOpen(rowRef.current)} />
       <div className="relative pointer-events-none">
         <div className="flex items-center gap-3">
           <Terminal size={14} className="shrink-0" />
@@ -145,6 +145,7 @@ const ToolRow: React.FC<{ tool: DeveloperTool; onOpen: () => void }> = ({ tool, 
 /* ===================== Component ===================== */
 
 const DeveloperTools: React.FC = () => {
+  const origin = useRef<HTMLElement | null>(null);
   const [selected,setSelected] = useState<DeveloperTool|null>(null);
   return (
     <section id="tools" className="scroll-mt-14 py-8 lg:py-16">
@@ -204,7 +205,7 @@ const DeveloperTools: React.FC = () => {
                 {/* Right */}
                 <motion.div variants={stagger} className="space-y-4">
                   {developerTools.map((tool) => (
-                    <ToolRow key={tool.name} tool={tool} onOpen={()=>setSelected(tool)} />
+                    <ToolRow key={tool.name} tool={tool} onOpen={element=>{origin.current=element;setSelected(tool);}} />
                   ))}
                 </motion.div>
               </div>
@@ -212,7 +213,7 @@ const DeveloperTools: React.FC = () => {
           </motion.div>
         </motion.div>
       </motion.div>
-      <ProjectDialog title={selected?.title ?? null} onClose={()=>setSelected(null)}>
+      <ProjectDialog origin={origin.current} title={selected?.title ?? null} onClose={()=>setSelected(null)}>
         {selected && <><div className="project-detail-content" tabIndex={0} role="region" aria-label="Tool information">
           <p>{selected.description}</p>
           <ul className="work-tech" aria-label="Technologies">{selected.stack.map(tech=><li key={tech}>{tech}</li>)}</ul>
