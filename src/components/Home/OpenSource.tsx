@@ -25,6 +25,19 @@ const dateLabel = (date: string) => new Intl.DateTimeFormat("en-GB", {
   day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
 }).format(new Date(date + "T00:00:00Z"));
 
+const activityFormat = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit",
+  hour12: true, timeZone: "Asia/Kolkata",
+});
+const preciseActivityFormat = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit",
+  hour12: true, timeZone: "Asia/Kolkata",
+});
+const activityLabel = (timestamp: string, precise = false) => (precise ? preciseActivityFormat : activityFormat).format(new Date(timestamp)) + " IST";
+const eventLabels: Record<ContributionStatus, string> = {
+  merged: "Merged", open: "Submitted", closed: "Closed", discussion: "Commented", related: "Merged",
+};
+const latestEntry = (entries: readonly Contribution[]) => entries.reduce((latest,item) => item.activityAt > latest.activityAt ? item : latest);
 const featuredNames: Readonly<Record<string, string>> = { "pytorch/pytorch": "PyTorch", "scipy/scipy": "SciPy", "sympy/sympy": "SymPy", "jupyter/notebook": "Jupyter Notebook" };
 const formatStars = new Intl.NumberFormat("en-US");
 function RepositoryStars({ repository }: { repository: string }) {
@@ -47,6 +60,7 @@ const statuses = ["merged", "open", "closed", "discussion", "related"] as const;
 function RepositoryCard({ repository, entries, featured = false, onOpen }: {
   repository: string; entries: readonly Contribution[]; featured?: boolean; onOpen: (event: MouseEvent<HTMLButtonElement>) => void;
 }) {
+  const latest = latestEntry(entries);
   return (
     <button type="button" className="oss-repo" data-oss-repository={repository} data-oss-featured={featured ? repository : undefined}
       aria-haspopup="dialog" aria-label={`Contribution details: ${repositoryName(repository)}`} onClick={onOpen}>
@@ -60,6 +74,7 @@ function RepositoryCard({ repository, entries, featured = false, onOpen }: {
           return total ? <span key={status} className={"oss-badge oss-" + status} data-repository-status={status}><Icon size={12} aria-hidden="true" />{total} {statusInfo[status].label}</span> : null;
         })}
       </span>
+      <span className="oss-repo-time">Latest · <time dateTime={latest.activityAt} title={activityLabel(latest.activityAt,true)}>{activityLabel(latest.activityAt)}</time></span>
     </button>
   );
 }
@@ -105,7 +120,11 @@ export default function OpenSource() {
         const result = await response.json();
         if (result.state !== "open" && result.state !== "closed") throw new Error("Invalid state");
         const status: ContributionStatus = result.merged === true || result.merged_at ? "merged" : result.state === "closed" ? "closed" : "open";
-        return {...item, status};
+        const rawTime = status === "merged" ? result.merged_at : status === "closed" ? result.closed_at : result.created_at;
+        const activityAt = typeof rawTime === "string" && Number.isFinite(Date.parse(rawTime))
+          ? new Date(rawTime).toISOString().replace(".000Z","Z") : status === item.status ? item.activityAt : null;
+        if (!activityAt) throw new Error("Unverified status timestamp");
+        return {...item, status, date: activityAt.slice(0,10), activityAt};
       }));
       if (!active) return;
       const updates = states.flatMap(state => state.status === "fulfilled" ? [state.value] : []);
@@ -117,7 +136,7 @@ export default function OpenSource() {
   }, []);
   const count = (status: ContributionFilter) => contributionCount(status, records);
   const groups = contributionGroups(filter, records);
-  const sortedHistory = [...groups].sort((a,b) => (b[1].map(item => item.date).sort().at(-1) ?? "").localeCompare(a[1].map(item => item.date).sort().at(-1) ?? ""));
+  const sortedHistory = [...groups].sort((a,b) => latestEntry(b[1]).activityAt.localeCompare(latestEntry(a[1]).activityAt));
   const featured = featuredContributionGroups(records);
   const upstreamCount = records.filter(item => isUpstreamPR(item.status)).length;
   const selectedRepo = view?.type === "repository" ? view.repository : null;
@@ -187,7 +206,7 @@ export default function OpenSource() {
                     <li key={item.url} className="oss-record" data-contribution-status={item.status}>
                       <span className={"oss-record-icon oss-" + item.status}><Icon size={17} aria-hidden="true" /></span>
                       <div className="oss-record-body">
-                        <div className="oss-record-meta"><span className={"oss-badge oss-" + item.status}>{statusInfo[item.status].label}</span><span>#{item.number}</span><time dateTime={item.date}>{dateLabel(item.date)}</time></div>
+                        <div className="oss-record-meta"><span className={"oss-badge oss-" + item.status}>{statusInfo[item.status].label}</span><span>#{item.number}</span><time dateTime={item.activityAt}>{eventLabels[item.status]} · {activityLabel(item.activityAt,true)}</time></div>
                         <a className="oss-record-link" href={item.url} target="_blank" rel="noopener noreferrer">{item.title} <ArrowUpRight size={14} aria-hidden="true" /></a>
                         <p>{item.summary}</p>
                       </div>
@@ -200,7 +219,7 @@ export default function OpenSource() {
           </div>
         </div>}
       </dialog>
-      <p className="oss-footnote">GitHub stars and contribution snapshot: {dateLabel(contributionReviewedAt)}. Stars reflect repository popularity, not individual contributions. {checked ? "Tracked open PR statuses refreshed from GitHub." : "Unverified live statuses retain the saved snapshot."} Scoping means interest or a proposed approach, not an assigned issue or submitted PR. Related work is not included in upstream merge totals.</p>
+      <p className="oss-footnote">Contribution times are GitHub event timestamps in IST. GitHub stars and contribution snapshot: {dateLabel(contributionReviewedAt)}. Stars reflect repository popularity, not individual contributions. {checked ? "Tracked open PR statuses refreshed from GitHub." : "Unverified live statuses retain the saved snapshot."} Scoping means interest or a proposed approach, not an assigned issue or submitted PR. Related work is not included in upstream merge totals.</p>
     </section>
   );
 }

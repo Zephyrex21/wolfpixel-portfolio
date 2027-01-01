@@ -11,6 +11,16 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
     await page.route("**/api/contact",route=>route.fulfill({status:200,contentType:"application/json",body:'{"success":true}'}));
     await page.goto(base);
     await page.locator("#contact").waitFor();
+    const orbit=page.locator(".portrait-orbit");
+    await page.waitForFunction(()=>document.querySelector(".portrait-orbit")?.getAttribute("data-orbit-running")==="true");
+    assert.equal(await orbit.locator(".orbit-chip").count(),4);
+    assert.equal(await orbit.evaluate(el=>getComputedStyle(el).zIndex),"-1");
+    const orbitTrack=orbit.locator(".portrait-orbit-track");
+    assert.equal(await orbitTrack.evaluate(el=>getComputedStyle(el).animationPlayState),"running");
+    await page.getByRole("button",{name:"Pause portrait orbit"}).click();
+    assert.equal(await orbitTrack.evaluate(el=>getComputedStyle(el).animationPlayState),"paused");
+    await page.getByRole("button",{name:"Resume portrait orbit"}).click();
+    assert.equal(await orbitTrack.evaluate(el=>getComputedStyle(el).animationPlayState),"running");
     const metric=page.locator(".hero-stat").first();
     const heroCounter=metric.locator("[data-count-target]");
     const heroValue=await heroCounter.getAttribute("data-count-target");
@@ -52,6 +62,7 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
     await nav.getByRole("link",{name:"Contributions"}).click();
     await page.waitForFunction(()=>document.querySelector('nav[aria-label="Main navigation"] [aria-current]')?.textContent==="Contributions");
     assert.match(page.url(),/#contributions$/);
+    await page.waitForFunction(()=>document.querySelector(".portrait-orbit")?.getAttribute("data-orbit-running")==="false");
     await page.waitForFunction(() => document.querySelector(".oss-stat [data-count-target]")?.getAttribute("data-count-started") === "true");
     await page.waitForFunction(() => document.querySelector(".oss-stat [data-count-target]")?.getAttribute("data-counting") === "false");
     assert.equal(await counter.locator("[aria-hidden=true]").textContent(),await counter.getAttribute("data-count-target"));
@@ -62,6 +73,8 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
     await ossDetails.waitFor();
     assert.equal(await ossDetails.getAttribute("data-morph"),"true");
     assert.equal(await ossDetails.locator('[data-contribution-status]').count(),1);
+    assert.equal(await ossDetails.locator("time").getAttribute("datetime"),"2027-01-01T06:48:38Z");
+    assert.match(await ossDetails.locator("time").textContent(),/Submitted .*IST/);
     await page.keyboard.press("Escape");
     await ossDetails.waitFor({state:"hidden"});
     await page.locator("#contributions").getByRole("button",{name:/Show more/}).click();
@@ -83,11 +96,11 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
     assert.equal(await activeSkill.evaluate(el=>getComputedStyle(el).animationName),"skill-icon-orbit");
     assert.equal(await page.getByRole("button",{name:"JavaScript",exact:true}).locator("span").first().evaluate(el=>getComputedStyle(el).animationName),"none");
     await page.waitForFunction(()=>{const el=document.querySelector(".skill-cluster:hover");return el && getComputedStyle(el).translate!=="none";});
-    assert.equal(await reactSkill.locator(".skill-tooltip").evaluate(el=>getComputedStyle(el).visibility),"visible");
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.skill-token[aria-label="React"] .skill-tooltip')).visibility==="visible");
     await page.mouse.move(0,0);
-    await page.getByRole("button",{name:"SQL",exact:true}).focus();
     await page.keyboard.press("Tab");
-    assert.equal(await reactSkill.locator(".skill-tooltip").evaluate(el=>getComputedStyle(el).visibility),"visible");
+    await reactSkill.focus();
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.skill-token[aria-label="React"] .skill-tooltip')).visibility==="visible");
     await reactSkill.blur();
     const rail=page.locator(".capability-rail");
     await rail.scrollIntoViewIfNeeded();

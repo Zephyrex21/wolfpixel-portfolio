@@ -9,6 +9,8 @@ export interface Contribution {
   title: string;
   status: ContributionStatus;
   date: string;
+  /** Verified GitHub submission, merge, closure or comment timestamp (UTC). */
+  activityAt: string;
   url: string;
   summary: string;
 }
@@ -38,7 +40,8 @@ export const contributions: readonly Contribution[] = [
     "status": "open",
     "date": "2027-01-01",
     "url": "https://github.com/pytorch/pytorch/pull/212222",
-    "summary": "Group CPU scalar placeholders by dtype to prevent unintended type promotion and precision loss; add mixed-dtype regression coverage."
+    "summary": "Group CPU scalar placeholders by dtype to prevent unintended type promotion and precision loss; add mixed-dtype regression coverage.",
+    "activityAt": "2027-01-01T06:48:38Z"
   },
   {
     "repository": "scipy/scipy",
@@ -47,7 +50,8 @@ export const contributions: readonly Contribution[] = [
     "status": "open",
     "date": "2027-01-01",
     "url": "https://github.com/scipy/scipy/pull/27537",
-    "summary": "Correct coefficient alignment when prepending polynomials of unequal degree in PPoly and BPoly; 95 source-overlay tests reported passing."
+    "summary": "Correct coefficient alignment when prepending polynomials of unequal degree in PPoly and BPoly; 95 source-overlay tests reported passing.",
+    "activityAt": "2027-01-01T08:03:38Z"
   },
   {
     "repository": "scipy/scipy",
@@ -56,7 +60,8 @@ export const contributions: readonly Contribution[] = [
     "status": "open",
     "date": "2027-01-01",
     "url": "https://github.com/scipy/scipy/pull/27538",
-    "summary": "Avoid accessing the leaves list when disabled; add parametrized truncation regression tests."
+    "summary": "Avoid accessing the leaves list when disabled; add parametrized truncation regression tests.",
+    "activityAt": "2027-01-01T08:11:21Z"
   },
   {
     "repository": "scipy/scipy",
@@ -65,7 +70,8 @@ export const contributions: readonly Contribution[] = [
     "status": "open",
     "date": "2027-01-01",
     "url": "https://github.com/scipy/scipy/pull/27539",
-    "summary": "Resolve named or callable distributions before array namespace detection; 90 source-overlay tests reported passing."
+    "summary": "Resolve named or callable distributions before array namespace detection; 90 source-overlay tests reported passing.",
+    "activityAt": "2027-01-01T08:16:00Z"
   },
   {
     "repository": "sympy/sympy",
@@ -74,7 +80,8 @@ export const contributions: readonly Contribution[] = [
     "status": "open",
     "date": "2027-01-01",
     "url": "https://github.com/sympy/sympy/pull/32200",
-    "summary": "Preserve unevaluated symbolic derivatives rather than calling unsupported mutable conversion; add matrix regression tests."
+    "summary": "Preserve unevaluated symbolic derivatives rather than calling unsupported mutable conversion; add matrix regression tests.",
+    "activityAt": "2027-01-01T08:58:46Z"
   },
   {
     "repository": "sympy/sympy",
@@ -83,7 +90,8 @@ export const contributions: readonly Contribution[] = [
     "status": "open",
     "date": "2027-01-01",
     "url": "https://github.com/sympy/sympy/pull/32201",
-    "summary": "Preserve dense/sparse and mutable/immutable transformation matrix types; add regression coverage across four matrix classes."
+    "summary": "Preserve dense/sparse and mutable/immutable transformation matrix types; add regression coverage across four matrix classes.",
+    "activityAt": "2027-01-01T09:08:31Z"
   },
   {
     "repository": "sympy/sympy",
@@ -92,7 +100,8 @@ export const contributions: readonly Contribution[] = [
     "status": "open",
     "date": "2027-01-01",
     "url": "https://github.com/sympy/sympy/pull/32202",
-    "summary": "Handle simplify=True using the existing simplification utility; add tests for boolean, default and callable options."
+    "summary": "Handle simplify=True using the existing simplification utility; add tests for boolean, default and callable options.",
+    "activityAt": "2027-01-01T09:10:45Z"
   },
   {
     "repository": "marimo-team/marimo",
@@ -101,7 +110,8 @@ export const contributions: readonly Contribution[] = [
     "status": "discussion",
     "date": "2027-01-01",
     "url": "https://github.com/marimo-team/marimo/issues/12639#issuecomment-8275807114",
-    "summary": "Verified the MCP 2.x exception-masking root cause and proposed translating expected tool errors while preserving unexpected-error masking; awaiting maintainer guidance."
+    "summary": "Verified the MCP 2.x exception-masking root cause and proposed translating expected tool errors while preserving unexpected-error masking; awaiting maintainer guidance.",
+    "activityAt": "2027-01-01T07:22:13Z"
   },
   {
     "repository": "marimo-team/marimo",
@@ -110,7 +120,8 @@ export const contributions: readonly Contribution[] = [
     "status": "discussion",
     "date": "2027-01-01",
     "url": "https://github.com/marimo-team/marimo/issues/12638#issuecomment-8275806619",
-    "summary": "Identified a traceback type mismatch and proposed normalization; reported targeted tests and MCP output validation in the issue discussion. No upstream PR submitted."
+    "summary": "Identified a traceback type mismatch and proposed normalization; reported targeted tests and MCP output validation in the issue discussion. No upstream PR submitted.",
+    "activityAt": "2027-01-01T07:22:11Z"
   },
   {
     "repository": "HypothesisWorks/hypothesis",
@@ -119,7 +130,8 @@ export const contributions: readonly Contribution[] = [
     "status": "discussion",
     "date": "2027-01-01",
     "url": "https://github.com/HypothesisWorks/hypothesis/issues/5110#issuecomment-8274290230",
-    "summary": "Proposed isolating process-dependent local constants during derandomized runs and a subprocess regression test; awaiting maintainer guidance."
+    "summary": "Proposed isolating process-dependent local constants during derandomized runs and a subprocess regression test; awaiting maintainer guidance.",
+    "activityAt": "2027-01-01T05:50:30Z"
   },
   {
     "repository": "Dewolf1/LipiGrade",
@@ -128,7 +140,8 @@ export const contributions: readonly Contribution[] = [
     "status": "open",
     "date": "2026-12-31",
     "url": "https://github.com/Dewolf1/LipiGrade/pull/57",
-    "summary": "License-isolated corpus outputs, pinned Wikipedia revision metadata and six regression tests."
+    "summary": "License-isolated corpus outputs, pinned Wikipedia revision metadata and six regression tests.",
+    "activityAt": "2026-12-31T14:17:54Z"
   },
   {
     "repository": "jupyter/notebook",
@@ -137,7 +150,8 @@ export const contributions: readonly Contribution[] = [
     "status": "open",
     "date": "2026-12-31",
     "url": "https://github.com/jupyter/notebook/pull/8180",
-    "summary": "Configurable Zen Mode shortcut and UI regression coverage."
+    "summary": "Configurable Zen Mode shortcut and UI regression coverage.",
+    "activityAt": "2026-12-31T11:37:37Z"
   },
   {
     "repository": "traceopt-ai/traceml",
@@ -146,7 +160,8 @@ export const contributions: readonly Contribution[] = [
     "status": "merged",
     "date": "2026-12-31",
     "url": "https://github.com/traceopt-ai/traceml/pull/806",
-    "summary": "Optional-dependency-aware test skips for dashboard, model and integration suites."
+    "summary": "Optional-dependency-aware test skips for dashboard, model and integration suites.",
+    "activityAt": "2026-12-31T13:26:47Z"
   },
   {
     "repository": "pydot/pydot",
@@ -155,7 +170,8 @@ export const contributions: readonly Contribution[] = [
     "status": "open",
     "date": "2026-12-30",
     "url": "https://github.com/pydot/pydot/pull/619",
-    "summary": "Avoid duplicate node reconstruction with direct dictionary lookup and a regression test."
+    "summary": "Avoid duplicate node reconstruction with direct dictionary lookup and a regression test.",
+    "activityAt": "2026-12-30T16:16:18Z"
   },
   {
     "repository": "scalingwolf/ssh-aimirror-mcp",
@@ -164,7 +180,8 @@ export const contributions: readonly Contribution[] = [
     "status": "merged",
     "date": "2026-12-31",
     "url": "https://github.com/scalingwolf/ssh-aimirror-mcp/pull/76",
-    "summary": "Filter monitored hosts by name in the dashboard."
+    "summary": "Filter monitored hosts by name in the dashboard.",
+    "activityAt": "2026-12-31T12:40:50Z"
   },
   {
     "repository": "scalingwolf/ssh-aimirror-mcp",
@@ -173,7 +190,8 @@ export const contributions: readonly Contribution[] = [
     "status": "merged",
     "date": "2026-12-31",
     "url": "https://github.com/scalingwolf/ssh-aimirror-mcp/pull/46",
-    "summary": "Concise CLI diagnostics for expected input errors."
+    "summary": "Concise CLI diagnostics for expected input errors.",
+    "activityAt": "2026-12-31T08:41:54Z"
   },
   {
     "repository": "Dewolf1/LipiGrade",
@@ -182,7 +200,8 @@ export const contributions: readonly Contribution[] = [
     "status": "merged",
     "date": "2026-12-31",
     "url": "https://github.com/Dewolf1/LipiGrade/pull/54",
-    "summary": "Treat Malayalam dot reph as a conjunct onset in readability processing."
+    "summary": "Treat Malayalam dot reph as a conjunct onset in readability processing.",
+    "activityAt": "2026-12-31T08:02:37Z"
   },
   {
     "repository": "Dewolf1/LipiGrade",
@@ -191,7 +210,8 @@ export const contributions: readonly Contribution[] = [
     "status": "merged",
     "date": "2026-12-31",
     "url": "https://github.com/Dewolf1/LipiGrade/pull/53",
-    "summary": "Experimental fixed-window training mode for reproducible comparison."
+    "summary": "Experimental fixed-window training mode for reproducible comparison.",
+    "activityAt": "2026-12-31T08:02:36Z"
   },
   {
     "repository": "Dewolf1/LipiGrade",
@@ -200,7 +220,8 @@ export const contributions: readonly Contribution[] = [
     "status": "merged",
     "date": "2026-12-31",
     "url": "https://github.com/Dewolf1/LipiGrade/pull/52",
-    "summary": "Document-cluster bootstrap confidence intervals for evaluation."
+    "summary": "Document-cluster bootstrap confidence intervals for evaluation.",
+    "activityAt": "2026-12-31T08:02:36Z"
   },
   {
     "repository": "Dewolf1/LipiGrade",
@@ -209,7 +230,8 @@ export const contributions: readonly Contribution[] = [
     "status": "merged",
     "date": "2026-12-31",
     "url": "https://github.com/Dewolf1/LipiGrade/pull/51",
-    "summary": "Tier, domain and fixed-window filters for error analysis."
+    "summary": "Tier, domain and fixed-window filters for error analysis.",
+    "activityAt": "2026-12-31T08:02:36Z"
   },
   {
     "repository": "Dewolf1/LipiGrade",
@@ -218,7 +240,8 @@ export const contributions: readonly Contribution[] = [
     "status": "merged",
     "date": "2026-12-31",
     "url": "https://github.com/Dewolf1/LipiGrade/pull/50",
-    "summary": "Align the Hindi readability baseline name with HGL."
+    "summary": "Align the Hindi readability baseline name with HGL.",
+    "activityAt": "2026-12-31T08:02:36Z"
   },
   {
     "repository": "Dewolf1/LipiGrade",
@@ -227,7 +250,8 @@ export const contributions: readonly Contribution[] = [
     "status": "merged",
     "date": "2026-12-31",
     "url": "https://github.com/Dewolf1/LipiGrade/pull/48",
-    "summary": "Enforce fixed-window word-count bounds."
+    "summary": "Enforce fixed-window word-count bounds.",
+    "activityAt": "2026-12-31T08:02:36Z"
   },
   {
     "repository": "Dewolf1/LipiGrade",
@@ -236,16 +260,18 @@ export const contributions: readonly Contribution[] = [
     "status": "merged",
     "date": "2026-12-30",
     "url": "https://github.com/Dewolf1/LipiGrade/pull/43",
-    "summary": "Fix word counts at unspaced sentence boundaries."
+    "summary": "Fix word counts at unspaced sentence boundaries.",
+    "activityAt": "2026-12-30T20:00:06Z"
   },
   {
     "repository": "anjalisrgi/toolschema-doctor",
     "number": 31,
     "title": "CI: Add installed-wheel smoke tests across supported Python versions",
-    "status": "open",
-    "date": "2026-12-31",
+    "status": "merged",
+    "date": "2027-01-01",
     "url": "https://github.com/anjalisrgi/toolschema-doctor/pull/31",
-    "summary": "Installed-wheel smoke tests across supported Python versions on Ubuntu and Windows."
+    "summary": "Installed-wheel smoke tests across supported Python versions on Ubuntu and Windows.",
+    "activityAt": "2027-01-01T13:57:19Z"
   },
   {
     "repository": "scalingwolf/ssh-aimirror-mcp",
@@ -254,7 +280,8 @@ export const contributions: readonly Contribution[] = [
     "status": "merged",
     "date": "2026-12-31",
     "url": "https://github.com/scalingwolf/ssh-aimirror-mcp/pull/18",
-    "summary": "Report host and configuration field when validation fails."
+    "summary": "Report host and configuration field when validation fails.",
+    "activityAt": "2026-12-31T06:46:53Z"
   },
   {
     "repository": "scalingwolf/ssh-aimirror-mcp",
@@ -263,7 +290,8 @@ export const contributions: readonly Contribution[] = [
     "status": "merged",
     "date": "2026-12-31",
     "url": "https://github.com/scalingwolf/ssh-aimirror-mcp/pull/17",
-    "summary": "Graceful monitor and dashboard shutdown on Ctrl+C."
+    "summary": "Graceful monitor and dashboard shutdown on Ctrl+C.",
+    "activityAt": "2026-12-31T06:45:00Z"
   },
   {
     "repository": "scalingwolf/ssh-aimirror-mcp",
@@ -272,7 +300,8 @@ export const contributions: readonly Contribution[] = [
     "status": "merged",
     "date": "2026-12-30",
     "url": "https://github.com/scalingwolf/ssh-aimirror-mcp/pull/15",
-    "summary": "Add CLI version reporting."
+    "summary": "Add CLI version reporting.",
+    "activityAt": "2026-12-30T18:14:16Z"
   },
   {
     "repository": "Sumi-tgupta/ecg-rough-fuzzy",
@@ -281,7 +310,8 @@ export const contributions: readonly Contribution[] = [
     "status": "related",
     "date": "2026-11-14",
     "url": "https://github.com/Sumi-tgupta/ecg-rough-fuzzy/pull/1",
-    "summary": "Merged academic team research contribution; tracked separately from upstream software PRs."
+    "summary": "Merged academic team research contribution; tracked separately from upstream software PRs.",
+    "activityAt": "2026-11-14T04:01:02Z"
   },
   {
     "repository": "is-a-dev/register",
@@ -290,7 +320,8 @@ export const contributions: readonly Contribution[] = [
     "status": "related",
     "date": "2026-10-29",
     "url": "https://github.com/is-a-dev/register/pull/58987",
-    "summary": "Merged community domain registration; not counted as a software contribution."
+    "summary": "Merged community domain registration; not counted as a software contribution.",
+    "activityAt": "2026-10-29T08:33:08Z"
   },
   {
     "repository": "traceopt-ai/traceml",
@@ -299,7 +330,8 @@ export const contributions: readonly Contribution[] = [
     "status": "discussion",
     "date": "2027-01-01",
     "url": "https://github.com/traceopt-ai/traceml/issues/396#issuecomment-8273521715",
-    "summary": "Proposed OTLP HTTP/protobuf export and regression testing; requested maintainer confirmation. No PR submitted."
+    "summary": "Proposed OTLP HTTP/protobuf export and regression testing; requested maintainer confirmation. No PR submitted.",
+    "activityAt": "2027-01-01T05:00:16Z"
   },
   {
     "repository": "jupyter/notebook",
@@ -308,7 +340,8 @@ export const contributions: readonly Contribution[] = [
     "status": "discussion",
     "date": "2026-12-31",
     "url": "https://github.com/jupyter/notebook/issues/7137#issuecomment-8253062138",
-    "summary": "Reproduced keyboard navigation issue and asked for guidance on accessible widget design."
+    "summary": "Reproduced keyboard navigation issue and asked for guidance on accessible widget design.",
+    "activityAt": "2026-12-31T11:45:58Z"
   },
   {
     "repository": "plotly/plotly.py",
@@ -317,7 +350,8 @@ export const contributions: readonly Contribution[] = [
     "status": "discussion",
     "date": "2026-12-31",
     "url": "https://github.com/plotly/plotly.py/issues/6014#issuecomment-8252716487",
-    "summary": "Expressed interest in investigating empty-array handling when the issue is ready for a PR."
+    "summary": "Expressed interest in investigating empty-array handling when the issue is ready for a PR.",
+    "activityAt": "2026-12-31T11:29:39Z"
   },
   {
     "repository": "anjalisrgi/toolschema-doctor",
@@ -326,7 +360,8 @@ export const contributions: readonly Contribution[] = [
     "status": "discussion",
     "date": "2026-12-31",
     "url": "https://github.com/anjalisrgi/toolschema-doctor/issues/22#issuecomment-8246674157",
-    "summary": "Expressed interest in the issue; no upstream PR submitted."
+    "summary": "Expressed interest in the issue; no upstream PR submitted.",
+    "activityAt": "2026-12-31T06:40:29Z"
   },
   {
     "repository": "pytest-dev/pytest",
@@ -335,7 +370,8 @@ export const contributions: readonly Contribution[] = [
     "status": "discussion",
     "date": "2026-12-30",
     "url": "https://github.com/pytest-dev/pytest/issues/12216#issuecomment-8218334084",
-    "summary": "Reproduced the issue, shared a proposed fix and tests on a personal fork, and requested maintainer guidance. Not an upstream merge."
+    "summary": "Reproduced the issue, shared a proposed fix and tests on a personal fork, and requested maintainer guidance. Not an upstream merge.",
+    "activityAt": "2026-12-30T10:45:18Z"
   }
 ];
 export function contributionCount(status: ContributionFilter, records: readonly Contribution[] = contributions) {
@@ -350,7 +386,7 @@ export function contributionGroups(status: ContributionFilter, records: readonly
     groups.set(item.repository, group);
   }
   const rank = (entries: readonly Contribution[]) => entries.some(item => isUpstreamPR(item.status)) ? 0 : entries.some(item => item.status === "discussion") ? 1 : 2;
-  return [...groups.entries()].sort((a,b) => rank(a[1]) - rank(b[1]) || (repositoryStars[b[0]] ?? 0) - (repositoryStars[a[0]] ?? 0) || b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([repository, entries]) => [repository, entries.sort((a,b) => Number(isUpstreamPR(b.status)) - Number(isUpstreamPR(a.status)) || b.date.localeCompare(a.date))] as const);
+  return [...groups.entries()].sort((a,b) => rank(a[1]) - rank(b[1]) || (repositoryStars[b[0]] ?? 0) - (repositoryStars[a[0]] ?? 0) || b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([repository, entries]) => [repository, entries.sort((a,b) => Number(isUpstreamPR(b.status)) - Number(isUpstreamPR(a.status)) || b.activityAt.localeCompare(a.activityAt))] as const);
 }
 export const mergedRepositoryCount = new Set(contributions.filter(item => item.status === "merged").map(item => item.repository)).size;
 
