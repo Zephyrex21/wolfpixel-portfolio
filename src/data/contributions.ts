@@ -12,7 +12,115 @@ export interface Contribution {
   url: string;
   summary: string;
 }
+// GitHub repository stargazer counts checked on contributionReviewedAt, not personal contribution metrics.
+export const repositoryStars: Readonly<Record<string, number>> = {
+  "pytorch/pytorch": 106616,
+  "scipy/scipy": 15383,
+  "sympy/sympy": 15257,
+  "jupyter/notebook": 13517,
+  "pydot/pydot": 1006,
+  "Dewolf1/LipiGrade": 0,
+  "traceopt-ai/traceml": 191,
+  "scalingwolf/ssh-aimirror-mcp": 0,
+  "anjalisrgi/toolschema-doctor": 0,
+  "Sumi-tgupta/ecg-rough-fuzzy": 1,
+  "is-a-dev/register": 12292,
+  "plotly/plotly.py": 19013,
+  "pytest-dev/pytest": 15157,
+  "marimo-team/marimo": 24114,
+  "HypothesisWorks/hypothesis": 9499
+};
 export const contributions: readonly Contribution[] = [
+  {
+    "repository": "pytorch/pytorch",
+    "number": 212222,
+    "title": "Preserve scalar dtypes in Inductor CPU-to-device transfers",
+    "status": "open",
+    "date": "2027-01-01",
+    "url": "https://github.com/pytorch/pytorch/pull/212222",
+    "summary": "Group CPU scalar placeholders by dtype to prevent unintended type promotion and precision loss; add mixed-dtype regression coverage."
+  },
+  {
+    "repository": "scipy/scipy",
+    "number": 27537,
+    "title": "Fix polynomial extension with differing orders",
+    "status": "open",
+    "date": "2027-01-01",
+    "url": "https://github.com/scipy/scipy/pull/27537",
+    "summary": "Correct coefficient alignment when prepending polynomials of unequal degree in PPoly and BPoly; 95 source-overlay tests reported passing."
+  },
+  {
+    "repository": "scipy/scipy",
+    "number": 27538,
+    "title": "Fix dendrogram failure when leaves are disabled",
+    "status": "open",
+    "date": "2027-01-01",
+    "url": "https://github.com/scipy/scipy/pull/27538",
+    "summary": "Avoid accessing the leaves list when disabled; add parametrized truncation regression tests."
+  },
+  {
+    "repository": "scipy/scipy",
+    "number": 27539,
+    "title": "Fix kstest distribution-name and callable inputs",
+    "status": "open",
+    "date": "2027-01-01",
+    "url": "https://github.com/scipy/scipy/pull/27539",
+    "summary": "Resolve named or callable distributions before array namespace detection; 90 source-overlay tests reported passing."
+  },
+  {
+    "repository": "sympy/sympy",
+    "number": 32200,
+    "title": "Fix matrix differentiation with symbolic derivative orders",
+    "status": "open",
+    "date": "2027-01-01",
+    "url": "https://github.com/sympy/sympy/pull/32200",
+    "summary": "Preserve unevaluated symbolic derivatives rather than calling unsupported mutable conversion; add matrix regression tests."
+  },
+  {
+    "repository": "sympy/sympy",
+    "number": 32201,
+    "title": "Preserve matrix types in Jordan form",
+    "status": "open",
+    "date": "2027-01-01",
+    "url": "https://github.com/sympy/sympy/pull/32201",
+    "summary": "Preserve dense/sparse and mutable/immutable transformation matrix types; add regression coverage across four matrix classes."
+  },
+  {
+    "repository": "sympy/sympy",
+    "number": 32202,
+    "title": "Fix boolean simplification in Matrix.log",
+    "status": "open",
+    "date": "2027-01-01",
+    "url": "https://github.com/sympy/sympy/pull/32202",
+    "summary": "Handle simplify=True using the existing simplification utility; add tests for boolean, default and callable options."
+  },
+  {
+    "repository": "marimo-team/marimo",
+    "number": 12639,
+    "title": "Preserve MCP tool execution error messages",
+    "status": "discussion",
+    "date": "2027-01-01",
+    "url": "https://github.com/marimo-team/marimo/issues/12639#issuecomment-8275807114",
+    "summary": "Verified the MCP 2.x exception-masking root cause and proposed translating expected tool errors while preserving unexpected-error masking; awaiting maintainer guidance."
+  },
+  {
+    "repository": "marimo-team/marimo",
+    "number": 12638,
+    "title": "Normalize notebook traceback data for MCP",
+    "status": "discussion",
+    "date": "2027-01-01",
+    "url": "https://github.com/marimo-team/marimo/issues/12638#issuecomment-8275806619",
+    "summary": "Identified a traceback type mismatch and proposed normalization; reported targeted tests and MCP output validation in the issue discussion. No upstream PR submitted."
+  },
+  {
+    "repository": "HypothesisWorks/hypothesis",
+    "number": 5110,
+    "title": "Investigate reproducibility in derandomized tests",
+    "status": "discussion",
+    "date": "2027-01-01",
+    "url": "https://github.com/HypothesisWorks/hypothesis/issues/5110#issuecomment-8274290230",
+    "summary": "Proposed isolating process-dependent local constants during derandomized runs and a subprocess regression test; awaiting maintainer guidance."
+  },
   {
     "repository": "Dewolf1/LipiGrade",
     "number": 57,
@@ -241,6 +349,13 @@ export function contributionGroups(status: ContributionFilter, records: readonly
     group.push(item);
     groups.set(item.repository, group);
   }
-  return [...groups.entries()].sort((a,b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const rank = (entries: readonly Contribution[]) => entries.some(item => isUpstreamPR(item.status)) ? 0 : entries.some(item => item.status === "discussion") ? 1 : 2;
+  return [...groups.entries()].sort((a,b) => rank(a[1]) - rank(b[1]) || (repositoryStars[b[0]] ?? 0) - (repositoryStars[a[0]] ?? 0) || b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([repository, entries]) => [repository, entries.sort((a,b) => Number(isUpstreamPR(b.status)) - Number(isUpstreamPR(a.status)) || b.date.localeCompare(a.date))] as const);
 }
 export const mergedRepositoryCount = new Set(contributions.filter(item => item.status === "merged").map(item => item.repository)).size;
+
+export const isUpstreamPR = (status: ContributionStatus) => status === "open" || status === "merged" || status === "closed";
+export function featuredContributionGroups(records: readonly Contribution[] = contributions) {
+  return contributionGroups("all", records.filter(item => isUpstreamPR(item.status))).slice(0, 4);
+}
+

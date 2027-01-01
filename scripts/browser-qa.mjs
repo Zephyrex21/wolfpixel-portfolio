@@ -68,6 +68,10 @@ try {
     assert.equal(await page.locator(".work-card").count(), 6);
     const oss = page.locator("#contributions");
     await oss.waitFor();
+    const spotlight = oss.locator("[data-oss-featured]");
+    assert.deepEqual(await spotlight.evaluateAll(cards => cards.map(card => card.getAttribute("data-oss-featured"))), ["pytorch/pytorch", "scipy/scipy", "sympy/sympy", "jupyter/notebook"]);
+    assert.match(await spotlight.first().locator(".oss-stars").textContent(), /106,616\s+stars/);
+    assert.equal(await spotlight.first().locator('a[href="https://github.com/pytorch/pytorch/pull/212222"]').count(), 1);
     const initialRecords = await oss.locator("[data-contribution-status]").count();
     assert.ok(initialRecords >= 19, "Contribution records available");
     await oss.getByRole("button", { name: /Open PRs/ }).click();
@@ -172,3 +176,4 @@ try {
   writeFileSync("qa-results/accessibility.json", JSON.stringify(reports, null, 2));
   await browser.close();
 }
+
