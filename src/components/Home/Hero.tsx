@@ -64,7 +64,7 @@ const Hero: React.FC = () => {
       <div className="hero-grid">
         <div className="hero-copy min-w-0">
           <p className="hero-overline hero-enter" style={{ animationDelay: ".06s" }}><span className="hero-availability-dot" aria-hidden="true" /> Open to Summer 2027 internships</p>
-          <h1 className="hero-name font-funnel" aria-label="Saurabh Raj Shekhar"><span className="hero-name-line" aria-hidden="true"><span>Saurabh Raj</span></span><span className="hero-name-line" aria-hidden="true"><span>Shekhar</span></span></h1>
+          <h1 className="hero-name font-funnel" aria-label="Saurabh Raj Shekhar"><span className="hero-name-line" aria-hidden="true"><span>Saurabh</span></span><span className="hero-name-line" aria-hidden="true"><span>Raj Shekhar</span></span></h1>
           <div className="hero-role hero-enter" style={{ animationDelay: ".22s" }}><TypewriterRoles /></div>
           <p className="hero-description">Computer Science and Data Science undergraduate at NSUT Delhi. Building applied AI systems, data-driven tools and full-stack products with a focus on reliability and usable experiences.</p>
 
