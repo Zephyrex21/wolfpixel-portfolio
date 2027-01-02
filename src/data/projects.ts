@@ -96,8 +96,8 @@ export const flagshipProjects: projectItem[] = [
     "link": "https://cryptex-file-sharing-9243.onrender.com",
     "codeLink": "https://github.com/Zephyrex21/cryptex-file-sharing",
     "image": {
-      "dark": "/screenshots/cryptex-dark.webp",
-      "light": "/screenshots/cryptex-light.webp"
+      "dark": "/screenshots/cryptex-hero-dark.webp",
+      "light": "/screenshots/cryptex-hero-light.webp"
     },
     "gradientFrom": "#272727",
     "gradientTo": "#111111",
@@ -115,7 +115,7 @@ export const flagshipProjects: projectItem[] = [
     ],
     "link": "https://relay-download-manager.vercel.app",
     "codeLink": "https://github.com/Zephyrex21/relay-download-manager",
-    "image": { "dark": "/screenshots/relay-dark.png", "light": "/screenshots/relay-active.png" },
+    "image": { "dark": "/screenshots/relay-hero-dark.webp", "light": "/screenshots/relay-hero-light.webp" },
     "gradientFrom": "#272727",
     "gradientTo": "#111111",
     "status": "completed",

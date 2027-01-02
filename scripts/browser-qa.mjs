@@ -24,6 +24,7 @@ try {
     assert.equal(await page.locator(".portrait-orbit-track").evaluate(el=>getComputedStyle(el).animationName),"none","Reduced motion disables portrait orbit");
     assert.equal(await page.locator(".portrait-orbit-control,.role-pause").count(),0);
     assert.equal(await page.locator(".terminal-line-1").evaluate(el=>getComputedStyle(el).animationName),"none","Reduced motion disables terminal loop");
+    assert.ok(await page.getByRole("button", {name:/Copy git clone command for/}).evaluateAll(nodes => nodes.length > 0 && nodes.every(el => el.getBoundingClientRect().width >= 24 && el.getBoundingClientRect().height >= 24)), "CLI copy controls meet the minimum touch target size");
     assert.ok(await page.locator(".hero-stat [data-count-target]").evaluateAll(nodes=>nodes.every(el=>el.getAttribute("data-counting")==="false")));
     assert.equal(await page.locator(".contact-parallax-panel").evaluate(el=>getComputedStyle(el).transform),"none","Reduced motion disables parallax");
     const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
@@ -226,10 +227,21 @@ try {
     const relayDialog=page.getByRole("dialog", {name:"Relay Download Manager", exact:true});
     await relayDialog.waitFor();
     assert.equal(await relayDialog.locator(".architecture-layer").count(),4);
-    assert.equal(await relayDialog.locator(".project-detail-preview img").getAttribute("src"), "/screenshots/relay-dark.png");
+    assert.equal(await relayDialog.locator(".project-detail-preview img").getAttribute("src"), "/screenshots/relay-hero-dark.webp");
     await page.waitForFunction(() => document.querySelector(".project-detail-dialog[open] .project-detail-preview img")?.naturalWidth > 0);
     await relayDialog.getByRole("button",{name:"Close project details"}).click();
     await relayDialog.waitFor({state:"hidden"});
+    for (const [title, stem] of [["Cryptex File Sharing","cryptex"],["Relay Download Manager","relay"]]) {
+      await page.getByRole("button", {name:"Project details: "+title, exact:true}).click();
+      const details = page.getByRole("dialog", {name:title, exact:true});
+      await details.waitFor();
+      const img = details.locator(".project-detail-preview img");
+      assert.equal(await img.getAttribute("src"), "/screenshots/"+stem+"-hero-dark.webp");
+      assert.match(await img.getAttribute("srcset"), new RegExp(stem+"-hero-dark-640\\.webp 640w"));
+      await page.waitForFunction(() => document.querySelector(".project-detail-dialog[open] .project-detail-preview img")?.naturalWidth > 0);
+      await details.getByRole("button",{name:"Close project details"}).click();
+      await details.waitFor({state:"hidden"});
+    }
     assert.equal(await page.locator(".collection-panel").count(),4);
     assert.equal(await page.locator(".collection-project").count(),13);
     assert.equal(await page.getByRole("button",{name:"Project details: Vision Interpretability Studio"}).count(),1);
@@ -344,6 +356,17 @@ try {
     const lightAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     reports.push({ viewport, theme: "light", violations: lightAxe.violations.map(({ id, impact, description, nodes }) => ({ id, impact, description, nodes: nodes.map(node => node.target) })) });
     await page.screenshot({ path: "qa-results/" + viewport.width + "-light.png", fullPage: true, animations: "disabled" });
+    for (const [title, stem] of [["Cryptex File Sharing","cryptex"],["Relay Download Manager","relay"]]) {
+      await page.getByRole("button", {name:"Project details: "+title, exact:true}).click();
+      const details = page.getByRole("dialog", {name:title, exact:true});
+      await details.waitFor();
+      const img = details.locator(".project-detail-preview img");
+      assert.equal(await img.getAttribute("src"), "/screenshots/"+stem+"-hero-light.webp");
+      assert.match(await img.getAttribute("srcset"), new RegExp(stem+"-hero-light-640\\.webp 640w"));
+      await page.waitForFunction(() => document.querySelector(".project-detail-dialog[open] .project-detail-preview img")?.naturalWidth > 0);
+      await details.getByRole("button",{name:"Close project details"}).click();
+      await details.waitFor({state:"hidden"});
+    }
     console.log("PASS viewport", viewport.width, "responsive + interaction checks");
     await context.close();
   }
