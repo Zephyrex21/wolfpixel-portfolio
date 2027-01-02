@@ -61,11 +61,11 @@ export const projectArchitectures: Record<string, ProjectArchitecture> = {
     layers:[
       {title:"Download sources",nodes:[node("Chromium Companion","Opt-in browser capture / handoff","client"),node("Desktop request","Manual direct-download input","client")],next:"Native messaging / request"},
       {title:"Windows desktop",nodes:[node("Native messaging host","Local bridge to Relay","service"),node("Queue & scheduler","Prioritize jobs and saved resume state","compute")],next:"Scheduled transfer"},
-      {title:"Transfer engine",nodes:[node("HTTP range workers","Parallel parts when server supports ranges","compute"),node("Local library","Queue, history, compatible saved parts","data")],next:"Assemble completed file"},
+      {title:"Transfer engine",nodes:[node("Hyperion range workers","Verified saved blocks; standard-engine fallback","compute"),node("Local library","Queue, history, compatible saved parts","data")],next:"Assemble completed file"},
       {title:"Delivery & recovery",nodes:[node("Destination file","Completed Windows download","output"),node("Browser fallback","Recoverable browser copy / handback","client")]},
     ],
-    note:"Direct desktop requests bypass Companion. Range support is server-dependent; Companion retains a recoverable browser copy during handoff. HLS, DASH and protected streams are unsupported.",
-    source:repo+"relay-download-manager/blob/main/docs/9.2.0.md",
+    note:"Direct desktop requests bypass Companion. Range support is server-dependent; Companion retains a recoverable browser copy during handoff. Eligible authorized unencrypted HLS/DASH VOD is supported; protected streams are excluded.",
+    source:repo+"relay-download-manager/blob/main/docs/9.4.1.md",
   },
 };
 
