@@ -36,6 +36,66 @@ export const repositoryStars: Readonly<Record<string, number>> = {
 export const contributions: readonly Contribution[] = [
   {
     "repository": "pytorch/pytorch",
+    "number": 212297,
+    "title": "Consult maintainers on QuACK downstream fix",
+    "status": "discussion",
+    "date": "2027-01-02",
+    "url": "https://github.com/pytorch/pytorch/issues/212297#issuecomment-8306264857",
+    "summary": "Linked PR #212414 and asked whether maintainers prefer a downstream vendoring patch or an upstream fix followed by a pin update.",
+    "activityAt": "2027-01-02T11:56:31Z"
+  },
+  {
+    "repository": "scalingwolf/ssh-aimirror-mcp",
+    "number": 80,
+    "title": "Add disk-capacity simulation story",
+    "status": "open",
+    "date": "2027-01-02",
+    "url": "https://github.com/scalingwolf/ssh-aimirror-mcp/pull/80",
+    "summary": "Adds a disk incident demo with isolated simulation state, CLI story selection and offline parity; 57 of 58 local Python tests passed, with the MCP protocol dependency unavailable.",
+    "activityAt": "2027-01-02T11:29:05Z"
+  },
+  {
+    "repository": "scalingwolf/ssh-aimirror-mcp",
+    "number": 69,
+    "title": "Scope disk-capacity simulation story",
+    "status": "discussion",
+    "date": "2027-01-02",
+    "url": "https://github.com/scalingwolf/ssh-aimirror-mcp/issues/69#issuecomment-8305627140",
+    "summary": "Proposed preserving the default simulation, adding a disk incident story with isolated state and regression tests; implementation submitted separately in PR #80.",
+    "activityAt": "2027-01-02T11:20:23Z"
+  },
+  {
+    "repository": "scalingwolf/ssh-aimirror-mcp",
+    "number": 79,
+    "title": "Reconnect dashboard after transient connection loss",
+    "status": "open",
+    "date": "2027-01-02",
+    "url": "https://github.com/scalingwolf/ssh-aimirror-mcp/pull/79",
+    "summary": "Adds serialized polling, bounded exponential backoff, stale-data clearing and automatic recovery; 12 local Node harness tests reported passing. Browser and MCP protocol tests were not run locally.",
+    "activityAt": "2027-01-02T11:17:43Z"
+  },
+  {
+    "repository": "Dewolf1/LipiGrade",
+    "number": 60,
+    "title": "Unify multi-rater human agreement evaluation",
+    "status": "open",
+    "date": "2027-01-02",
+    "url": "https://github.com/Dewolf1/LipiGrade/pull/60",
+    "summary": "Extracts shared weighted kappa and ordinal agreement calculations, adds multi-rater CLI support and JSON output while preserving single-rater compatibility; 67 local tests reported passing.",
+    "activityAt": "2027-01-02T11:07:43Z"
+  },
+  {
+    "repository": "Dewolf1/LipiGrade",
+    "number": 59,
+    "title": "Extend textbook readability evaluation",
+    "status": "open",
+    "date": "2027-01-02",
+    "url": "https://github.com/Dewolf1/LipiGrade/pull/59",
+    "summary": "Adds fixed-window evaluation, document-cluster confidence intervals, baselines, validity guards, Roman numeral class parsing and structured JSON output; 68 local tests reported passing.",
+    "activityAt": "2027-01-02T10:41:35Z"
+  },
+  {
+    "repository": "pytorch/pytorch",
     "number": 212414,
     "title": "Fix QuACK cache path when username lookup fails",
     "status": "open",

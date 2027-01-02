@@ -155,11 +155,17 @@ test("open source highlights prioritize verified popular upstream repositories",
   const groups = contributionGroups("all");
   const firstDiscussionOnly = groups.findIndex(([, items]) => !items.some(item => isUpstreamPR(item.status)));
   assert.ok(groups.slice(firstDiscussionOnly).every(([, items]) => !items.some(item => isUpstreamPR(item.status))));
-  assert.equal(contributions.filter(item => isUpstreamPR(item.status)).length, 25);
-  assert.equal(contributionCount("open"), 11);
+  assert.equal(contributions.filter(item => isUpstreamPR(item.status)).length, 29);
+  assert.equal(contributionCount("open"), 15);
   assert.equal(contributionCount("merged"), 14);
-  assert.equal(contributionCount("discussion"), 9);
-  assert.equal(contributionCount("all"), 36);
+  assert.equal(contributionCount("discussion"), 11);
+  assert.equal(contributionCount("all"), 42);
+  assert.ok(contributions.some(item => item.url === "https://github.com/pytorch/pytorch/issues/212297#issuecomment-8306264857" && item.status === "discussion" && item.activityAt === "2027-01-02T11:56:31Z"));
+  assert.ok(contributions.some(item => item.url === "https://github.com/scalingwolf/ssh-aimirror-mcp/pull/80" && item.status === "open" && item.activityAt === "2027-01-02T11:29:05Z"));
+  assert.ok(contributions.some(item => item.url === "https://github.com/scalingwolf/ssh-aimirror-mcp/issues/69#issuecomment-8305627140" && item.status === "discussion" && item.activityAt === "2027-01-02T11:20:23Z"));
+  assert.ok(contributions.some(item => item.url === "https://github.com/scalingwolf/ssh-aimirror-mcp/pull/79" && item.status === "open" && item.activityAt === "2027-01-02T11:17:43Z"));
+  assert.ok(contributions.some(item => item.url === "https://github.com/Dewolf1/LipiGrade/pull/60" && item.status === "open" && item.activityAt === "2027-01-02T11:07:43Z"));
+  assert.ok(contributions.some(item => item.url === "https://github.com/Dewolf1/LipiGrade/pull/59" && item.status === "open" && item.activityAt === "2027-01-02T10:41:35Z"));
 });
 test("master resume is a real PDF copied unchanged into production", () => {
   const pdf = readFileSync("public/assets/resume.pdf");
