@@ -8,7 +8,7 @@ Source-linked technical articles for readers evaluating implementation choices. 
 
 The January 2 fixed challenge uses 12 explicit questions, eight more natural-language or unsupported-capability questions, and four unanswerable questions on existing public Iris and Wine data. The actual local route returned 12/12 correct explicit queries, 0/8 correct challenge queries (all unsupported), and 4/4 safe local declines. There were no live provider calls. The correct share of all 20 answerable questions was 60%; local decline does not prove the full app will abstain. The finding is actionable: improve semantic interpretation and coverage while retaining a held-out evaluation rather than optimizing these questions and reporting new general accuracy.
 
-[Raw report, exact source commit](https://github.com/Zephyrex21/ai-data-analyst-agent/blob/7b8056aaa46f1f0be9f3d6cebf431d44d77c2718/docs/benchmark-results/2027-01-02-real-data-challenge.json) · [CI execution](https://github.com/Zephyrex21/ai-data-analyst-agent/actions/runs/53300331883) · [Earlier benchmark and limitations](https://github.com/Zephyrex21/ai-data-analyst-agent/blob/main/docs/benchmark.md)
+[Raw report, exact source commit](https://github.com/Zephyrex21/ai-data-analyst-agent/blob/176f346259ddf7191661e1f5272e674e642829ab/docs/benchmark-results/2027-01-02-real-data-challenge.json) · [CI execution](https://github.com/Zephyrex21/ai-data-analyst-agent/actions/runs/53300331883) · [Earlier benchmark and limitations](https://github.com/Zephyrex21/ai-data-analyst-agent/blob/main/docs/benchmark.md)
 
 ## Grounded retrieval: evidence before fluency
 
