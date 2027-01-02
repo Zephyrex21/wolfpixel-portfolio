@@ -20,7 +20,7 @@ export const caseStudies: Record<string, CaseStudy> = {
   "ai-data-analyst-agent": {
     tracks: ["AI / ML", "Data science"],
     evidence: "116/116 local analytical checks",
-    qualifier: "397 automated tests passed on Dec 21; Jan 2 challenge: 12/20 answerable local questions correct, 8 unsupported.",
+    qualifier: "397 automated tests passed on Jan 2; Jan 2 challenge: 12/20 answerable local questions correct, 8 unsupported.",
     problem: "Language models can confidently report incorrect spreadsheet calculations or misunderstand the schema.",
     solution: "Compile a supported, schema-bound analytical plan into actual SQL, execute with DuckDB-WASM, and compare results against an independent JavaScript calculation. Route other tasks to validated SQL or Python, with explicit limitations.",
     architecture: ["Question + schema", "Plan / validation", "DuckDB or Python", "Verification + result"],
