@@ -1,5 +1,6 @@
 // Dated, source-linked snapshot. Personal-repository and mirror-sync PRs are excluded from upstream totals.
-export const contributionReviewedAt = "2027-01-01";
+export const contributionReviewedAt = "2027-01-02";
+export const repositoryStarsReviewedAt = "2027-01-01";
 export const contributionStatuses = ["merged", "open", "closed", "discussion", "related"] as const;
 export type ContributionStatus = typeof contributionStatuses[number];
 export type ContributionFilter = "all" | ContributionStatus;
@@ -14,7 +15,7 @@ export interface Contribution {
   url: string;
   summary: string;
 }
-// GitHub repository stargazer counts checked on contributionReviewedAt, not personal contribution metrics.
+// GitHub repository stargazer counts checked on repositoryStarsReviewedAt, not personal contribution metrics.
 export const repositoryStars: Readonly<Record<string, number>> = {
   "pytorch/pytorch": 106616,
   "scipy/scipy": 15383,
@@ -33,6 +34,26 @@ export const repositoryStars: Readonly<Record<string, number>> = {
   "HypothesisWorks/hypothesis": 9499
 };
 export const contributions: readonly Contribution[] = [
+  {
+    "repository": "pytorch/pytorch",
+    "number": 212414,
+    "title": "Fix QuACK cache path when username lookup fails",
+    "status": "open",
+    "date": "2027-01-02",
+    "url": "https://github.com/pytorch/pytorch/pull/212414",
+    "summary": "Add a downstream vendoring patch that falls back to a UID-based cache path when username resolution raises KeyError or OSError, preserving normal resolution and cache overrides. Five targeted checks reported passing locally; upstream CI remains pending.",
+    "activityAt": "2027-01-02T10:02:15Z"
+  },
+  {
+    "repository": "pytorch/pytorch",
+    "number": 201271,
+    "title": "Investigate MixtureSameFamily broadcasted sampling",
+    "status": "discussion",
+    "date": "2027-01-02",
+    "url": "https://github.com/pytorch/pytorch/issues/201271#issuecomment-8303898062",
+    "summary": "Reproduced incorrect output shapes for broadcasted mixture and component batches on CPU; proposed expanding the mixture distribution before sampling and requested maintainer guidance. No PR submitted for this issue.",
+    "activityAt": "2027-01-02T09:38:23Z"
+  },
   {
     "repository": "pytorch/pytorch",
     "number": 212222,

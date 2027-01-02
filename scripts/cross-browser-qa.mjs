@@ -84,9 +84,9 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
     const ossDetails=page.getByRole("dialog",{name:"PyTorch",exact:true});
     await ossDetails.waitFor();
     assert.equal(await ossDetails.getAttribute("data-morph"),"true");
-    assert.equal(await ossDetails.locator('[data-contribution-status]').count(),1);
-    assert.equal(await ossDetails.locator("time").getAttribute("datetime"),"2027-01-01T06:48:38Z");
-    assert.match(await ossDetails.locator("time").textContent(),/Submitted .*IST/);
+    assert.equal(await ossDetails.locator('[data-contribution-status]').count(),3);
+    assert.equal(await ossDetails.locator("time").first().getAttribute("datetime"),"2027-01-02T10:02:15Z");
+    assert.match(await ossDetails.locator("time").first().textContent(),/Submitted .*IST/);
     await page.keyboard.press("Escape");
     await ossDetails.waitFor({state:"hidden"});
     await page.locator("#contributions").getByRole("button",{name:/Show more/}).click();

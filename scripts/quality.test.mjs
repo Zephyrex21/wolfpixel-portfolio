@@ -149,13 +149,17 @@ test("contribution explorer has unique sourced records and accurate grouped tota
 test("open source highlights prioritize verified popular upstream repositories", () => {
   const featured = featuredContributionGroups();
   assert.deepEqual(featured.map(([repo]) => repo), ["pytorch/pytorch", "scipy/scipy", "sympy/sympy", "jupyter/notebook"]);
-  assert.deepEqual(featured.map(([, records]) => records.length), [1, 3, 3, 1]);
+  assert.deepEqual(featured.map(([, records]) => records.length), [2, 3, 3, 1]);
   assert.ok(featured.flatMap(([, items]) => items).every(item => isUpstreamPR(item.status)));
   for (const item of contributions) assert.ok(Number.isInteger(repositoryStars[item.repository]) && repositoryStars[item.repository] >= 0);
   const groups = contributionGroups("all");
   const firstDiscussionOnly = groups.findIndex(([, items]) => !items.some(item => isUpstreamPR(item.status)));
   assert.ok(groups.slice(firstDiscussionOnly).every(([, items]) => !items.some(item => isUpstreamPR(item.status))));
-  assert.equal(contributions.filter(item => isUpstreamPR(item.status)).length, 24);
+  assert.equal(contributions.filter(item => isUpstreamPR(item.status)).length, 25);
+  assert.equal(contributionCount("open"), 11);
+  assert.equal(contributionCount("merged"), 14);
+  assert.equal(contributionCount("discussion"), 9);
+  assert.equal(contributionCount("all"), 36);
 });
 test("master resume is a real PDF copied unchanged into production", () => {
   const pdf = readFileSync("public/assets/resume.pdf");

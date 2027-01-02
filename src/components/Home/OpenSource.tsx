@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useId, type MouseEvent } from "react";
 import { ArrowUpRight, ChevronRight, GitMerge, GitPullRequest, GitPullRequestClosed, MessageSquare, GitFork, Star, X, ArrowLeft } from "lucide-react";
 import {
-  contributionCount, contributionGroups, contributionReviewedAt, contributions, repositoryStars, featuredContributionGroups, isUpstreamPR,
+  contributionCount, contributionGroups, contributionReviewedAt, contributions, repositoryStars, repositoryStarsReviewedAt, featuredContributionGroups, isUpstreamPR,
   type ContributionFilter, type ContributionStatus, type Contribution,
 } from "../../data/contributions";
 import { acquireScrollLock, releaseScrollLock } from "../../utils/scrollLock";
@@ -43,7 +43,7 @@ const featuredNames: Readonly<Record<string, string>> = { "pytorch/pytorch": "Py
 const formatStars = new Intl.NumberFormat("en-US");
 function RepositoryStars({ repository }: { repository: string }) {
   const stars = repositoryStars[repository];
-  return stars === undefined ? null : <span className="oss-stars" title={`GitHub stars as of ${dateLabel(contributionReviewedAt)}`}>
+  return stars === undefined ? null : <span className="oss-stars" title={`GitHub stars as of ${dateLabel(repositoryStarsReviewedAt)}`}>
     <Star size={14} aria-hidden="true" /> {formatStars.format(stars)} <span>stars</span>
   </span>;
 }
@@ -226,12 +226,12 @@ export default function OpenSource() {
                   );
                 })}
               </ul>
-              <p className="oss-dialog-note">GitHub stars verified {dateLabel(contributionReviewedAt)}. {checked ? "Tracked open PR statuses refreshed from GitHub." : "Unavailable live statuses retain the saved snapshot."}</p>
+              <p className="oss-dialog-note">GitHub stars verified {dateLabel(repositoryStarsReviewedAt)}. {checked ? "Tracked open PR statuses refreshed from GitHub." : "Unavailable live statuses retain the saved snapshot."}</p>
             </>}
           </div>
         </div>}
       </dialog>
-      <p className="oss-footnote">Contribution times are GitHub event timestamps in IST. GitHub stars and contribution snapshot: {dateLabel(contributionReviewedAt)}. Stars reflect repository popularity, not individual contributions. {checked ? "Tracked open PR statuses refreshed from GitHub." : "Unverified live statuses retain the saved snapshot."} Scoping means interest or a proposed approach, not an assigned issue or submitted PR. Related work is not included in upstream merge totals.</p>
+      <p className="oss-footnote">Contribution times are GitHub event timestamps in IST. Contribution snapshot: {dateLabel(contributionReviewedAt)}. GitHub stars verified {dateLabel(repositoryStarsReviewedAt)}. Stars reflect repository popularity, not individual contributions. {checked ? "Tracked open PR statuses refreshed from GitHub." : "Unverified live statuses retain the saved snapshot."} Scoping means interest or a proposed approach, not an assigned issue or submitted PR. Related work is not included in upstream merge totals.</p>
     </section>
   );
 }

@@ -96,7 +96,9 @@ try {
     const ossDetails = page.getByRole("dialog", { name: "PyTorch", exact: true });
     await ossDetails.waitFor();
     assert.equal(await ossDetails.locator('a[href="https://github.com/pytorch/pytorch/pull/212222"]').count(), 1);
-    assert.equal(await ossDetails.locator("[data-contribution-status]").count(), 1);
+    assert.equal(await ossDetails.locator('a[href="https://github.com/pytorch/pytorch/pull/212414"]').count(), 1);
+    assert.equal(await ossDetails.locator('a[href="https://github.com/pytorch/pytorch/issues/201271#issuecomment-8303898062"]').count(), 1);
+    assert.equal(await ossDetails.locator("[data-contribution-status]").count(), 3);
     assert.ok(await ossDetails.evaluate(el => el.getBoundingClientRect().width <= innerWidth && el.getBoundingClientRect().height <= innerHeight));
     const ossAxe = await new AxeBuilder({page}).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     assert.deepEqual(ossAxe.violations.map(v => v.id), [], "Contribution modal accessibility");
