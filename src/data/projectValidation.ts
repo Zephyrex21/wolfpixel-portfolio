@@ -27,13 +27,13 @@ const ragRev = "820344c45bfce33f26142928faef4c9c96295dff";
 export const projectValidation: Record<string, ProjectValidation> = {
   [ai]: {
     metrics: [
-      { value: "397 passed", label: "Automated tests", scope: "21 Dec CI · unit and mocked integration tests", href: run(ai, "50847807495") },
+      { value: "397 passed", label: "Automated tests", scope: "2 Jan CI · unit and mocked integration tests", href: run(ai, "53300517099") },
       { value: "116/116", label: "Local analytical questions", scope: "108 synthetic + 8 Iris dataset questions; bounded grammar", href: file(ai, aiRev, "docs/benchmark.md") },
-      { value: "12/20 correct", label: "Real-data local challenge", scope: "2 Jan · 12/12 explicit, 0/8 harder questions (unsupported); 4/4 unanswerable local declines, zero API calls", href: "https://github.com/Zephyrex21/ai-data-analyst-agent/blob/7b8056aaa46f1f0be9f3d6cebf431d44d77c2718/docs/benchmark-results/2027-01-02-real-data-challenge.json" },
+      { value: "12/20 correct", label: "Real-data local challenge", scope: "2 Jan · 12/12 explicit, 0/8 harder questions (unsupported); 4/4 unanswerable local declines, zero API calls", href: "https://github.com/Zephyrex21/ai-data-analyst-agent/blob/176f346259ddf7191661e1f5272e674e642829ab/docs/benchmark-results/2027-01-02-real-data-challenge.json" },
       { value: "5/8 correct", label: "Live AI retest", scope: "Three HTTP 502 failures; single request per question", href: file(ai, aiRev, "docs/benchmark-results/2026-12-21-retest.json") },
     ],
     demo: { title: "Verify a calculation", asset: { label: "Sample sales CSV", href: "/demo/sales.csv" }, steps: ["Download the synthetic CSV and open the live project.", "Upload it and ask: What is the total revenue?", "Enable Dev Mode and inspect the execution and verification evidence."], expected: "Expected total: 360. The sample is synthetic; check the actual output against this known answer." },
-    limitation: "The Dec 21 CI passed tests, benchmarks and build but failed to install Chromium on its runner; its browser regression was skipped. Local calculation correctness is not general AI accuracy.",
+    limitation: "2 Jan CI passed build, benchmarks and responsive Chromium regression at 390, 768 and 1440px after the runner compatibility fix. This is not a live provider or cross-browser evaluation. Local calculation correctness is not general AI accuracy.",
   },
   [rag]: {
     metrics: [
