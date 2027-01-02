@@ -47,6 +47,7 @@ function ProjectDetails({ project, theme, evidence, validation, section, onPrevi
       <ol aria-label="Demo steps">{validation.demo.steps.map(step => <li key={step}>{step}</li>)}</ol>
       <p className="case-demo-expected"><strong>What to look for:</strong> {validation.demo.expected}</p>
       <a href={project.link} target="_blank" rel="noopener noreferrer" className="work-link work-link-primary case-demo-open">Open live demo <ArrowUpRight size={14} aria-hidden="true" /></a>
+      <p className="work-proof-note"><a href="https://github.com/Zephyrex21/wolfpixel-portfolio/blob/main/docs/independent-feedback.md" target="_blank" rel="noopener noreferrer">Share independent feedback or report a problem <ArrowUpRight size={12} aria-hidden="true" className="inline" /></a></p>
     </div>
   );
   const src = project.image?.[theme];
@@ -168,7 +169,7 @@ function Projects({ projects, theme }: { projects: projectItem[]; theme: Theme }
           </motion.article>
         ))}
       </div>
-      <p className="work-proof-note">Evidence reviewed {evidenceReviewedOn}. All six live project destinations returned HTTP 200 during this review; this is a reachability check, not end-to-end product validation.</p>
+      <p className="work-proof-note">Evidence reviewed {evidenceReviewedOn}. Live destination reachability was checked on 28 Dec 2026; this is not end-to-end product validation.</p>
       <ProjectDialog origin={origin.current} title={selected?.title ?? null} onClose={closeProject} expanded>
         {selected && <>
           <div className="project-detail-tabs" role="group" aria-label="Project information">
