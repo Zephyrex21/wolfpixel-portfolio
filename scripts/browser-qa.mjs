@@ -310,11 +310,12 @@ try {
     const caseStudy = page.getByRole("dialog", {name:"AI Data Analyst Agent", exact:true});
     await caseStudy.waitFor();
     await caseStudy.getByRole("button", {name:"Evidence", exact:true}).click();
-    assert.equal(await caseStudy.locator(".case-metrics li").count(), 3);
+    assert.equal(await caseStudy.locator(".case-metrics li").count(), 4);
     const evidenceAxe = await new AxeBuilder({page}).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     assert.deepEqual(evidenceAxe.violations.map(v => v.id), [], "Project evidence modal accessibility");
     assert.ok(await noOverflow(), "Evidence modal horizontal overflow");
     await caseStudy.getByRole("button", {name:"Demo", exact:true}).click();
+    assert.equal(await caseStudy.getByRole("link",{name:/Share independent feedback/}).getAttribute("href"),"https://github.com/Zephyrex21/wolfpixel-portfolio/blob/main/docs/independent-feedback.md");
     assert.ok(await caseStudy.getByRole("link", {name:"Sample sales CSV"}).isVisible());
     assert.ok(await caseStudy.getByRole("link", {name:"Open live demo"}).isVisible());
     await caseStudy.getByRole("button", {name:"Close project details"}).click();
