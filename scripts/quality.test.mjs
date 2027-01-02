@@ -95,6 +95,18 @@ test("each flagship has scoped source-linked evidence and a guided demo", () => 
     if (validation.demo.asset) assert.ok(existsSync("dist" + validation.demo.asset.href));
   }
 });
+test("latest flagship evidence retains benchmark failures and release limitations", () => {
+  const relay = "https://github.com/Zephyrex21/relay-download-manager";
+  const analyst = "https://github.com/Zephyrex21/ai-data-analyst-agent";
+  assert.match(projectEvidence(relay).evidence, /9\.4\.1/);
+  assert.equal(validationFor(relay).metrics[0].value, "9.4.1");
+  assert.ok(validationFor(relay).metrics.some(m => m.href.endsWith("53164596989")));
+  assert.match(architectureFor(relay).note, /unencrypted HLS\/DASH VOD/);
+  assert.ok(validationFor(analyst).metrics.some(m => m.value === "12/20 correct" && m.scope.includes("0/8") && m.scope.includes("4/4")));
+  assert.ok(validationFor(analyst).metrics.some(m => m.value === "5/8 correct"));
+  assert.ok(existsSync("docs/engineering-notes.md"));
+  assert.ok(existsSync("docs/independent-feedback.md"));
+});
 test("the synthetic demonstration has a reproducible answer", () => {
   const lines = readFileSync("public/demo/sales.csv", "utf8").trim().split("\n");
   assert.equal(lines.slice(1).reduce((sum, row) => sum + Number(row.split(",")[1]), 0), 360);
