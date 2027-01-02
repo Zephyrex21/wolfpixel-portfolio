@@ -41,7 +41,7 @@ export const contributions: readonly Contribution[] = [
     "status": "open",
     "date": "2027-01-02",
     "url": "https://github.com/pytorch/pytorch/pull/212414",
-    "summary": "Add a downstream vendoring patch that falls back to a UID-based cache path when username resolution raises KeyError or OSError, preserving normal resolution and cache overrides. Five targeted checks reported passing locally; upstream CI remains pending.",
+    "summary": "Add a downstream vendoring patch that falls back to a UID-based cache path when username resolution raises KeyError or OSError, preserving normal resolution and cache overrides. Five targeted checks reported passing locally; full vendoring and GPU checks were not run locally.",
     "activityAt": "2027-01-02T10:02:15Z"
   },
   {
