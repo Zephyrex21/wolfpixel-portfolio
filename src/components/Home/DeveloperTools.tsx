@@ -97,7 +97,7 @@ const ToolRow: React.FC<{ tool: DeveloperTool; onOpen: (origin: HTMLElement | nu
             onClick={handleCopy}
             aria-label={`Copy git clone command for ${tool.name}`}
             className="
-              relative z-20 pointer-events-auto shrink-0 p-1 rounded-md
+              relative z-20 pointer-events-auto shrink-0 inline-flex items-center justify-center min-w-[24px] min-h-[24px] p-1 rounded-md
               text-background/80 hover:text-background
               hover:bg-background/10
               transition-colors duration-200

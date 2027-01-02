@@ -24,6 +24,7 @@ try {
     assert.equal(await page.locator(".portrait-orbit-track").evaluate(el=>getComputedStyle(el).animationName),"none","Reduced motion disables portrait orbit");
     assert.equal(await page.locator(".portrait-orbit-control,.role-pause").count(),0);
     assert.equal(await page.locator(".terminal-line-1").evaluate(el=>getComputedStyle(el).animationName),"none","Reduced motion disables terminal loop");
+    assert.ok(await page.getByRole("button", {name:/Copy git clone command for/}).evaluateAll(nodes => nodes.length > 0 && nodes.every(el => el.getBoundingClientRect().width >= 24 && el.getBoundingClientRect().height >= 24)), "CLI copy controls meet the minimum touch target size");
     assert.ok(await page.locator(".hero-stat [data-count-target]").evaluateAll(nodes=>nodes.every(el=>el.getAttribute("data-counting")==="false")));
     assert.equal(await page.locator(".contact-parallax-panel").evaluate(el=>getComputedStyle(el).transform),"none","Reduced motion disables parallax");
     const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
