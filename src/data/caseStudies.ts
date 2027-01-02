@@ -13,21 +13,22 @@ export interface CaseStudy {
   links: { label: string; href: string }[];
 }
 
-// Reviewed against the linked repository documentation on 28 Dec 2026.
+// Evidence sources reviewed 2 Jan 2027. Earlier measurements retain their original dates.
 // Results are scoped to the published evaluation; they are not portfolio tests.
 const repo = "https://github.com/Zephyrex21/";
 export const caseStudies: Record<string, CaseStudy> = {
   "ai-data-analyst-agent": {
     tracks: ["AI / ML", "Data science"],
     evidence: "116/116 local analytical checks",
-    qualifier: "397 automated tests passed; 5/8 correct on the separate live AI retest.",
+    qualifier: "397 automated tests passed on Jan 2; Jan 2 challenge: 12/20 answerable local questions correct, 8 unsupported.",
     problem: "Language models can confidently report incorrect spreadsheet calculations or misunderstand the schema.",
     solution: "Compile a supported, schema-bound analytical plan into actual SQL, execute with DuckDB-WASM, and compare results against an independent JavaScript calculation. Route other tasks to validated SQL or Python, with explicit limitations.",
     architecture: ["Question + schema", "Plan / validation", "DuckDB or Python", "Verification + result"],
-    tradeOff: "The deterministic planner covers a bounded grammar, not all natural language. Three failures in the eight-case live retest were HTTP 502s; offline correctness is not general AI accuracy.",
+    tradeOff: "The deterministic planner covers a bounded grammar, not all natural language. In the Jan 2 fixed public-data challenge, all eight harder queries were unsupported; all four unanswerable queries were declined by the local planner. The separate live retest was 5/8 correct with three HTTP 502 failures; offline correctness is not general AI accuracy.",
     links: [
       { label: "Benchmark methodology & results", href: repo + "ai-data-analyst-agent/blob/main/docs/benchmark.md" },
       { label: "Recruiter guide", href: repo + "ai-data-analyst-agent/blob/main/docs/recruiter-guide.md" },
+      { label: "Real-data challenge and design trade-offs", href: "https://github.com/Zephyrex21/wolfpixel-portfolio/blob/main/docs/engineering-notes.md#why-a-numerical-verifier-is-not-an-intent-verifier" },
     ],
   },
   "agentic-rag-assistant": {
@@ -37,10 +38,11 @@ export const caseStudies: Record<string, CaseStudy> = {
     problem: "Vector similarity alone can miss relevant passages, and answers without precise citations are difficult to trust.",
     solution: "Use bounded adaptive tool calls with hybrid vector and lexical retrieval, reciprocal rank fusion, reranking, citation mapping and background verification. Expose retrieved evidence, timings and tool calls in the UI.",
     architecture: ["Question + scope", "Hybrid retrieval", "Rank + synthesize", "Citations + verify"],
-    tradeOff: "Offline lexical coverage was 32/34 answerable cases; it is not a measured production RAG accuracy rate. Live provider availability and retrieval quality remain dependencies.",
+    tradeOff: "Offline lexical coverage was 32/34 answerable cases; it is not a measured production RAG accuracy rate. Phase 38 also adds cooperative verification deadlines and conservative numeric contradiction/cache-intent checks, not general entailment. Live provider availability and retrieval quality remain dependencies.",
     links: [
       { label: "Engineering case study", href: repo + "agentic-rag-assistant/blob/main/docs/engineering-case-study.md" },
       { label: "Release evidence", href: repo + "agentic-rag-assistant/blob/main/docs/release-evidence.md" },
+      { label: "Grounding and cache design trade-offs", href: "https://github.com/Zephyrex21/wolfpixel-portfolio/blob/main/docs/engineering-notes.md#grounded-retrieval-evidence-before-fluency" },
     ],
   },
   "echo-ai-portfolio": {
@@ -81,15 +83,17 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
   "relay-download-manager": {
     tracks: ["Software engineering"],
-    evidence: "9.2.0 Hyperion stable release",
-    qualifier: "Published Dec 28; Windows x64/x86 and Companion 2.0.",
+    evidence: "9.4.1 Hyperion stable release",
+    qualifier: "Jan 1 branding-only update; Windows x64/x86/native ARM64 and Companion 2.0.",
     problem: "Large downloads need recoverable transfers and browser integration without abandoning a user's fallback download.",
-    solution: "Use parallel range transfers where supported, persist queues and resume state, and link the desktop to an opt-in Chromium Companion via native messaging with a recoverable browser fallback.",
+    solution: "Use Hyperion parallel range transfers and verify saved blocks on resume, with standard-engine fallback, persistent queues and opt-in Chromium Companion native messaging. Eligible authorized unencrypted HLS/DASH VOD is supported.",
     architecture: ["Download request", "Queue + engine", "Recoverable blocks", "Verified output"],
-    tradeOff: "Speed depends on the server and range support. Windows installers are unsigned; published checksums and installation guidance should be followed.",
+    tradeOff: "Speed depends on the server and range support; no competitor advantage is established. Installers are unsigned. Physical Windows display scaling, Narrator and mounted low-storage recovery remain deferred.",
     links: [
-      { label: "Release validation & upgrade guide", href: repo + "relay-download-manager/blob/main/docs/9.2.0.md" },
-      { label: "Windows CI validation", href: repo + "relay-download-manager/actions/runs/52234939842" },
+      { label: "Release validation & upgrade guide", href: repo + "relay-download-manager/blob/main/docs/9.4.1.md" },
+      { label: "Windows x64/x86 package validation", href: repo + "relay-download-manager/actions/runs/53164596900" },
+      { label: "Native ARM64 package validation", href: repo + "relay-download-manager/actions/runs/53164596989" },
+      { label: "Recoverability and benchmark trade-offs", href: "https://github.com/Zephyrex21/wolfpixel-portfolio/blob/main/docs/engineering-notes.md#recoverability-is-more-valuable-than-connection-count" },
     ],
   },
 };

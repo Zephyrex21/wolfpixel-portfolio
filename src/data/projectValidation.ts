@@ -1,5 +1,5 @@
 /** Dated evidence snapshots. Sources identify the exact measured scope, not live status. */
-export const evidenceReviewedOn = "28 Dec 2026";
+export const evidenceReviewedOn = "2 Jan 2027";
 
 export interface ValidationMetric {
   value: string;
@@ -27,12 +27,13 @@ const ragRev = "820344c45bfce33f26142928faef4c9c96295dff";
 export const projectValidation: Record<string, ProjectValidation> = {
   [ai]: {
     metrics: [
-      { value: "397 passed", label: "Automated tests", scope: "21 Dec CI · unit and mocked integration tests", href: run(ai, "50847807495") },
+      { value: "397 passed", label: "Automated tests", scope: "2 Jan CI · unit and mocked integration tests", href: run(ai, "53300517099") },
       { value: "116/116", label: "Local analytical questions", scope: "108 synthetic + 8 Iris dataset questions; bounded grammar", href: file(ai, aiRev, "docs/benchmark.md") },
+      { value: "12/20 correct", label: "Real-data local challenge", scope: "2 Jan · 12/12 explicit, 0/8 harder questions (unsupported); 4/4 unanswerable local declines, zero API calls", href: "https://github.com/Zephyrex21/ai-data-analyst-agent/blob/176f346259ddf7191661e1f5272e674e642829ab/docs/benchmark-results/2027-01-02-real-data-challenge.json" },
       { value: "5/8 correct", label: "Live AI retest", scope: "Three HTTP 502 failures; single request per question", href: file(ai, aiRev, "docs/benchmark-results/2026-12-21-retest.json") },
     ],
     demo: { title: "Verify a calculation", asset: { label: "Sample sales CSV", href: "/demo/sales.csv" }, steps: ["Download the synthetic CSV and open the live project.", "Upload it and ask: What is the total revenue?", "Enable Dev Mode and inspect the execution and verification evidence."], expected: "Expected total: 360. The sample is synthetic; check the actual output against this known answer." },
-    limitation: "The latest CI passed tests, benchmarks and build but failed to install Chromium on its runner; the browser regression was skipped. Local calculation correctness is not general AI accuracy.",
+    limitation: "2 Jan CI passed build, benchmarks and responsive Chromium regression at 390, 768 and 1440px after the runner compatibility fix. This is not a live provider or cross-browser evaluation. Local calculation correctness is not general AI accuracy.",
   },
   [rag]: {
     metrics: [
@@ -71,12 +72,12 @@ export const projectValidation: Record<string, ProjectValidation> = {
   },
   [relay]: {
     metrics: [
-      { value: "9.2.0", label: "Stable Windows release", scope: "28 Dec · public x64/x86 installers and Companion 2.0", href: repo + relay + "/releases/tag/v9.2.0" },
-      { value: "Passed", label: "Windows build and tests", scope: "Release commit · both architectures, recovery and migration", href: run(relay, "52234939842") },
-      { value: "6 downloads", label: "Installer asset downloads", scope: "28 Dec snapshot · 3 x64 + 3 x86; includes repeat or developer downloads", href: "https://api.github.com/repos/Zephyrex21/relay-download-manager/releases/tags/v9.2.0" },
+      { value: "9.4.1", label: "Stable Windows release", scope: "1 Jan · branding-only update; x64/x86/native ARM64 and Companion 2.0", href: repo + relay + "/releases/tag/v9.4.1" },
+      { value: "Passed", label: "x64/x86 release CI", scope: "9.4.1 packages, branding and upgrade fixtures", href: run(relay, "53164596900") },
+      { value: "Passed", label: "Native ARM64 release CI", scope: "9.4.1 native package and in-place upgrade fixtures", href: run(relay, "53164596989") },
     ],
     demo: { title: "Inspect a real Windows release", steps: ["Open the stable release and read the installation and rollback guidance.", "If comfortable installing unsigned software, compare its checksum first and use the matching Windows architecture.", "Try a small public test file and observe progress, pause/resume and the completed file."], expected: "A completed download with recoverable progress where the origin supports ranges; no speed advantage is asserted." },
-    limitation: "Release download counts are not unique users or active installs. The Windows build passed; the initial publishing job failed, but the public non-prerelease tag and assets were verified separately. Installers are unsigned.",
+    limitation: "The release CI validates package and upgrade fixtures, not device-wide compatibility or speed superiority. Physical scaling, Narrator and mounted low-storage recovery remain deferred. Installers are unsigned.",
   },
 };
 export function validationFor(codeLink: string): ProjectValidation | undefined {
